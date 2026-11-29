@@ -96,6 +96,7 @@ const ARCHIVE_REQUEST_VALUE: Record<ArchiveView, boolean | undefined> = {
  * и порядком.
  */
 export function useTeachersAdmin() {
+  const [isImportOpen, setImportOpen] = useState(false);
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
 
@@ -144,6 +145,9 @@ export function useTeachersAdmin() {
     });
 
   return {
+    isImportOpen,
+    openImport: () => setImportOpen(true),
+    closeImport: () => setImportOpen(false),
     teachers: data ? [...data.content] : [],
     page,
     totalPages,
