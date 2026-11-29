@@ -19,7 +19,7 @@ import type {
 
 const PUBLIC_PAGES_PATH = '/api/public/pages';
 
-/** Модераторский список всех тринадцати разделов. */
+/** Защищённое чтение и список разделов для админки. */
 const PAGES_PATH = '/api/pages';
 
 /**
@@ -27,19 +27,19 @@ const PAGES_PATH = '/api/pages';
  * кода нельзя: набор слагов закрыт и выражен union'ом (`EditablePageSlug`).
  * То есть `404` здесь означает не опечатку, а не доехавшую до стенда миграцию.
  *
- * Форма правки в админке читает раздел этой же ручкой: скрытых разделов
- * не бывает, модераторской ручки одного раздела в контракте нет, а DTO тот же.
+ * Корпоративные ссылки читаются только через закрытую ручку.
  */
 export async function fetchEditablePage(
   slug: EditablePageSlug,
   signal?: AbortSignal,
 ): Promise<EditablePage> {
-  const { data } = await api.get<EditablePage>(`${PUBLIC_PAGES_PATH}/${slug}`, { signal });
+  const path = slug === 'staff-links' ? PAGES_PATH : PUBLIC_PAGES_PATH;
+  const { data } = await api.get<EditablePage>(`${path}/${slug}`, { signal });
   return data;
 }
 
 /**
- * Страница списка разделов — `GET /api/pages`, по `id`. Разделов тринадцать,
+ * Страница списка разделов — `GET /api/pages`, по `id`. Разделов четырнадцать,
  * и на одну страницу по двадцать они помещаются целиком; ответ всё равно
  * страница, потому что так устроены все списки контракта.
  */

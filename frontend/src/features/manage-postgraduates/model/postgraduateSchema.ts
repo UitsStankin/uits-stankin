@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { portalYear } from '@shared/lib/portalDate';
 
 import type { PostgraduateDetails, PostgraduateRequest } from '@shared/types';
 
@@ -49,7 +50,7 @@ export const postgraduateSchema = z.object({
       .refine((year) => Number(year) >= MIN_ADMISSION_YEAR, 'Не раньше 2000 года')
       // Функция, а не значение: год берётся в момент проверки, и форма,
       // открытая тридцать первого декабря, не застрянет в прошлом году.
-      .refine((year) => Number(year) <= new Date().getFullYear(), 'Год поступления не может быть в будущем'),
+      .refine((year) => Number(year) <= portalYear(), 'Год поступления не может быть в будущем'),
   }),
 
   /**

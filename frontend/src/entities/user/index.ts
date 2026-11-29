@@ -13,4 +13,4 @@
  * (`entities/subject`).
  */
 export { fetchUserDirectory, fetchUsers } from './api/userApi';
-export { userDirectoryQuery, userKeys, usersListQuery } from './api/userQueries';
+export { userDirectoryQuery, staffDirectoryQuery, userKeys, usersListQuery } from './api/userQueries';

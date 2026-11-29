@@ -11,8 +11,7 @@ const PAGES = '*/api/pages';
 const PAGE_ITEM = '*/api/pages/:slug';
 
 /**
- * Тринадцать разделов в порядке `id` и с подписями — как их заводит ченджсет
- * `008-seed-editable-pages`. Порядок не украшение: списочная ручка
+ * Четырнадцать разделов в порядке `id` и с подписями — в порядке миграций. Порядок не украшение: списочная ручка
  * админки сортирует по `id` (`@PageableDefault(sort = "id")`), и мок
  * с другим порядком показывал бы в браузере не тот список, что стенд.
  *
@@ -33,6 +32,7 @@ const SEED: Record<EditablePageSlug, string> = {
   'scientific-activity-postgraduate': 'Аспирантура',
   'home-before': 'Главная: блок над новостями',
   'home-after': 'Главная: блок под новостями',
+  'staff-links': 'Полезные ссылки',
 };
 
 /**
@@ -40,7 +40,7 @@ const SEED: Record<EditablePageSlug, string> = {
  * и правка.
  *
  * Текст задаётся по слагу, остальные приходят **пустыми** — ровно так
- * выглядит чистая база: ченджсет заводит все тринадцать разделов
+ * выглядит чистая база: миграции заводят все разделы
  * с `text: ''`. Умолчание выбрано не для удобства тестов, а потому, что
  * это состояние, в котором портал сегодня и разворачивается. Мок, отдающий
  * выдуманный текст по умолчанию, прятал бы главную без обоих блоков —
@@ -66,6 +66,7 @@ const SEED: Record<EditablePageSlug, string> = {
 export function editablePageHandlers(texts: Partial<Record<EditablePageSlug, string>> = {}) {
   let pages: EditablePage[] = (Object.keys(SEED) as EditablePageSlug[]).map((slug) => ({
     slug,
+    restricted: slug === 'staff-links',
     title: SEED[slug],
     text: texts[slug] ?? '',
     // Даты константами, а не `new Date()`: плавающее значение делает
@@ -77,11 +78,20 @@ export function editablePageHandlers(texts: Partial<Record<EditablePageSlug, str
 
   return [
     http.get(PUBLIC_PAGES, ({ params }) => {
-      const page = pages.find((each) => each.slug === params.slug);
+      const page = pages.find((each) => !each.restricted && each.slug === params.slug);
 
       return page
         ? HttpResponse.json(page)
         : notFound(String(params.slug), `/api/public/pages/${String(params.slug)}`);
+    }),
+
+    http.get(PAGE_ITEM, ({ params, request }) => {
+      const slug = String(params.slug);
+      if (!request.headers.has('Authorization')) {
+        return problemResponse(401, { title: 'Unauthorized', detail: 'Войдите в портал.', instance: `/api/pages/${slug}` });
+      }
+      const page = pages.find((each) => each.slug === slug);
+      return page ? HttpResponse.json(page) : notFound(slug, `/api/pages/${slug}`);
     }),
 
     http.get(PAGES, ({ request }) => HttpResponse.json(pageFromUrl(pages, new URL(request.url)))),

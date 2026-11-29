@@ -1,8 +1,7 @@
 import { z } from 'zod';
 
+import { portalDateTime, portalMoment } from '@shared/lib/calendarTime';
 import type { NotificationFrequency, UserEvent, UserEventRequest } from '@shared/types';
-
-import { localDate, localTime, toMoment } from '../lib/eventMoments';
 
 /** Цвет нового события — `primary` портала, он же умолчание оригинала. */
 export const DEFAULT_EVENT_COLOR = '#11a1fd';
@@ -103,7 +102,7 @@ export const SERVER_FIELD_ALIASES: Readonly<Record<string, (typeof EVENT_FIELDS)
  * Начальные значения: правка существующего события или новое (`null`)
  * в день `day`.
  *
- * Части даты и времени берутся местные — те же, что видит календарь.
+ * Форма использует московские даты и время, как календарь.
  * У «весь день» время в событии — полночь, и показывать её незачем:
  * сняв флажок, человек увидит 09:00–10:00, а не 00:00–00:00.
  *
@@ -115,11 +114,12 @@ export const SERVER_FIELD_ALIASES: Readonly<Record<string, (typeof EVENT_FIELDS)
  */
 export function eventToFormValues(event: UserEvent | null, day: Date): EventFormValues {
   if (!event) {
+    const date = portalDateTime(day).toPlainDate().toString();
     return {
       name: '',
       description: '',
-      startDate: localDate(day),
-      endDate: localDate(day),
+      startDate: date,
+      endDate: date,
       startTime: DEFAULT_START_TIME,
       endTime: DEFAULT_END_TIME,
       allDay: false,
@@ -129,16 +129,16 @@ export function eventToFormValues(event: UserEvent | null, day: Date): EventForm
     };
   }
 
-  const start = new Date(event.startedAt);
-  const end = new Date(event.endedAt);
+  const start = portalDateTime(event.startedAt);
+  const end = portalDateTime(event.endedAt);
 
   return {
     name: event.name,
     description: event.description ?? '',
-    startDate: localDate(start),
-    endDate: localDate(end),
-    startTime: event.allDay ? DEFAULT_START_TIME : localTime(start),
-    endTime: event.allDay ? DEFAULT_END_TIME : localTime(end),
+    startDate: start.toPlainDate().toString(),
+    endDate: end.toPlainDate().toString(),
+    startTime: event.allDay ? DEFAULT_START_TIME : start.toPlainTime().toString({ smallestUnit: 'minute' }),
+    endTime: event.allDay ? DEFAULT_END_TIME : end.toPlainTime().toString({ smallestUnit: 'minute' }),
     allDay: event.allDay,
     color: isColorValid(event.color) ? event.color.toLowerCase() : DEFAULT_EVENT_COLOR,
     status: event.status,
@@ -154,7 +154,7 @@ export function isColorValid(color: string): boolean {
 /**
  * Значения формы — в тело запроса.
  *
- * «Весь день» уходит двумя местными полуночами, и конец — полночь
+ * «Весь день» уходит двумя московскими полуночами, и конец — полночь
  * **последнего** дня, а не следующего: так пишет бэкенд и так читает
  * календарь (`calendarItems`). Поля времени при этом игнорируются,
  * что бы в них ни осталось.
@@ -174,8 +174,8 @@ export function formValuesToRequest(
   return {
     name: values.name.trim(),
     description: description === '' ? null : description,
-    startedAt: toMoment(values.startDate, values.allDay ? undefined : values.startTime),
-    endedAt: toMoment(values.endDate, values.allDay ? undefined : values.endTime),
+    startedAt: portalMoment(values.startDate, values.allDay ? undefined : values.startTime),
+    endedAt: portalMoment(values.endDate, values.allDay ? undefined : values.endTime),
     allDay: values.allDay,
     color: values.color,
     status: values.status,

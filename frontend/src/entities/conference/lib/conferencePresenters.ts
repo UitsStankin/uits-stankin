@@ -7,8 +7,7 @@
  * Поэтому разбирать их общим `new Date(iso)`, как делает
  * `shared/lib/formatDate.ts` с `createdAt`, **нельзя**: голую дату он
  * считает полуночью UTC, и в браузере западнее Гринвича 14 октября
- * показалось бы 13-м. Дата собирается из компонентов — это местная полночь,
- * которую локальный форматтер уже не сдвинет.
+ * показалось бы 13-м. Дата собирается и форматируется в UTC для сохранения календарного числа.
  *
  * Диапазон форматирует `formatRange`, а не склейка двух дат строкой:
  * он сам убирает повторы — «14–16 октября 2026 г.» вместо
@@ -25,6 +24,7 @@ const datesFormatter = new Intl.DateTimeFormat('ru-RU', {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
+  timeZone: 'UTC',
 });
 
 /**
@@ -47,7 +47,7 @@ export function conferenceDatesLabel(
 }
 
 /**
- * `YYYY-MM-DD` → полночь по местному времени, либо `null` на мусоре.
+ * `YYYY-MM-DD` → полночь в UTC, либо `null` на мусоре.
  *
  * Сверка компонентов после сборки — не паранойя: `new Date(2026, 1, 30)`
  * молча перекатывается во 2 марта, и «30 февраля» из битых данных
@@ -60,9 +60,9 @@ function parseCalendarDate(value: string | null): Date | null {
   if (match === null) return null;
 
   const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  const date = new Date(year, month - 1, day);
+  const date = new Date(Date.UTC(year, month - 1, day));
 
   const isRolledOver =
-    date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day;
+    date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day;
   return isRolledOver ? null : date;
 }

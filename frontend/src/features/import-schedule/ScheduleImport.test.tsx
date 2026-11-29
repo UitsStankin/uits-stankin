@@ -141,7 +141,7 @@ describe('ScheduleImport', () => {
     choose(/Расписание пар: загрузить PDF/, big);
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Файл «скан.pdf» больше 5 МБ — такой сервер не примет.',
+      'Файл «скан.pdf» больше 5 МБ. Выберите файл меньшего размера.',
     );
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(calls).toHaveLength(0);

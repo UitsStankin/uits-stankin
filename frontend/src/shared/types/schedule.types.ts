@@ -10,11 +10,8 @@
  * которого там не было, отдаёт.
  */
 
-/**
- * Номер пары в дне, 1–8. Время начала и конца — фиксированная таблица
- * (`entities/schedule/lib/classTimes.ts`), в ответе его нет.
- */
-export type ClassTime = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+/** Номер пары в расписании преподавателя. */
+export type ClassTime = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
 /** День недели: 1 — понедельник … 6 — суббота. Воскресенья в сетке нет. */
 export type WeekDay = 1 | 2 | 3 | 4 | 5 | 6;
@@ -41,6 +38,9 @@ export type ScheduleLesson = {
   id: number;
   weekNumber: WeekDay;
   classTime: ClassTime;
+  /** Время из PDF. Для ранее загруженных расписаний может отсутствовать. */
+  timeStart?: string | null;
+  timeEnd?: string | null;
   /** Как в PDF: у лекции потоку — перечень групп через запятую. */
   group: string;
   name: string;

@@ -71,7 +71,7 @@ describe('HistoryPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'История кафедры' })).toBeInTheDocument();
     expect(
-      screen.getByText(/Кафедра управления и информатики в технических системах/),
+      screen.getByText(/^Кафедра управления и информатики в технических системах/),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/От биотехнической кибернетики к интеллектуальному анализу данных/),
@@ -98,7 +98,7 @@ describe('HistoryPage', () => {
       'Партнёрство с оборонно-промышленным комплексом',
       'Первые выпуски',
       'Управление данными',
-      'Эра искусственного интеллекта и международного сотрудничества',
+      'Партнёрство с Samsung и международный форум',
       'Коллектив кафедры управления и информатики в технических системах в 2023 году',
       'Интеллектуальный анализ данных и современные исследования',
     ]);
@@ -154,7 +154,7 @@ describe('HistoryPage', () => {
 
     const card = cardOf('Создание научного центра и кафедры');
 
-    expect(within(card).getByText('д-р техн. наук, профессор Е.Е. Ковшов').tagName).toBe('STRONG');
+    expect(within(card).getByText('д-р техн. наук, профессор Е. Е. Ковшов').tagName).toBe('STRONG');
     expect(within(card).queryByText(/\*\*/)).not.toBeInTheDocument();
   });
 

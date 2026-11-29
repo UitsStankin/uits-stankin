@@ -70,7 +70,7 @@ export default function PostgraduatesPage() {
         (model.isSearching ? (
           <StatusBlock
             title="Ничего не нашлось"
-            description="Под этот поиск не попала ни одна запись."
+            description="Измените поисковый запрос."
             action={<ActionLink to={model.resetSearchHref}>Показать все</ActionLink>}
           />
         ) : (

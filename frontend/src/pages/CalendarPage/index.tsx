@@ -32,7 +32,7 @@ export default function CalendarPage() {
         <div className="flex flex-col gap-1">
           <h1 className="text-h4 text-text-heading">Календарь событий</h1>
           <p className="text-base text-text-default">
-            Ваши события и те, на которые вас назначили.
+            Время указано по Москве.
           </p>
         </div>
 
@@ -46,6 +46,16 @@ export default function CalendarPage() {
           Создать событие
         </button>
       </div>
+
+      <CalendarToolbar
+        title={state.title}
+        view={state.view}
+        isShowingToday={state.isShowingToday}
+        onViewChange={state.setView}
+        onPrevious={state.showPrevious}
+        onNext={state.showNext}
+        onToday={state.showToday}
+      />
 
       {state.isLoading && <Loader />}
 
@@ -68,37 +78,26 @@ export default function CalendarPage() {
 
       {/* Пустой календарь — сетка всё равно нужна: созданное событие
           появится в ней. Подсказка — над ней, а не вместо неё. */}
-      {state.isEmpty && (
+      {state.isEmpty && state.view !== 'list' && (
         <StatusBlock
-          title="Событий пока нет"
-          description="Создайте первое кнопкой «Создать событие» или дождитесь, пока вас назначат на чужое."
+          title="За этот период событий нет"
+          description="Создайте событие или выберите другой период."
         />
       )}
 
       {!state.isLoading && !state.isOffline && !state.isError && (
-        <>
-          <CalendarToolbar
-            title={state.title}
-            view={state.view}
-            isShowingToday={state.isShowingToday}
-            onViewChange={state.setView}
-            onPrevious={state.showPrevious}
-            onNext={state.showNext}
-            onToday={state.showToday}
-          />
-
-          <EventCalendar
-            view={state.view}
-            anchor={state.anchor}
-            items={state.items}
-            onItemClick={state.select}
-          />
-        </>
+        <EventCalendar
+          view={state.view}
+          anchor={state.anchor}
+          items={state.items}
+          onItemClick={state.select}
+        />
       )}
 
       {state.selected && !state.editing && !state.deleting && (
         <EventDetails
           event={state.selected}
+          canModify={state.canModifySelected}
           onClose={state.closeSelected}
           onEdit={state.startEdit}
           onDelete={state.askDelete}
@@ -131,8 +130,7 @@ export default function CalendarPage() {
 
 /**
  * Что пропадёт. Назначенных окно называет числом: событие исчезнет
- * и из их календарей, а удалить его может любой из них, не только
- * тот, кто создал.
+ * и из их календарей.
  */
 function deleteDescription(event: UserEvent): string {
   const count = event.assignedUsers.length;
@@ -141,5 +139,5 @@ function deleteDescription(event: UserEvent): string {
       ? ''
       : ` Оно пропадёт и у ${String(count)} ${pluralize(count, ['назначенного', 'назначенных', 'назначенных'])}.`;
 
-  return `Событие «${event.name}» будет удалено, и восстановить его нечем.${whom}`;
+  return `Событие «${event.name}» будет удалено. Восстановить его нельзя.${whom}`;
 }

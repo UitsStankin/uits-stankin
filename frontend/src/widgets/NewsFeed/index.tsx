@@ -64,7 +64,7 @@ export default function NewsFeed({ postType, route }: NewsFeedProps) {
         />
       )}
 
-      {isEmpty && <StatusBlock title={copy.emptyTitle} description={copy.emptyDescription} />}
+      {isEmpty && <StatusBlock title={copy.emptyTitle} />}
 
       {/* Страница за пределами данных — не ошибка: контракт отвечает на неё
           `200` с пустым `content`. Пустая лента без объяснения выглядела бы

@@ -5,7 +5,6 @@ interface FeedCopy {
   loading: string;
   errorTitle: string;
   emptyTitle: string;
-  emptyDescription: string;
 }
 
 /**
@@ -29,12 +28,10 @@ export const FEED_COPY: Record<PostType, FeedCopy> = {
     loading: 'Загрузка новостей',
     errorTitle: 'Не удалось загрузить новости',
     emptyTitle: 'Новостей пока нет',
-    emptyDescription: 'Как только на кафедре что-то появится, это будет здесь.',
   },
   announcements: {
     loading: 'Загрузка объявлений',
     errorTitle: 'Не удалось загрузить объявления',
     emptyTitle: 'Объявлений пока нет',
-    emptyDescription: 'Как только на кафедре что-то объявят, это будет здесь.',
   },
 };

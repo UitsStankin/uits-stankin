@@ -2,12 +2,14 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { eventHandlers, makeEvent, problemResponse } from '@shared/api/mocks';
+import { clearSession } from '@shared/api';
+import { eventHandlers, makeEvent, makeProfile, problemResponse } from '@shared/api/mocks';
 import { server } from '@shared/api/mocks/server';
 import { useToastStore } from '@shared/store';
 import type { UserEventRequest } from '@shared/types';
 import ToastViewport from '@shared/ui/Toast';
 import { renderWithProviders } from '@/test/render';
+import { signInAs } from '@/test/session';
 
 import CalendarPage from './index';
 
@@ -21,9 +23,9 @@ import './ui/EventCalendar/FullCalendarView';
 
 const EVENTS = '*/api/events';
 
-/** Местное время → ISO: тест не зависит от пояса машины. */
+/** Московское время → ISO. В 2026 году смещение Москвы равно +03:00. */
 const at = (month: number, day: number, hour = 0, minute = 0) =>
-  new Date(2026, month - 1, day, hour, minute).toISOString();
+  new Date(Date.UTC(2026, month - 1, day, hour - 3, minute)).toISOString();
 
 /** Узкие пробелы ICU — в обычные: проверяется текст, а не вид пробела. */
 const text = (element: HTMLElement) => element.textContent.replace(/\s/g, ' ');
@@ -32,7 +34,7 @@ beforeEach(() => {
   // «Сегодня» — понедельник 16 ноября 2026: события мока строятся
   // вокруг него, а заголовок месяца известен заранее.
   vi.useFakeTimers({ toFake: ['Date'] });
-  vi.setSystemTime(new Date(2026, 10, 16, 12, 0));
+  vi.setSystemTime(new Date('2026-11-15T21:30:00Z'));
 });
 
 afterEach(() => {
@@ -48,6 +50,7 @@ describe('CalendarPage', () => {
     renderCalendar();
 
     expect(await screen.findByText('Заседание кафедры')).toBeInTheDocument();
+    expect(screen.getByText('10:00')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Ноябрь 2026' })).toBeInTheDocument();
     expect(screen.getByText('Методическая неделя')).toBeInTheDocument();
     // Текущий месяц на экране — возвращаться к нему незачем.
@@ -70,7 +73,12 @@ describe('CalendarPage', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Ноябрь 2026' })).toBeInTheDocument();
   });
 
-  it('переключает вид: неделя с понедельника, листание неделями', async () => {
+  it('запрашивает события отдельно для каждой видимой недели', async () => {
+    const periods: { from: string | null; to: string | null }[] = [];
+    server.use(http.get(EVENTS, ({ request }) => {
+      const { searchParams } = new URL(request.url);
+      periods.push({ from: searchParams.get('from'), to: searchParams.get('to') });
+    }));
     renderCalendar();
     await screen.findByText('Заседание кафедры');
 
@@ -78,10 +86,19 @@ describe('CalendarPage', () => {
 
     expect(text(screen.getByRole('heading', { level: 2 }))).toBe('16–22 ноября 2026 г.');
     expect(screen.getByRole('button', { name: 'Неделя' })).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findAllByText('Ночная проверка сервера кафедры')).not.toHaveLength(0);
+    expect(screen.queryByText('Заседание кафедры')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Следующая неделя' }));
 
     expect(text(screen.getByRole('heading', { level: 2 }))).toBe('23–29 ноября 2026 г.');
+    expect(await screen.findByText('Сдача ведомостей')).toBeInTheDocument();
+    expect(screen.queryAllByText('Ночная проверка сервера кафедры')).toHaveLength(0);
+    expect(periods).toEqual([
+      { from: at(10, 26), to: at(12, 7) },
+      { from: at(11, 16), to: at(11, 23) },
+      { from: at(11, 23), to: at(11, 30) },
+    ]);
   });
 
   it('по клику открывает событие целиком', async () => {
@@ -132,7 +149,7 @@ describe('CalendarPage', () => {
     server.use(...eventHandlers([]));
     renderCalendar();
 
-    expect(await screen.findByText('Событий пока нет')).toBeInTheDocument();
+    expect(await screen.findByText('За этот период событий нет')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Ноябрь 2026' })).toBeInTheDocument();
   });
 
@@ -153,8 +170,8 @@ describe('CalendarPage', () => {
 
     expect(await screen.findByText('Не удалось загрузить события')).toBeInTheDocument();
     // У 5xx слова портала, а не сервера — `shared/api/problem.ts`.
-    expect(screen.getByText('Ошибка на сервере, попробуйте позже.')).toBeInTheDocument();
-    expect(screen.queryByRole('group', { name: 'Вид календаря' })).not.toBeInTheDocument();
+    expect(screen.getByText('Ошибка на сервере. Попробуйте позже.')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Вид календаря' })).toBeInTheDocument();
 
     fail = false;
     fireEvent.click(screen.getByRole('button', { name: /Повторить/ }));
@@ -176,16 +193,17 @@ describe('CalendarPage, правка', () => {
   });
 
   afterEach(() => {
+    clearSession();
     useToastStore.setState({ toasts: [] });
   });
 
-  function renderEditable() {
+  function renderEditable(profile = makeProfile({ id: 101, superuser: true })) {
     return renderWithProviders(
       <>
         <CalendarPage />
         <ToastViewport />
       </>,
-      { route: '/corp/calendar' },
+      { route: '/corp/calendar', queryClient: signInAs(profile) },
     );
   }
 
@@ -213,6 +231,30 @@ describe('CalendarPage, правка', () => {
 
     return within(await screen.findByRole('dialog', { name: 'Правка события' }));
   }
+
+  it('назначенный преподаватель открывает карточку без кнопок изменения', async () => {
+    renderEditable(makeProfile({ id: 102, teacher: true, superuser: false }));
+    const details = await openDetails('Заседание кафедры');
+
+    expect(details.queryByRole('button', { name: 'Изменить' })).not.toBeInTheDocument();
+    expect(details.queryByRole('button', { name: 'Удалить' })).not.toBeInTheDocument();
+  });
+
+  it('преподаватель может изменить созданное им событие', async () => {
+    renderEditable(makeProfile({ id: 101, teacher: true }));
+    const details = await openDetails('Заседание кафедры');
+
+    expect(details.getByRole('button', { name: 'Изменить' })).toBeInTheDocument();
+    expect(details.getByRole('button', { name: 'Удалить' })).toBeInTheDocument();
+  });
+
+  it('администратор может изменить и удалить назначенное ему событие', async () => {
+    renderEditable(makeProfile({ id: 102, superuser: true }));
+    const details = await openDetails('Заседание кафедры');
+
+    expect(details.getByRole('button', { name: 'Изменить' })).toBeInTheDocument();
+    expect(details.getByRole('button', { name: 'Удалить' })).toBeInTheDocument();
+  });
 
   it('создаёт событие на сегодня и показывает его в сетке', async () => {
     const bodies = captureBodies('post', EVENTS);
@@ -384,7 +426,7 @@ describe('CalendarPage, правка', () => {
 
     const form = await openEditor('Заседание кафедры');
 
-    expect(await form.findByText(/Справочник не загрузился/)).toBeInTheDocument();
+    expect(await form.findByText(/Не удалось загрузить список преподавателей/)).toBeInTheDocument();
     expect(form.getByLabelText('Андреева Ольга')).toBeChecked();
     expect(form.queryByLabelText('Абрамов Никита')).not.toBeInTheDocument();
   });
@@ -432,7 +474,7 @@ describe('CalendarPage, правка', () => {
     const confirm = within(await screen.findByRole('dialog', { name: 'Удалить событие?' }));
     expect(
       confirm.getByText(
-        'Событие «Заседание кафедры» будет удалено, и восстановить его нечем. Оно пропадёт и у 2 назначенных.',
+        'Событие «Заседание кафедры» будет удалено. Восстановить его нельзя. Оно пропадёт и у 2 назначенных.',
       ),
     ).toBeInTheDocument();
 
@@ -453,7 +495,7 @@ describe('CalendarPage, правка', () => {
 
     const confirm = within(await screen.findByRole('dialog', { name: 'Удалить событие?' }));
     // Без назначенных хвоста про них нет.
-    expect(confirm.getByText(/будет удалено, и восстановить его нечем\.$/)).toBeInTheDocument();
+    expect(confirm.getByText(/будет удалено. Восстановить его нельзя\.$/)).toBeInTheDocument();
 
     fireEvent.click(confirm.getByRole('button', { name: 'Отмена' }));
 
@@ -484,7 +526,7 @@ describe('CalendarPage, правка', () => {
     );
 
     expect(await screen.findByText('Событие id=3 не найдено')).toBeInTheDocument();
-    expect(await screen.findByText('Событий пока нет')).toBeInTheDocument();
+    expect(await screen.findByText('За этот период событий нет')).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

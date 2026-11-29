@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+import { portalDateParts } from '@shared/lib/portalDate';
+
 import type { ScheduleLesson } from '@shared/types';
 
 import { type CalendarDay, calendarDayOf, formatWeekRange, weekStart } from '../lib/calendarDay';
@@ -58,7 +60,7 @@ export function useScheduleWeek<L extends ScheduleLesson>(
 
   const now = new Date();
   const today = calendarDayOf(now);
-  const year = now.getFullYear();
+  const { year } = portalDateParts(now);
   // Воскресенья в сетке нет, и в воскресенье «текущая» — завтрашняя неделя:
   // прошедшая, где сегодняшнего дня даже не видно, посетителю ни к чему.
   // `today + 1` с понедельника по субботу остаётся в той же неделе.

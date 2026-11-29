@@ -58,6 +58,8 @@ export const userDirectoryFixture: readonly UserDirectoryEntry[] = [
   makeUserDirectoryEntry({ id: 101 + index, lastName, firstName }),
 );
 
+export const staffOnlyFixture: UserDirectoryEntry = { id: 501, firstName: 'Вера', lastName: 'Смирнова' };
+
 /**
  * Справочник учёток преподавателей — одна ручка чтения.
  *
@@ -79,8 +81,11 @@ export function userDirectoryHandlers(
 
       // Размер страницы у справочника — 50, а не общие 20 (docs/API.md,
       // «Пагинация списков»). Клиент просит сотню и получает всё.
+      const directory = url.searchParams.get('scope') === 'ALL'
+        ? [...items, staffOnlyFixture]
+        : items;
       return HttpResponse.json(
-        pageResponse(items, numberParam(url, 'page', 0), numberParam(url, 'size', 50, 1)),
+        pageResponse(directory, numberParam(url, 'page', 0), numberParam(url, 'size', 50, 1)),
       );
     }),
   ];

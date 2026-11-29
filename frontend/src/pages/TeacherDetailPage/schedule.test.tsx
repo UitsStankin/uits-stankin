@@ -65,7 +65,9 @@ const SPRING_LESSONS = [
   makeLesson({
     id: 235,
     weekNumber: 2,
-    classTime: 3,
+    classTime: 10,
+    timeStart: '12:45',
+    timeEnd: '14:20',
     group: 'ИДБ-25-11, ИДБ-25-12',
     name: 'Архитектура ЭВМ',
     type: 'Лекция',
@@ -92,7 +94,7 @@ describe('TeacherDetailPage — расписание пар (F-55)', () => {
 
     const monday = screen.getByRole('region', { name: 'Понедельник, 16 марта' });
     expect(within(monday).getByText('Технические средства информационных систем')).toBeInTheDocument();
-    expect(within(monday).getByText('8:30–10:10')).toBeInTheDocument();
+    expect(within(monday).getByText('08:30–10:05')).toBeInTheDocument();
     expect(within(monday).getByText(/ИДБ-25-11, подгруппа Б/)).toHaveTextContent(
       'ИДБ-25-11, подгруппа Б · ауд. 216',
     );
@@ -102,6 +104,7 @@ describe('TeacherDetailPage — расписание пар (F-55)', () => {
     // Аудитории нет — нет и подписи «ауд.».
     const tuesday = screen.getByRole('region', { name: 'Вторник, 17 марта' });
     expect(within(tuesday).getByText('ИДБ-25-11, ИДБ-25-12')).toBeInTheDocument();
+    expect(within(tuesday).getByText('12:45–14:20')).toBeInTheDocument();
     expect(within(tuesday).queryByText(/ауд\./)).not.toBeInTheDocument();
 
     const wednesday = screen.getByRole('region', { name: 'Среда, 18 марта' });

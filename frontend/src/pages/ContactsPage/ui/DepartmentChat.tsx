@@ -38,7 +38,7 @@ export function DepartmentChat() {
         className="inline-flex items-center gap-3 text-primary transition-opacity hover:opacity-80"
       >
         <img src={telegramIcon} alt="" aria-hidden className="h-8.75 w-8.75" />
-        Телеграм-чат кафедры
+        Чат кафедры в Telegram
       </a>
     </section>
   );

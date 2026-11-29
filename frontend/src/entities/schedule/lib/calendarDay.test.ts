@@ -26,9 +26,9 @@ describe('calendarDay', () => {
     expect(weekStart(calendarDay(2026, 1, 1))).toBe(calendarDay(2025, 12, 29));
   });
 
-  it('берёт сегодняшний день по местному календарю, а не по UTC', () => {
-    // 00:30 местного времени: в поясах восточнее UTC это ещё вчера по UTC.
-    expect(calendarDayOf(new Date(2026, 2, 16, 0, 30))).toBe(calendarDay(2026, 3, 16));
+  it('переключает учебный день в московскую полночь', () => {
+    expect(calendarDayOf(new Date('2026-03-15T20:59:59Z'))).toBe(calendarDay(2026, 3, 15));
+    expect(calendarDayOf(new Date('2026-03-15T21:30:00Z'))).toBe(calendarDay(2026, 3, 16));
   });
 
   it('разбирает ДД.ММ в день указанного года', () => {

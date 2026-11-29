@@ -113,7 +113,7 @@ export function TeacherSelect({
 
 function emptyLabel(isLoading: boolean, hasFailed: boolean, noneLabel: string): string {
   if (isLoading) return 'Загружаем преподавателей…';
-  if (hasFailed) return 'Список преподавателей не доехал';
+  if (hasFailed) return 'Список преподавателей недоступен';
 
   return noneLabel;
 }

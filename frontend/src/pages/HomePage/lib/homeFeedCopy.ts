@@ -8,7 +8,6 @@ interface HomeFeedCopy {
   loading: string;
   errorTitle: string;
   emptyTitle: string;
-  emptyDescription: string;
   /** Ссылка «ко всем» под секцией. */
   allLabel: string;
   allHref: string;
@@ -32,7 +31,6 @@ export const HOME_FEED_COPY: Record<PostType, HomeFeedCopy> = {
     loading: 'Загрузка новостей',
     errorTitle: 'Не удалось загрузить новости',
     emptyTitle: 'Новостей пока нет',
-    emptyDescription: 'Как только на кафедре что-то появится, это будет здесь.',
     allLabel: 'Все новости',
     allHref: NEWS_ROUTE,
   },
@@ -41,7 +39,6 @@ export const HOME_FEED_COPY: Record<PostType, HomeFeedCopy> = {
     loading: 'Загрузка объявлений',
     errorTitle: 'Не удалось загрузить объявления',
     emptyTitle: 'Объявлений пока нет',
-    emptyDescription: 'Как только на кафедре что-то объявят, это будет здесь.',
     allLabel: 'Все объявления',
     allHref: ANNOUNCEMENTS_ROUTE,
   },
