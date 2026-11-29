@@ -11,8 +11,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 
-import photo2010 from '../assets/photo-2010.jpg';
-import photo2023 from '../assets/photo-2023.jpg';
+import photo2010 from '../assets/photo-2010.webp';
+import photo2023 from '../assets/photo-2023.webp';
 
 /**
  * Событие ленты. Карточка бывает двух видов — с текстом и с фотографией

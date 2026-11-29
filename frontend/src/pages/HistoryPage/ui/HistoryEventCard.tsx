@@ -53,6 +53,7 @@ export function HistoryEventCard({ event }: HistoryEventCardProps) {
           width={photo.width}
           height={photo.height}
           loading="lazy"
+        decoding="async"
           className="mt-5 h-auto w-full rounded"
         />
       )}
