@@ -1,4 +1,4 @@
-import { type ScheduleDay, classTimeRange, formatScheduleDay } from '@entities/schedule';
+import { type ScheduleDay, lessonTimeRange, formatScheduleDay } from '@entities/schedule';
 import { cn } from '@shared/lib';
 import type { ScheduleLesson } from '@shared/types';
 
@@ -57,7 +57,7 @@ function LessonItem({ lesson }: { lesson: ScheduleLesson }) {
   return (
     <article className="flex flex-col gap-0.5">
       <p className="text-sm text-text-muted">
-        <span className="font-bold text-text-default">{classTimeRange(lesson.classTime)}</span>
+        <span className="font-bold text-text-default">{lessonTimeRange(lesson)}</span>
         {' · '}
         {lesson.type}
       </p>

@@ -104,6 +104,8 @@ const LESSONS = {
       weekNumber: 1,
       classTime: 1,
       name: "Методы оптимизации",
+      timeStart: "08:50",
+      timeEnd: "10:25",
       dates: SPRING,
     }),
   ],
@@ -136,7 +138,10 @@ describe("ScheduleSummaryPage (F-57)", () => {
     expect(
       lessonNames(within(monday).getByRole("region", { name: "2 пара" })),
     ).toEqual(["Архитектура ЭВМ"]);
-    expect(within(monday).getByText("8:30–10:10")).toBeInTheDocument();
+    const lessons = within(within(monday).getByRole("region", { name: "1 пара" }))
+      .getAllByRole("article");
+    expect(within(lessons[0]).getByText("08:30–10:05")).toBeInTheDocument();
+    expect(within(lessons[2]).getByText("08:50–10:25")).toBeInTheDocument();
     expect(
       within(monday).getAllByRole("link", {
         name: "Баранов Илья Матвеевич",

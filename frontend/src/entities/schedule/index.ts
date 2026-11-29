@@ -29,7 +29,7 @@ export {
   weekStart,
 } from './lib/calendarDay';
 export { type ExamDay, type ScheduledExam, examDays, examGroups } from './lib/exams';
-export { classTimeRange } from './lib/classTimes';
+export { lessonTimeRange } from './lib/classTimes';
 export {
   type LessonSlot,
   type SummaryLesson,
