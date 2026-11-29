@@ -1,3 +1,4 @@
+import { Input } from '@shared/ui/Controls';
 import { Search, X } from 'lucide-react';
 
 import { cn } from '@shared/lib';
@@ -67,7 +68,7 @@ export function SearchField({
           className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-text-muted"
         />
 
-        <input
+        <Input
           id={id}
           type="search"
           value={value}

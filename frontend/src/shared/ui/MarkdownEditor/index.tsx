@@ -1,3 +1,4 @@
+import { Textarea } from '@shared/ui/Controls';
 import { useRef } from 'react';
 
 import { IMAGE_ACCEPT, cn, errorId } from '@shared/lib';
@@ -117,7 +118,7 @@ export function MarkdownEditor({
           aria-labelledby={tabId(id, 'source')}
           hidden={isPreview}
         >
-          <textarea
+          <Textarea
             ref={textareaRef}
             id={id}
             value={value}

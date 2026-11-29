@@ -33,3 +33,5 @@ export { formatYears, teacherCredentials, teacherFullName } from './lib/teacherP
 export { TeacherCard } from './ui/TeacherCard';
 export { TeacherCardSkeleton } from './ui/TeacherCardSkeleton';
 export { TeacherSelect } from './ui/TeacherSelect';
+
+export { CredentialBadges } from './ui/CredentialBadges';

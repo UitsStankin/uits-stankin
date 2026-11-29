@@ -1,3 +1,5 @@
+import { Input, Select, Textarea } from '@shared/ui/Controls';
+import { DateInput } from '@shared/ui/DateInput';
 import { accountName } from '@shared/lib';
 import type { UserDirectoryEntry } from '@shared/types';
 import type { DepartmentTask, TaskInput, TaskPriority, TaskScope } from '@shared/types/departmentTask.types';
@@ -39,38 +41,38 @@ export function TaskForm({
       {error && <p role="alert" className="mb-3 text-danger">{error}</p>}
       <fieldset disabled={busy} className="grid gap-4">
         <label className="grid gap-1">Название
-          <input required maxLength={255} value={draft.title} onChange={(event) => change('title', event.target.value)} />
+          <Input required maxLength={255} value={draft.title} onChange={(event) => change('title', event.target.value)} />
           <FieldError messages={fieldErrors?.title} />
         </label>
         <label className="grid gap-1">Описание
-          <textarea rows={4} value={draft.description ?? ''} onChange={(event) => change('description', event.target.value)} />
+          <Textarea rows={4} value={draft.description ?? ''} onChange={(event) => change('description', event.target.value)} />
         </label>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="grid gap-1">Дата начала
-            <input required type="date" value={draft.startDate} onChange={(event) => change('startDate', event.target.value)} />
+          <div className="grid gap-1"><label htmlFor="task-start">Дата начала</label>
+            <DateInput id="task-start" required value={draft.startDate} onValueChange={(value) => change('startDate', value)} />
             <FieldError messages={fieldErrors?.startDate} />
-          </label>
-          <label className="grid gap-1">Срок
-            <input required type="date" value={draft.dueDate} onChange={(event) => change('dueDate', event.target.value)} />
+          </div>
+          <div className="grid gap-1"><label htmlFor="task-due">Срок</label>
+            <DateInput id="task-due" required value={draft.dueDate} onValueChange={(value) => change('dueDate', value)} />
             <FieldError messages={fieldErrors?.dueDate ?? (state.dateError ? [state.dateError] : undefined)} />
-          </label>
+          </div>
         </div>
         <label className="grid gap-1">Приоритет
-          <select value={draft.priority} onChange={(event) => change('priority', event.target.value as TaskPriority)}>
+          <Select value={draft.priority} onChange={(event) => change('priority', event.target.value as TaskPriority)}>
             <option value="LOW">Низкий</option>
             <option value="NORMAL">Обычный</option>
             <option value="HIGH">Высокий</option>
-          </select>
+          </Select>
         </label>
         <label className="grid gap-1">Кому назначить
-          <select value={draft.targetScope} onChange={(event) => change('targetScope', event.target.value as TaskScope)}>
+          <Select value={draft.targetScope} onChange={(event) => change('targetScope', event.target.value as TaskScope)}>
             <option value="CUSTOM">Выбрать сотрудников</option>
             <option value="ALL_STAFF">Все сотрудники</option>
             <option value="ALL_TEACHERS">Все преподаватели</option>
-          </select>
+          </Select>
         </label>
         <label className="grid gap-1">Название группы исполнителей
-          <input maxLength={150} value={draft.audienceLabel ?? ''} onChange={(event) => change('audienceLabel', event.target.value)} />
+          <Input maxLength={150} value={draft.audienceLabel ?? ''} onChange={(event) => change('audienceLabel', event.target.value)} />
           <FieldError messages={fieldErrors?.audienceLabel} />
         </label>
         {draft.targetScope === 'CUSTOM' && (

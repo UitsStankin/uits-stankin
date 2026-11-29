@@ -1,3 +1,4 @@
+import { Input } from '@shared/ui/Controls';
 import type { useTags } from '../model/useTags';
 import { buttonClass, CatalogLink, inputClass, linkClass, MutationError, panelClass, QueryStatus } from './common';
 
@@ -10,7 +11,7 @@ export function Tags({ state }: { state: ReturnType<typeof useTags> }) {
       <h1 className="text-3xl font-bold">Управление тегами</h1>
       <form key={editing?.id ?? 'new'} className={`${panelClass} grid gap-3`} onSubmit={submit}>
         <label>{editing ? 'Новое название тега' : 'Название нового тега'}
-          <input className={inputClass} name="name" required maxLength={100} value={name}
+          <Input className={inputClass} name="name" required maxLength={100} value={name}
             disabled={busy} onChange={(event) => setName(event.target.value)} />
         </label>
         <MutationError error={save.error} />

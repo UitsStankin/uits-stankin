@@ -1,5 +1,6 @@
 import type { FormEventHandler } from 'react';
 import { LoaderCircle } from 'lucide-react';
+import { DateInput, TimeInput } from '@shared/ui/DateInput';
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 
 import { EVENT_STATUS_LABELS } from '@entities/event';
@@ -37,11 +38,6 @@ interface EventFormProps {
 /**
  * Форма события календаря. Чистая: всё приходит пропсами
  * из `model/useEventForm.ts`.
- *
- * **Дата и время — четыре родных поля**, а не выбор промежутка, как
- * в оригинале (`bsDaterangepicker` и два `timepicker`): родные поля
- * дают клавиатуру, мобильный выбор и диктор даром, и строки у них ровно
- * те, что нужны для перевода в момент.
  *
  * Прошедшая дата не запрещена, хотя оригинал её не давал выбрать
  * (`minDate: today`): контракт её принимает, а записать задним числом
@@ -97,40 +93,36 @@ export function EventForm({
       {!allDay && <p className="text-sm text-text-default">Укажите время по Москве.</p>}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <TextField
-          id="event-start-date"
-          type="date"
-          label="Дата начала"
-          error={fieldErrors.startDate?.message}
-          registration={register('startDate')}
-        />
+        <Controller control={control} name="startDate" render={({ field }) => (
+          <FieldShell id="event-start-date" label="Дата начала" error={fieldErrors.startDate?.message}>
+            <DateInput id="event-start-date" {...field} onValueChange={field.onChange}
+              aria-invalid={Boolean(fieldErrors.startDate)} aria-describedby={fieldErrors.startDate ? 'event-start-date-error' : undefined} />
+          </FieldShell>
+        )} />
 
         {!allDay && (
-          <TextField
-            id="event-start-time"
-            type="time"
-            label="Время начала"
-            error={fieldErrors.startTime?.message}
-            registration={register('startTime')}
-          />
+          <Controller control={control} name="startTime" render={({ field }) => (
+            <FieldShell id="event-start-time" label="Время начала" error={fieldErrors.startTime?.message}>
+              <TimeInput id="event-start-time" {...field} onValueChange={field.onChange}
+                aria-invalid={Boolean(fieldErrors.startTime)} aria-describedby={fieldErrors.startTime ? 'event-start-time-error' : undefined} />
+            </FieldShell>
+          )} />
         )}
 
-        <TextField
-          id="event-end-date"
-          type="date"
-          label="Дата окончания"
-          error={fieldErrors.endDate?.message}
-          registration={register('endDate')}
-        />
+        <Controller control={control} name="endDate" render={({ field }) => (
+          <FieldShell id="event-end-date" label="Дата окончания" error={fieldErrors.endDate?.message}>
+            <DateInput id="event-end-date" {...field} onValueChange={field.onChange}
+              aria-invalid={Boolean(fieldErrors.endDate)} aria-describedby={fieldErrors.endDate ? 'event-end-date-error' : undefined} />
+          </FieldShell>
+        )} />
 
         {!allDay && (
-          <TextField
-            id="event-end-time"
-            type="time"
-            label="Время окончания"
-            error={fieldErrors.endTime?.message}
-            registration={register('endTime')}
-          />
+          <Controller control={control} name="endTime" render={({ field }) => (
+            <FieldShell id="event-end-time" label="Время окончания" error={fieldErrors.endTime?.message}>
+              <TimeInput id="event-end-time" {...field} onValueChange={field.onChange}
+                aria-invalid={Boolean(fieldErrors.endTime)} aria-describedby={fieldErrors.endTime ? 'event-end-time-error' : undefined} />
+            </FieldShell>
+          )} />
         )}
       </div>
 

@@ -42,10 +42,8 @@ export default function Header({ className }: HeaderProps) {
         className
       )}
     >
-      {/* Как в оригинале: на узком экране слева бургер, а логотип скрыт —
-          он показывается внутри выехавшей панели. */}
       <BurgerButton isNavOpen={isMobileNavOpen} onClick={openMobileNav} />
-      <Logo className="hidden lg:block" />
+      <Logo />
 
       {/* Три состояния, а не два: «вошёл», «ещё не знаем» и «не вошёл».
           Среднее — это первые миллисекунды после перезагрузки страницы

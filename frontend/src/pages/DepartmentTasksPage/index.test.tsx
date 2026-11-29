@@ -80,6 +80,23 @@ describe('Задачи кафедры', () => {
     const gantt = screen.getByRole('region', { name: 'Диаграмма Ганта' });
 
     expect(within(gantt).getByText(/Сегодня/)).toBeInTheDocument();
-    expect(within(gantt).getByRole('img', { name: '25.11.2026 — 03.12.2026, Открыта' })).toBeInTheDocument();
+    expect(within(gantt).getByRole('img', { name: /25.11.2026 — 03.12.2026/ })).toBeInTheDocument();
+    fireEvent.click(within(gantt).getByRole('button', { name: /Проверить список учебных групп/ }));
+    const details = screen.getByRole('dialog', { name: 'Подробности задачи' });
+    expect(within(details).getByRole('heading', { name: 'Проверить список учебных групп' })).toBeVisible();
+    expect(within(details).queryByText('Изменить')).not.toBeInTheDocument();
   });
+  it('показывает группу без счётчика 0/0 и отмечает просроченную веху', async () => {
+    const task = makeDepartmentTask({ startDate: '2020-01-10', dueDate: '2020-01-10', audienceLabel: 'Оргкомитет' });
+    server.use(...departmentTaskHandlers([task]));
+    renderTasks();
+    expect(await screen.findByText('Оргкомитет')).toBeVisible();
+    expect(screen.getByText('Просрочена')).toBeVisible();
+    expect(screen.queryByText(/0\/0 выполнено/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Диаграмма Ганта' }));
+    const row = screen.getByRole('button', { name: /Проверить список учебных групп/ });
+    expect(within(row).getByText('10.01.2020')).toBeVisible();
+    expect(within(row).getByText('Просрочена')).toBeVisible();
+  });
+
 });

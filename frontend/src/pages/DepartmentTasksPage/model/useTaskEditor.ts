@@ -9,7 +9,8 @@ export function useTaskEditor(task: DepartmentTask | null, today: string) {
   const [initial] = useState(() => taskInput(task, today));
   const [draft, setDraft] = useState(initial);
   useUnsavedChanges(JSON.stringify(draft) !== JSON.stringify(initial));
-  const dateError = draft.dueDate < draft.startDate ? 'Срок должен быть не раньше даты начала.' : null;
+  const dateError = [draft.startDate, draft.dueDate].includes('invalid') ? 'Введите дату в формате ДД.ММ.ГГГГ.'
+    : draft.dueDate < draft.startDate ? 'Срок должен быть не раньше даты начала.' : null;
 
   function change<K extends keyof TaskInput>(key: K, value: TaskInput[K]) {
     setDraft((current) => ({ ...current, [key]: value }));

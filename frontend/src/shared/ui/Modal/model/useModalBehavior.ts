@@ -104,6 +104,7 @@ export function useModalBehavior(
       if (!panel || !isTopmost(panel)) return;
 
       if (event.key === 'Escape') {
+        if ('showPopover' in HTMLElement.prototype && panel.querySelector(':popover-open')) return;
         if (!isBusy) onClose();
         return;
       }

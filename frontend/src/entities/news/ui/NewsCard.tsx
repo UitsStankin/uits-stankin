@@ -52,7 +52,7 @@ export function NewsCard({ news, href, className }: NewsCardProps) {
           // Двадцать карточек — двадцать картинок; без lazy они уезжают
           // в сеть все разом и забивают канал ещё до первого экрана.
           loading="lazy"
-          className="h-48 w-full shrink-0 object-cover sm:h-auto sm:w-56"
+          className="aspect-[16/10] w-full shrink-0 self-start object-cover sm:w-56"
         />
       )}
 

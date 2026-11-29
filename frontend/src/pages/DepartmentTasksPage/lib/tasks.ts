@@ -34,3 +34,16 @@ export function taskInput(task: DepartmentTask | null, today: string): TaskInput
     assigneeIds: task?.assignees.map(({ userId }) => userId) ?? [],
   };
 }
+
+export const taskTones = {
+  OPEN: { label: statusLabels.OPEN, bar: 'bg-slate-500', badge: 'bg-slate-100 text-slate-800' },
+  IN_PROGRESS: { label: statusLabels.IN_PROGRESS, bar: 'bg-blue-600', badge: 'bg-blue-50 text-blue-800' },
+  DONE: { label: statusLabels.DONE, bar: 'bg-green-700', badge: 'bg-green-50 text-green-800' },
+  ARCHIVED: { label: statusLabels.ARCHIVED, bar: 'bg-gray-600', badge: 'bg-gray-100 text-gray-700' },
+  overdue: { label: 'Просрочена', bar: 'bg-danger', badge: 'bg-danger/10 text-danger' },
+};
+
+export function taskAppearance(task: DepartmentTask, today: string) {
+  if (task.status !== 'DONE' && task.status !== 'ARCHIVED' && task.dueDate < today) return taskTones.overdue;
+  return taskTones[task.status];
+}

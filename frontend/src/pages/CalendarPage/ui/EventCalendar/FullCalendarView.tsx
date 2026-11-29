@@ -54,6 +54,8 @@ export default function FullCalendarView({ view, anchor, items, onItemClick }: E
         locale={ruLocale}
         timeZone={PORTAL_TIME_ZONE}
         firstDay={1}
+        allDayText="Весь день"
+        allDayHeaderInnerClass="whitespace-nowrap"
         fixedWeekCount
         initialView={FC_VIEWS[view]}
         initialDate={anchor}

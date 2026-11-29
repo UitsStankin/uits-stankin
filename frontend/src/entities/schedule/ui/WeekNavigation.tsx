@@ -11,7 +11,7 @@ interface WeekNavigationProps {
 }
 
 const navButtonClass =
-  'inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-text-default transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-50';
+  'inline-flex items-center gap-1 rounded border border-gray-300 justify-center whitespace-nowrap bg-white px-1.5 sm:px-3 py-1.5 text-sm text-text-default transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-50';
 
 /**
  * Подпись недели и листание: предыдущая, текущая, следующая. Чистый —
@@ -33,10 +33,10 @@ export function WeekNavigation({
         {weekLabel}
       </p>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="grid grid-cols-[auto_1fr_auto] gap-1 sm:flex sm:gap-2">
         <button type="button" onClick={onPrevious} className={navButtonClass}>
           <ChevronLeft size={16} aria-hidden />
-          Предыдущая
+          <span className="sr-only sm:not-sr-only">Предыдущая</span>
         </button>
         <button
           type="button"
@@ -47,7 +47,7 @@ export function WeekNavigation({
           Текущая неделя
         </button>
         <button type="button" onClick={onNext} className={navButtonClass}>
-          Следующая
+          <span className="sr-only sm:not-sr-only">Следующая</span>
           <ChevronRight size={16} aria-hidden />
         </button>
       </div>
