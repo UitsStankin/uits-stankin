@@ -1,3 +1,4 @@
+import { Input } from '@shared/ui/Controls';
 import type { KeyboardEvent } from 'react';
 
 import { cn } from '@shared/lib';
@@ -61,7 +62,7 @@ export function LinkBar({
           Адрес
         </label>
 
-        <input
+        <Input
           id={id}
           type="text"
           value={href}

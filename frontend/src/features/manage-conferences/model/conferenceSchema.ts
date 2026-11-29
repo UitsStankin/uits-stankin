@@ -26,9 +26,9 @@ export const conferenceSchema = z
     // Дата и время — строки родных полей (`YYYY-MM-DD`, `HH:mm`) либо `''`.
     // Разбирать их в `Date` незачем: календарная дата без зоны и есть то,
     // что ждёт контракт, а сравнение двух дат в этом виде — сравнение строк.
-    startDate: z.string(),
-    endDate: z.string(),
-    time: z.string(),
+    startDate: z.union([z.literal(''), z.iso.date('Введите дату в формате ДД.ММ.ГГГГ')]),
+    endDate: z.union([z.literal(''), z.iso.date('Введите дату в формате ДД.ММ.ГГГГ')]),
+    time: z.string().regex(/^(?:([01]\d|2[0-3]):[0-5]\d)?$/, 'Введите время от 00:00 до 23:59'),
 
     organizer: z.string().trim().max(255, 'Не длиннее 255 символов'),
     contactEmail: z.string().trim().max(254, 'Не длиннее 254 символов'),
@@ -122,7 +122,7 @@ export function conferenceToFormValues(conference: Conference | null): Conferenc
     description: conference?.description ?? '',
     startDate: conference?.startDate ?? '',
     endDate: conference?.endDate ?? '',
-    time: conference?.time ?? '',
+    time: conference?.time?.slice(0, 5) ?? '',
     organizer: conference?.organizer ?? '',
     contactEmail: conference?.contactEmail ?? '',
     contactPhone: conference?.contactPhone ?? '',

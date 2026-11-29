@@ -1,3 +1,4 @@
+import { Select } from '@shared/ui/Controls';
 import { X } from "lucide-react";
 
 import type { SummaryTeacher } from "@entities/schedule";
@@ -45,7 +46,7 @@ export function TeacherFilter({
         >
           Преподаватели
         </label>
-        <select
+        <Select
           id="summary-teacher"
           // Пустое значение всегда: `select` здесь — кнопка «добавить»,
           // а не поле с текущим значением; выбранные стоят плашками ниже.
@@ -66,7 +67,7 @@ export function TeacherFilter({
               {teacher.name}
             </option>
           ))}
-        </select>
+        </Select>
 
         <label className="flex items-center gap-2 text-base text-text-default sm:ml-4">
           <input

@@ -264,7 +264,7 @@ describe('CalendarPage, правка', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Создать событие' }));
     const form = within(await screen.findByRole('dialog', { name: 'Новое событие' }));
 
-    expect(form.getByLabelText('Дата начала')).toHaveValue('2026-11-16');
+    expect(form.getByLabelText('Дата начала')).toHaveValue('16.11.2026');
     expect(form.getByLabelText('Время начала')).toHaveValue('09:00');
     expect(form.getByLabelText('Статус')).toHaveValue('NOT_STARTED');
 
@@ -301,7 +301,7 @@ describe('CalendarPage, правка', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Создать событие' }));
     const form = within(await screen.findByRole('dialog', { name: 'Новое событие' }));
 
-    expect(form.getByLabelText('Дата начала')).toHaveValue('2026-12-01');
+    expect(form.getByLabelText('Дата начала')).toHaveValue('01.12.2026');
   });
 
   it('«весь день» прячет время и уходит двумя полуночами, конец включительно', async () => {
@@ -318,7 +318,7 @@ describe('CalendarPage, правка', () => {
     expect(form.queryByLabelText('Время начала')).not.toBeInTheDocument();
     expect(form.queryByLabelText('Время окончания')).not.toBeInTheDocument();
 
-    fireEvent.change(form.getByLabelText('Дата окончания'), { target: { value: '2026-11-18' } });
+    fireEvent.change(form.getByLabelText('Дата окончания'), { target: { value: '18.11.2026' } });
     fireEvent.click(form.getByRole('button', { name: 'Создать' }));
 
     await screen.findByText('Событие «Сессия» создано');
@@ -354,8 +354,8 @@ describe('CalendarPage, правка', () => {
 
     expect(form.getByLabelText('Название')).toHaveValue('Методическая неделя');
     expect(form.getByLabelText('Весь день')).toBeChecked();
-    expect(form.getByLabelText('Дата начала')).toHaveValue('2026-11-10');
-    expect(form.getByLabelText('Дата окончания')).toHaveValue('2026-11-12');
+    expect(form.getByLabelText('Дата начала')).toHaveValue('10.11.2026');
+    expect(form.getByLabelText('Дата окончания')).toHaveValue('12.11.2026');
     expect(form.getByLabelText('Андреева Ольга')).toBeChecked();
     expect(form.getByLabelText('Учётная запись № 112')).toBeChecked();
     expect(await form.findByLabelText('Абрамов Никита')).not.toBeChecked();

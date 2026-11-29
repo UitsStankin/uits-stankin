@@ -1,3 +1,4 @@
+import { Input } from '@shared/ui/Controls';
 import { Link } from 'react-router';
 import { gradesheetFilters } from '@entities/gradesheet';
 import { ADMIN_GRADESHEETS_ROUTE, adminGradesheetRoute } from '../lib/routes';
@@ -14,7 +15,7 @@ export function GradesheetList({ state }: { state: ReturnType<typeof useGradeshe
       <form onSubmit={state.selectFile} className="grid gap-3 rounded-lg bg-white p-4">
         <h2 className="text-xl font-semibold">Импорт из Excel</h2>
         <label>Книга Excel (.xlsx, до 5&nbsp;МБ)
-          <input name="file" className={inputClass} type="file" accept=".xlsx" disabled={upload.isPending} />
+          <Input name="file" className={inputClass} type="file" accept=".xlsx" disabled={upload.isPending} />
         </label>
         <button className={`w-fit ${buttonClass}`} disabled={upload.isPending}>Загрузить книгу</button>
         {uploadError && <p role="alert">{uploadError}</p>}
@@ -48,7 +49,7 @@ export function GradesheetList({ state }: { state: ReturnType<typeof useGradeshe
         className="grid gap-3 rounded-lg bg-white p-4 sm:grid-cols-3">
         {Object.entries(gradesheetFilters).map(([name, label]) => (
           <label key={name}>{label}
-            <input name={name} className={inputClass} defaultValue={filters[name] ?? ''} />
+            <Input name={name} className={inputClass} defaultValue={filters[name] ?? ''} />
           </label>
         ))}
         <div className="flex items-center gap-3 sm:col-span-3">

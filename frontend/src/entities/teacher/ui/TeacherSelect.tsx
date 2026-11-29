@@ -1,3 +1,4 @@
+import { Select } from '@shared/ui/Controls';
 import { cn, errorId, hintId } from '@shared/lib';
 import { FieldShell } from '@shared/ui/FormFields';
 import type { TeacherListItem } from '@shared/types';
@@ -82,7 +83,7 @@ export function TeacherSelect({
 
   return (
     <FieldShell id={id} label={label} error={error}>
-      <select
+      <Select
         id={id}
         className={cn(
           'w-full rounded border border-gray-300 bg-white px-3 py-2',
@@ -102,7 +103,7 @@ export function TeacherSelect({
             {teacher.archived ? `${teacherFullName(teacher)} (в архиве)` : teacherFullName(teacher)}
           </option>
         ))}
-      </select>
+      </Select>
 
       <p id={hintId(id)} className="text-sm text-text-muted">
         {hint}

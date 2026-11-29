@@ -1,3 +1,4 @@
+import { Input } from '@shared/ui/Controls';
 import type { FormEventHandler } from 'react';
 import { Link } from 'react-router';
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
@@ -65,7 +66,7 @@ export function LoginForm({
         <label htmlFor="login-username" className="text-base font-bold text-text-heading">
           Логин
         </label>
-        <input
+        <Input
           id="login-username"
           type="text"
           autoComplete="username"
@@ -88,7 +89,7 @@ export function LoginForm({
           Пароль
         </label>
         <div className="relative">
-          <input
+          <Input
             id="login-password"
             type={isPasswordVisible ? 'text' : 'password'}
             autoComplete="current-password"
