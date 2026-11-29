@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { isApiError } from '@shared/api';
 import { portalDateParts } from '@shared/lib/portalDate';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
@@ -41,7 +42,16 @@ export default function DepartmentTasksPage() {
   const { year, month, day } = portalDateParts(new Date());
   const today = [year, String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
   const tasks = state.query.data?.content ?? [];
+  const [detailId, setDetailId] = useState<number | null>(null);
+  const selected = tasks.find(({ id }) => id === detailId);
   const totalPages = state.query.data?.totalPages ?? 0;
+
+  function renderCard(task: DepartmentTask) {
+    return <TaskCard task={task} today={today} userId={state.profile?.id}
+            canManage={state.canManage} busy={state.mutation.isPending} onChange={state.act}
+            onEdit={(item) => { setDetailId(null); state.edit(item); }}
+            onDelete={(item) => { setDetailId(null); state.askDelete(item); }} />;
+  }
 
   return (
     <div className="mx-auto grid w-full max-w-6xl gap-gutter">
@@ -66,11 +76,9 @@ export default function DepartmentTasksPage() {
           action={state.page > 1 ? <button type="button" className="underline" onClick={() => state.setPage(1)}>На первую страницу</button> : undefined} />
       )}
       {state.mutation.isError && !state.editor && !state.deleting && <p role="alert" className="text-danger">{state.mutation.error.message}</p>}
-      {tasks.length > 0 && (state.view === 'gantt' ? <TaskGantt tasks={tasks} today={today} /> : (
+      {tasks.length > 0 && (state.view === 'gantt' ? <TaskGantt tasks={tasks} today={today} onSelect={(task) => setDetailId(task.id)} /> : (
         <ul className="grid gap-3">
-          {tasks.map((task) => <li key={task.id}><TaskCard task={task} userId={state.profile?.id}
-            canManage={state.canManage} busy={state.mutation.isPending} onChange={state.act}
-            onEdit={state.edit} onDelete={state.askDelete} /></li>)}
+          {tasks.map((task) => <li key={task.id}>{renderCard(task)}</li>)}
         </ul>
       ))}
       {totalPages > 1 && (
@@ -82,6 +90,7 @@ export default function DepartmentTasksPage() {
             onClick={() => state.setPage(state.page + 1)}>Дальше</button>
         </nav>
       )}
+      {selected && <Modal title="Подробности задачи" onClose={() => setDetailId(null)}>{renderCard(selected)}</Modal>}
       {state.editor && <Editor task={state.editor.task} today={today} state={state} />}
       {state.deleting && <ConfirmDialog title="Удалить задачу?"
         description={state.mutation.error?.message ?? `Задача «${state.deleting.title}» и отметки исполнителей будут удалены.`}
