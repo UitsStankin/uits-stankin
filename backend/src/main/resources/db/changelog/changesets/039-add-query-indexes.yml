@@ -1,0 +1,25 @@
+databaseChangeLog:
+  - changeSet:
+      id: 039-add-query-indexes
+      author: eeffeecct
+      changes:
+        - sql:
+            sql: >-
+              CREATE INDEX idx_teacher_active_name
+              ON employee_teacher (last_name, first_name, id)
+              WHERE archived_at IS NULL
+        - createIndex:
+            tableName: events_userevent
+            indexName: idx_userevent_dates
+            columns:
+              - column:
+                  name: started_at
+              - column:
+                  name: ended_at
+      rollback:
+        - dropIndex:
+            tableName: events_userevent
+            indexName: idx_userevent_dates
+        - dropIndex:
+            tableName: employee_teacher
+            indexName: idx_teacher_active_name

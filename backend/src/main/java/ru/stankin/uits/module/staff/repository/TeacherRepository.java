@@ -4,6 +4,7 @@ import org.jspecify.annotations.NullMarked;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import ru.stankin.uits.module.staff.entity.Teacher;
@@ -17,7 +18,13 @@ public interface TeacherRepository extends JpaRepository<Teacher, Long> {
     boolean existsByAvatar(String avatar);
     boolean existsByEducationContaining(String key);
     boolean existsByQualificationContaining(String key);
+
+    @EntityGraph(attributePaths = {"user", "subjects"})
+    Optional<Teacher> findWithDetailsById(Long id);
+
+    @EntityGraph(attributePaths = {"user", "subjects"})
     Optional<Teacher> findByUserUsername(String username);
+
     Optional<Teacher> findByUserId(Long userId);
 
     List<Teacher> findByLastNameIgnoreCase(String lastName);
