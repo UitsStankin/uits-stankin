@@ -2,12 +2,14 @@ import { fireEvent, screen, within } from '@testing-library/react';
 import { http } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { eventHandlers, makeEvent, problemResponse } from '@shared/api/mocks';
+import { clearSession } from '@shared/api';
+import { eventHandlers, makeEvent, makeProfile, problemResponse } from '@shared/api/mocks';
 import { server } from '@shared/api/mocks/server';
 import { useToastStore } from '@shared/store';
 import type { UserEventRequest } from '@shared/types';
 import ToastViewport from '@shared/ui/Toast';
 import { renderWithProviders } from '@/test/render';
+import { signInAs } from '@/test/session';
 
 import CalendarPage from './index';
 
@@ -191,16 +193,17 @@ describe('CalendarPage, правка', () => {
   });
 
   afterEach(() => {
+    clearSession();
     useToastStore.setState({ toasts: [] });
   });
 
-  function renderEditable() {
+  function renderEditable(profile = makeProfile({ id: 101, superuser: true })) {
     return renderWithProviders(
       <>
         <CalendarPage />
         <ToastViewport />
       </>,
-      { route: '/corp/calendar' },
+      { route: '/corp/calendar', queryClient: signInAs(profile) },
     );
   }
 
@@ -228,6 +231,30 @@ describe('CalendarPage, правка', () => {
 
     return within(await screen.findByRole('dialog', { name: 'Правка события' }));
   }
+
+  it('назначенный преподаватель открывает карточку без кнопок изменения', async () => {
+    renderEditable(makeProfile({ id: 102, teacher: true, superuser: false }));
+    const details = await openDetails('Заседание кафедры');
+
+    expect(details.queryByRole('button', { name: 'Изменить' })).not.toBeInTheDocument();
+    expect(details.queryByRole('button', { name: 'Удалить' })).not.toBeInTheDocument();
+  });
+
+  it('преподаватель может изменить созданное им событие', async () => {
+    renderEditable(makeProfile({ id: 101, teacher: true }));
+    const details = await openDetails('Заседание кафедры');
+
+    expect(details.getByRole('button', { name: 'Изменить' })).toBeInTheDocument();
+    expect(details.getByRole('button', { name: 'Удалить' })).toBeInTheDocument();
+  });
+
+  it('администратор может изменить и удалить назначенное ему событие', async () => {
+    renderEditable(makeProfile({ id: 102, superuser: true }));
+    const details = await openDetails('Заседание кафедры');
+
+    expect(details.getByRole('button', { name: 'Изменить' })).toBeInTheDocument();
+    expect(details.getByRole('button', { name: 'Удалить' })).toBeInTheDocument();
+  });
 
   it('создаёт событие на сегодня и показывает его в сетке', async () => {
     const bodies = captureBodies('post', EVENTS);

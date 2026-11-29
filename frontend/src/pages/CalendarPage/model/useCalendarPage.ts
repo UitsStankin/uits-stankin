@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 
 import { eventsQuery } from '@entities/event';
+import { useAuth } from '@features/auth';
 import { useDeleteEvent } from '@features/manage-events';
 import type { UserEvent } from '@shared/types';
 
@@ -28,6 +29,7 @@ export type CalendarPageState = {
   items: readonly CalendarItem[];
   /** Событие, открытое по клику; `null` — окно закрыто. */
   selected: UserEvent | null;
+  canModifySelected: boolean;
   select: (id: number) => void;
   closeSelected: () => void;
   /** Окно формы: правка открытого события или новое. `null` — закрыто. */
@@ -70,9 +72,7 @@ export type CalendarPageState = {
  * его правка, подтверждение удаления или новое событие. Правка и удаление
  * открываются из карточки, а не прямо по клику, как в оригинале: там клик
  * вёл сразу в форму, и посмотреть событие можно было только в ней, а
- * назначенному чаще нужно прочитать, чем править. Править и удалять может
- * всякий, кто событие видит (владелец и назначенные, docs/API.md), поэтому
- * кнопки в карточке есть всегда.
+ * назначенный видит карточку. Править и удалять могут владелец и администратор.
  *
  * После сохранения и удаления окно закрывается совсем, как формы админки:
  * карточка, открытая сразу, показала бы старые данные до прихода свежей
@@ -84,6 +84,7 @@ export function useCalendarPage(): CalendarPageState {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [mode, setMode] = useState<'view' | 'edit' | 'create' | 'delete'>('view');
 
+  const { isAdmin, profile } = useAuth();
   const query = useQuery(eventsQuery(eventRange(view, anchor)));
   const events = query.data ?? [];
 
@@ -115,6 +116,7 @@ export function useCalendarPage(): CalendarPageState {
     showToday: () => setAnchor(startOfDay(new Date())),
     items: calendarItems(events),
     selected,
+    canModifySelected: selected !== null && (isAdmin || profile?.id === selected.owner.id),
     select: (id) => {
       setSelectedId(id);
       setMode('view');

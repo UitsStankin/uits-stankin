@@ -97,6 +97,7 @@ export default function CalendarPage() {
       {state.selected && !state.editing && !state.deleting && (
         <EventDetails
           event={state.selected}
+          canModify={state.canModifySelected}
           onClose={state.closeSelected}
           onEdit={state.startEdit}
           onDelete={state.askDelete}
@@ -129,8 +130,7 @@ export default function CalendarPage() {
 
 /**
  * Что пропадёт. Назначенных окно называет числом: событие исчезнет
- * и из их календарей, а удалить его может любой из них, не только
- * тот, кто создал.
+ * и из их календарей.
  */
 function deleteDescription(event: UserEvent): string {
   const count = event.assignedUsers.length;
