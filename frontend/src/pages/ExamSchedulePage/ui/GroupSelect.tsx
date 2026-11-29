@@ -1,3 +1,4 @@
+import { Select } from '@shared/ui/Controls';
 interface GroupSelectProps {
   value: string;
   groups: readonly string[];
@@ -17,7 +18,7 @@ export function GroupSelect({ value, groups, onChange }: GroupSelectProps) {
       <label htmlFor="exam-group" className="text-base font-bold text-text-heading">
         Группа
       </label>
-      <select
+      <Select
         id="exam-group"
         value={value}
         onChange={(event) => {
@@ -31,7 +32,7 @@ export function GroupSelect({ value, groups, onChange }: GroupSelectProps) {
             {group}
           </option>
         ))}
-      </select>
+      </Select>
     </div>
   );
 }

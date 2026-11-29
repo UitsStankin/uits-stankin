@@ -7,7 +7,7 @@ import elbius from './assets/elbius.png';
 import evtika from './assets/evtika.gif';
 import farmsolutions from './assets/farmsolutions.png';
 import gramant from './assets/gramant.png';
-import hrunichev from './assets/hrunichev.png';
+import hrunichev from './assets/hrunichev.webp';
 import ipu from './assets/ipu.jpg';
 import konsaltika from './assets/konsaltika.jpg';
 import krok from './assets/krok.png';
@@ -58,7 +58,7 @@ export default function PartnersPage() {
       <ul className="grid grid-cols-2 gap-gutter-sm sm:grid-cols-3 lg:grid-cols-5">
         {partners.map(({ src, name }) => (
           <li key={name} className="flex h-28 items-center justify-center rounded bg-white p-4 shadow-sm">
-            <img src={src} alt={name} loading="lazy" className="max-h-full max-w-full object-contain" />
+            <img src={src} alt={name} loading="lazy" decoding="async" className="aspect-[2/1] h-full w-full object-contain" />
           </li>
         ))}
       </ul>

@@ -1,3 +1,4 @@
+import { Input } from '@shared/ui/Controls';
 import { Eye, EyeOff } from 'lucide-react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 
@@ -55,7 +56,7 @@ export function PasswordField({
       </label>
 
       <div className="relative">
-        <input
+        <Input
           id={id}
           type={isVisible ? 'text' : 'password'}
           autoComplete={autoComplete}

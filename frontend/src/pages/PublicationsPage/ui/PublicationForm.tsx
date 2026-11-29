@@ -1,3 +1,4 @@
+import { Input, Textarea } from '@shared/ui/Controls';
 import type { Publication } from '@entities/publication';
 import { portalYear } from '@shared/lib/portalDate';
 import type { usePublicationEditor } from '../model/usePublication';
@@ -24,29 +25,29 @@ export function PublicationForm({ item, draft, state }: {
       <form className={panelClass} onChange={change} onSubmit={submit}>
         <fieldset disabled={busy} className="grid gap-4">
           <label>Название
-            <input className={inputClass} name="name" maxLength={200} required defaultValue={item?.name ?? draft.name} />
+            <Input className={inputClass} name="name" maxLength={200} required defaultValue={item?.name ?? draft.name} />
           </label>
           <label>Авторы (по одному на строку)
-            <textarea className={inputClass} name="authors" required rows={3} defaultValue={item?.authors.join('\n')} />
+            <Textarea className={inputClass} name="authors" required rows={3} defaultValue={item?.authors.join('\n')} />
           </label>
           <label>Описание
-            <textarea className={inputClass} name="description" required rows={5} defaultValue={item?.description} />
+            <Textarea className={inputClass} name="description" required rows={5} defaultValue={item?.description} />
           </label>
           <label>Источник
-            <input className={inputClass} name="source" maxLength={200} required defaultValue={item?.source} />
+            <Input className={inputClass} name="source" maxLength={200} required defaultValue={item?.source} />
           </label>
           <label>Год
-            <input className={inputClass} name="year" type="number" min={1900}
+            <Input className={inputClass} name="year" type="number" min={1900}
               max={portalYear() + 1} required defaultValue={item?.year ?? draft.year ?? undefined} />
           </label>
           {optionalFields.map(({ name, label, max }) => (
             <label key={name}>{label}
-              <input className={inputClass} name={name} maxLength={max}
+              <Input className={inputClass} name={name} maxLength={max}
                 defaultValue={item?.[name] ?? (name === 'url' ? draft.url ?? undefined : undefined)} />
             </label>
           ))}
           <label>PDF (до 15&nbsp;МБ)
-            <input name="pdf" type="file" accept=".pdf,application/pdf" className="block w-full" />
+            <Input name="pdf" type="file" accept=".pdf,application/pdf" className="block w-full" />
           </label>
           {item?.file && (
             <div className="grid gap-2">

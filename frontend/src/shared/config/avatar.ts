@@ -1,4 +1,4 @@
-import defaultAvatar from '@shared/assets/avatars/default-user.png';
+import defaultAvatar from '@shared/assets/avatars/default-user.webp';
 
 /**
  * Аватар, когда пользователь свой не загрузил.

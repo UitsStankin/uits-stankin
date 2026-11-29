@@ -1,3 +1,5 @@
+import { Input, Select } from '@shared/ui/Controls';
+import { publicationSource } from '@entities/publication';
 import { Link } from 'react-router';
 import {
   PUBLICATION_MANAGE_ROUTE, PUBLICATION_NEW_ROUTE,
@@ -28,20 +30,20 @@ export function Catalog({ state, canEdit, manage }: {
       <form key={JSON.stringify([author, year, tagId])} onSubmit={applyFilters}
         className={`${panelClass} grid gap-3 sm:grid-cols-3`}>
         <label>Автор
-          <input className={inputClass} name="author" list="publication-authors" defaultValue={author} />
+          <Input className={inputClass} name="author" list="publication-authors" defaultValue={author} />
           <datalist id="publication-authors">
             {authors.data?.map((name) => <option key={name} value={name} />)}
           </datalist>
         </label>
         <label>Год
-          <input className={inputClass} name="year" type="number" min="1" defaultValue={year ?? ''} />
+          <Input className={inputClass} name="year" type="number" min="1" defaultValue={year ?? ''} />
         </label>
         <label>Тег
-          <select className={inputClass} name="tagId" defaultValue={tagId ?? ''}>
+          <Select className={inputClass} name="tagId" defaultValue={tagId ?? ''}>
             <option value="">Все теги</option>
             {tagId && !tags.data?.some((tag) => tag.id === tagId) && <option value={tagId}>Тег №{tagId}</option>}
             {tags.data?.map((tag) => <option key={tag.id} value={tag.id}>{tag.name}</option>)}
-          </select>
+          </Select>
         </label>
         <div className="flex flex-wrap items-center gap-3 sm:col-span-3">
           <button className={buttonClass}>Применить</button>
@@ -61,7 +63,7 @@ export function Catalog({ state, canEdit, manage }: {
               <li key={item.id} className={panelClass}>
                 <h2 className="text-xl font-semibold"><Link className={linkClass} to={publicationRoute(item.id)}>{item.name}</Link></h2>
                 <p>{item.authors.join(', ')}</p>
-                <p>{item.source} · {item.year}</p>
+                <p>{[publicationSource(item.source), item.year].filter(Boolean).join(' · ')}</p>
                 {item.tags.length > 0 && <p className="text-text-muted">{item.tags.map((tag) => tag.name).join(' · ')}</p>}
                 {manage && <Link className={linkClass} to={publicationEditRoute(item.id)}>Редактировать</Link>}
               </li>

@@ -1,3 +1,4 @@
+import { Input, Select } from '@shared/ui/Controls';
 import type { TeacherImportReport, TeacherImportStrategy } from '@shared/types/teacherImport.types';
 import type { useTeacherImport } from '../model/useTeacherImport';
 
@@ -14,15 +15,15 @@ export function ImportTeachersForm({ state }: { state: ReturnType<typeof useTeac
       <fieldset disabled={state.isPending} className="grid gap-3">
         <label className="grid gap-1">
           Файл с карточками преподавателей
-          <input type="file" accept=".xlsx,.csv" onChange={(event) => state.selectFile(event.target.files?.[0] ?? null)} />
+          <Input type="file" accept=".xlsx,.csv" onChange={(event) => state.selectFile(event.target.files?.[0] ?? null)} />
         </label>
         <p className="text-sm text-text-muted">XLSX или CSV, до 5&nbsp;МБ.</p>
         <label className="grid gap-1">
           Если карточка уже есть
-          <select value={state.strategy} onChange={(event) => state.selectStrategy(event.target.value as TeacherImportStrategy)}>
+          <Select value={state.strategy} onChange={(event) => state.selectStrategy(event.target.value as TeacherImportStrategy)}>
             <option value="SKIP">Пропустить</option>
             <option value="UPDATE">Обновить непустые поля</option>
-          </select>
+          </Select>
         </label>
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={!state.canPreview} className="rounded border px-3 py-2 disabled:opacity-50">

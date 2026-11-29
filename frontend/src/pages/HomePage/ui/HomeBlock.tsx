@@ -1,7 +1,9 @@
 import EditLink from '@shared/ui/EditLink';
-import Markdown from '@shared/ui/Markdown';
+import { lazy, Suspense } from 'react';
 
 import type { HomeBlockState } from '../model/useHomeContent';
+
+const Markdown = lazy(() => import('@shared/ui/Markdown'));
 
 interface HomeBlockProps {
   block: HomeBlockState;
@@ -50,7 +52,9 @@ export function HomeBlock({ block, name, returnTo }: HomeBlockProps) {
         )}
 
         <section className="rounded bg-white p-6 shadow-sm md:p-8">
-          <Markdown text={text} />
+          <Suspense fallback={null}>
+            <Markdown text={text} />
+          </Suspense>
         </section>
       </>
     );

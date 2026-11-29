@@ -272,7 +272,7 @@ describe('AdminConferencesPage, создание', () => {
     renderConferences();
 
     const form = await openForm();
-    fireEvent.change(form.getByLabelText('Дата окончания'), { target: { value: '2026-10-16' } });
+    fireEvent.change(form.getByLabelText('Дата окончания'), { target: { value: '16.10.2026' } });
     fireEvent.change(form.getByLabelText('Время начала'), { target: { value: '10:00' } });
     fireEvent.click(form.getByRole('button', { name: 'Сохранить' }));
 
@@ -287,8 +287,8 @@ describe('AdminConferencesPage, создание', () => {
 
     const form = await openForm();
     fireEvent.change(form.getByLabelText('Название'), { target: { value: 'Станкин-2026' } });
-    fireEvent.change(form.getByLabelText('Дата начала'), { target: { value: '2026-10-16' } });
-    fireEvent.change(form.getByLabelText('Дата окончания'), { target: { value: '2026-10-14' } });
+    fireEvent.change(form.getByLabelText('Дата начала'), { target: { value: '16.10.2026' } });
+    fireEvent.change(form.getByLabelText('Дата окончания'), { target: { value: '14.10.2026' } });
     fireEvent.click(form.getByRole('button', { name: 'Сохранить' }));
 
     expect(await form.findByText('Дата окончания раньше даты начала')).toBeInTheDocument();
@@ -345,7 +345,7 @@ describe('AdminConferencesPage, создание', () => {
 
     const form = await openForm();
     fireEvent.change(form.getByLabelText('Название'), { target: { value: 'Станкин-2026' } });
-    fireEvent.change(form.getByLabelText('Дата начала'), { target: { value: '2026-10-14' } });
+    fireEvent.change(form.getByLabelText('Дата начала'), { target: { value: '14.10.2026' } });
     fireEvent.change(form.getByLabelText('Время начала'), { target: { value: '10:00' } });
     fireEvent.change(form.getByLabelText('Организатор'), { target: { value: 'кафедра УИТС' } });
     fireEvent.click(form.getByRole('button', { name: 'Сохранить' }));
@@ -435,8 +435,8 @@ describe('AdminConferencesPage, правка', () => {
 
     const form = await openEditor('Конференция 2');
 
-    expect(form.getByLabelText('Дата начала')).toHaveValue('2026-10-02');
-    expect(form.getByLabelText('Дата окончания')).toHaveValue('2026-10-04');
+    expect(form.getByLabelText('Дата начала')).toHaveValue('02.10.2026');
+    expect(form.getByLabelText('Дата окончания')).toHaveValue('04.10.2026');
     expect(form.getByLabelText('Время начала')).toHaveValue('10:00');
   });
 

@@ -6,5 +6,8 @@
  * а место переиспользуемого примитива — в shared/ui.
  */
 export default function Loader() {
-  return <div className="loader">Загрузка...</div>;
+  return <div role="status" aria-label="Загрузка" className="grid gap-3 rounded-xl border border-default bg-white p-5">
+    <div aria-hidden="true" className="h-4 w-1/3 rounded bg-slate-200 motion-safe:animate-pulse" />
+    <div aria-hidden="true" className="h-3 w-5/6 rounded bg-slate-100 motion-safe:animate-pulse" />
+  </div>;
 }
