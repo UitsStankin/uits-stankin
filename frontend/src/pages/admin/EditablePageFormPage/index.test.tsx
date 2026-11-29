@@ -56,6 +56,7 @@ function renderForm(path = '/admin/pages/contacts', queryClient = createTestQuer
 function savedFrom(slug: string, body: EditablePageRequest): EditablePage {
   return {
     slug: slug as EditablePage['slug'],
+    restricted: slug === 'staff-links',
     title: body.title,
     text: body.text,
     createdAt: '2026-08-01T10:15:30.123456+03:00',

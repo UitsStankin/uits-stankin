@@ -33,6 +33,8 @@ export const PERSONAL_ROUTE = '/corp/personal';
  * Знают двое: список роутов и вкладки кабинета (`CorpLayout`).
  */
 export const CALENDAR_ROUTE = '/corp/calendar';
+export const CORP_LINKS_ROUTE = '/corp/links';
+export const CORP_TASKS_ROUTE = '/corp/tasks';
 
 /**
  * Лента новостей. Адрес взят из меню (`shared/config/navigation.ts`,

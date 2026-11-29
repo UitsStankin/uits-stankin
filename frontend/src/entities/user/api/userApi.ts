@@ -39,9 +39,11 @@ const DIRECTORY_SIZE = 100;
  */
 export async function fetchUserDirectory(
   signal?: AbortSignal,
+  scope?: 'ALL',
+  page = 0,
 ): Promise<Page<UserDirectoryEntry>> {
   const { data } = await api.get<Page<UserDirectoryEntry>>(USER_DIRECTORY_PATH, {
-    params: { size: DIRECTORY_SIZE },
+    params: { size: DIRECTORY_SIZE, ...(scope && { scope, page }) },
     signal,
   });
 

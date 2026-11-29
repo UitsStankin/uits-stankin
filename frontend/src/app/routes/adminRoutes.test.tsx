@@ -6,6 +6,7 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { authKeys } from '@features/auth/api/profileQuery';
+import { editablePageHandlers } from '@shared/api/mocks/editablePages';
 import { clearSession, hasSession, setAccessToken } from '@shared/api';
 import {
   makeProfile,
@@ -105,6 +106,28 @@ describe('вход в портал', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Повторите через 30 секунд.');
     expect(screen.getByRole('button', { name: 'Войти' })).toBeDisabled();
+  });
+});
+
+describe('корпоративные ссылки', () => {
+  it.each(['/corp/links', '/corp/tasks'])('гостя по адресу %s ведёт на вход', async (path) => {
+    const router = renderAt(path, null);
+    await screen.findByLabelText('Логин');
+    expect(router.state.location.pathname).toBe('/auth/login');
+  });
+
+  it('сотрудник видит закрытый Markdown без ссылки на редактирование', async () => {
+    server.use(...editablePageHandlers({ 'staff-links': '[Документы](https://example.test/docs)' }));
+    renderAt('/corp/links', makeProfile());
+
+    expect(await screen.findByRole('link', { name: 'Документы' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Править раздел' })).not.toBeInTheDocument();
+  });
+
+  it('модератор может открыть редактор закрытого раздела', async () => {
+    renderAt('/corp/links');
+    expect(await screen.findByRole('link', { name: 'Править раздел' }))
+      .toHaveAttribute('href', '/admin/pages/staff-links');
   });
 });
 

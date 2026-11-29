@@ -21,6 +21,8 @@ import {
   NEWS_ROUTE,
   PARTNERS_ROUTE,
   CALENDAR_ROUTE,
+  CORP_LINKS_ROUTE,
+  CORP_TASKS_ROUTE,
   PERSONAL_ROUTE,
   POSTGRADUATE_ROUTE,
   PUBLICATIONS_ROUTE,
@@ -70,6 +72,7 @@ import {
   AdminHomePage,
   AdminSectionScreen,
   CalendarPage,
+  DepartmentTasksPage,
   EditablePageFormPage,
   PostgraduateFormPage,
   PublicationEditorPage,
@@ -369,6 +372,16 @@ export const routes: RouteObject[] = [
           {
             path: PERSONAL_ROUTE,
             element: <PersonalPage />,
+            errorElement: <RouteError />,
+          },
+          {
+            path: CORP_LINKS_ROUTE,
+            element: <EditablePagePage slug="staff-links" heading="Полезные ссылки" />,
+            errorElement: <RouteError />,
+          },
+          {
+            path: CORP_TASKS_ROUTE,
+            element: <DepartmentTasksPage />,
             errorElement: <RouteError />,
           },
           {

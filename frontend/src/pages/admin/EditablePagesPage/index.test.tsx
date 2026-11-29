@@ -38,7 +38,7 @@ describe('AdminEditablePagesPage', () => {
    * по меню сайта. Сторож на порядке, а не только на составе: переставленные
    * по алфавиту, бакалавриат и магистратура разъехались бы по списку.
    */
-  it('показывает все тринадцать разделов в порядке сида', async () => {
+  it('показывает все четырнадцать разделов в порядке сида', async () => {
     renderSections();
 
     await screen.findByText('Направления подготовки');
@@ -46,9 +46,10 @@ describe('AdminEditablePagesPage', () => {
     const rows = within(screen.getByRole('table')).getAllByRole('row');
 
     // Первая строка — заголовки колонок.
-    expect(rows).toHaveLength(14);
+    expect(rows).toHaveLength(15);
     expect(rows[1]).toHaveTextContent('Направления подготовки');
     expect(rows[13]).toHaveTextContent('Главная: блок под новостями');
+    expect(rows[14]).toHaveTextContent('Полезные ссылки');
   });
 
   it('отличает заполненный раздел от пустого', async () => {
