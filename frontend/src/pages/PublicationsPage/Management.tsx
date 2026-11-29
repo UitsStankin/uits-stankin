@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router';
+import { portalYear } from '@shared/lib/portalDate';
 
 import type { Publication } from '@entities/publication';
 import { usePublication, usePublicationEditor } from './model/usePublication';
@@ -21,7 +22,7 @@ export function PublicationEditorPage() {
   const draft = {
     name: params.get('title')?.slice(0, 200),
     url: params.get('url') ?? undefined,
-    year: Number.isInteger(year) && year >= 1900 && year <= new Date().getFullYear() + 1 ? year : undefined,
+    year: Number.isInteger(year) && year >= 1900 && year <= portalYear() + 1 ? year : undefined,
   };
   return <PublicationEditor key={id ?? search} item={query.data} draft={draft} />;
 }

@@ -1,5 +1,8 @@
+import { PORTAL_TIME_ZONE } from '@shared/config/time';
+import { portalDateTime, portalMidnight } from '@shared/lib/calendarTime';
+
 /**
- * Вид календаря и листание — чистые функции над местными датами.
+ * Вид календаря и листание по московским датам.
  *
  * Состояние «какой вид и какая дата» держит страница, а не FullCalendar:
  * его контроллер при смене даты отдаёт тот же объект, и React Compiler,
@@ -20,17 +23,9 @@ export const CALENDAR_VIEWS: readonly { kind: CalendarViewKind; title: string }[
   { kind: 'list', title: 'Список' },
 ];
 
-/** Местная полночь того же дня. */
+/** Начало московского дня, в который попадает момент. */
 export function startOfDay(date: Date): Date {
-  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
-}
-
-/** Понедельник недели `date` — неделя в портале с понедельника. */
-function startOfWeek(date: Date): Date {
-  const day = startOfDay(date);
-  const sinceMonday = (day.getDay() + 6) % 7;
-
-  return new Date(day.getFullYear(), day.getMonth(), day.getDate() - sinceMonday);
+  return portalMidnight(portalDateTime(date).toPlainDate());
 }
 
 /**
@@ -38,21 +33,30 @@ function startOfWeek(date: Date): Date {
  * Список показывает тот же месяц, что и сетка.
  */
 export function visibleRange(view: CalendarViewKind, anchor: Date): { start: Date; end: Date } {
+  const day = portalDateTime(anchor).toPlainDate();
   switch (view) {
     case 'month':
     case 'list': {
-      const start = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
-      return { start, end: new Date(start.getFullYear(), start.getMonth() + 1, 1) };
+      const start = day.with({ day: 1 });
+      return { start: portalMidnight(start), end: portalMidnight(start.add({ months: 1 })) };
     }
     case 'week': {
-      const start = startOfWeek(anchor);
-      return { start, end: new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7) };
+      const start = day.subtract({ days: day.dayOfWeek - 1 });
+      return { start: portalMidnight(start), end: portalMidnight(start.add({ weeks: 1 })) };
     }
-    case 'day': {
-      const start = startOfDay(anchor);
-      return { start, end: new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1) };
-    }
+    case 'day':
+      return { start: portalMidnight(day), end: portalMidnight(day.add({ days: 1 })) };
   }
+}
+
+/** Месячная сетка FullCalendar показывает шесть недель с соседними днями. */
+export function eventRange(view: CalendarViewKind, anchor: Date): { start: Date; end: Date } {
+  const range = visibleRange(view, anchor);
+  if (view !== 'month') return range;
+
+  const first = portalDateTime(range.start).toPlainDate();
+  const start = first.subtract({ days: first.dayOfWeek - 1 });
+  return { start: portalMidnight(start), end: portalMidnight(start.add({ weeks: 6 })) };
 }
 
 /**
@@ -62,16 +66,16 @@ export function visibleRange(view: CalendarViewKind, anchor: Date): { start: Dat
  * `setMonth` дало бы 3 марта, и февраль пропал бы из листания.
  */
 export function shiftAnchor(view: CalendarViewKind, anchor: Date, step: 1 | -1): Date {
-  const { start } = visibleRange(view, anchor);
+  const start = portalDateTime(visibleRange(view, anchor).start).toPlainDate();
 
   switch (view) {
     case 'month':
     case 'list':
-      return new Date(start.getFullYear(), start.getMonth() + step, 1);
+      return portalMidnight(start.add({ months: step }));
     case 'week':
-      return new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7 * step);
+      return portalMidnight(start.add({ weeks: step }));
     case 'day':
-      return new Date(start.getFullYear(), start.getMonth(), start.getDate() + step);
+      return portalMidnight(start.add({ days: step }));
   }
 }
 
@@ -83,15 +87,20 @@ export function containsDay(view: CalendarViewKind, anchor: Date, today: Date): 
 }
 
 /** Форматтеры создаются раз на модуль: конструктор `Intl` дорогой. */
-const monthFormatter = new Intl.DateTimeFormat('ru-RU', { month: 'long' });
+const monthFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: PORTAL_TIME_ZONE,
+  month: 'long',
+});
 
 const dayFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: PORTAL_TIME_ZONE,
   day: 'numeric',
   month: 'long',
   year: 'numeric',
 });
 
 const weekDayFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: PORTAL_TIME_ZONE,
   weekday: 'long',
   day: 'numeric',
   month: 'long',
@@ -112,9 +121,9 @@ export function calendarTitle(view: CalendarViewKind, anchor: Date): string {
   switch (view) {
     case 'month':
     case 'list':
-      return `${capitalize(monthFormatter.format(start))} ${String(start.getFullYear())}`;
+      return `${capitalize(monthFormatter.format(start))} ${String(portalDateTime(start).year)}`;
     case 'week': {
-      const sunday = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1);
+      const sunday = portalMidnight(portalDateTime(end).toPlainDate().subtract({ days: 1 }));
       return dayFormatter.formatRange(start, sunday);
     }
     case 'day':

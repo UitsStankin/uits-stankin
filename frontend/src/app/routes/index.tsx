@@ -45,7 +45,6 @@ import ContributorsPage from '@pages/ContributorsPage';
 import PostgraduatePage from '@pages/PostgraduatePage';
 import LoginPage from '@pages/LoginPage';
 import PersonalPage from '@pages/PersonalPage';
-import CalendarPage from '@pages/CalendarPage';
 import NewsPage from '@pages/NewsPage';
 import NewsDetailPage from '@pages/NewsDetailPage';
 import AnnouncementsPage from '@pages/AnnouncementsPage';
@@ -72,6 +71,7 @@ import LegacyRedirect from './LegacyRedirect';
 import {
   AdminHomePage,
   AdminSectionScreen,
+  CalendarPage,
   EditablePageFormPage,
   PostgraduateFormPage,
   PublicationEditorPage,

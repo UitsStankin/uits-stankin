@@ -148,7 +148,7 @@ describe('UsersPage, список', () => {
   it('пустая выдача по отбору предлагает показать всех', async () => {
     renderUsers('/admin/users?q=никого-такого');
 
-    expect(await screen.findByText('Никого не нашлось')).toBeInTheDocument();
+    expect(await screen.findByText('Учётные записи не найдены')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Показать всех' })).toHaveAttribute(
       'href',
       '/admin/users',

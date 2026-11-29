@@ -23,8 +23,8 @@ export default function AdminHomePage() {
       <h1 className="text-h4 text-text-heading">Управление порталом</h1>
 
       <p className="max-w-prose text-base text-text-muted">
-        Содержимое сайта правится здесь. Раздел виден администратору и модератору; учётными
-        записями распоряжается только администратор.
+        Администратор и модератор могут редактировать содержимое сайта. Учётными
+        записями управляет администратор.
       </p>
 
       <ul className="grid gap-gutter-sm sm:grid-cols-2 xl:grid-cols-3">

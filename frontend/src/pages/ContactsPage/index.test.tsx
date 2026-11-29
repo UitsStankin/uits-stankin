@@ -67,7 +67,7 @@ describe('ContactsPage', () => {
   it('называет ссылку на чат словами и уводит её в новую вкладку', async () => {
     renderWithProviders(<ContactsPage />);
 
-    const chat = await screen.findByRole('link', { name: 'Телеграм-чат кафедры' });
+    const chat = await screen.findByRole('link', { name: 'Чат кафедры в Telegram' });
 
     expect(chat).toHaveAttribute('href', 'https://t.me/+WQVM050GSEFmZWUy');
     expect(chat).toHaveAttribute('target', '_blank');

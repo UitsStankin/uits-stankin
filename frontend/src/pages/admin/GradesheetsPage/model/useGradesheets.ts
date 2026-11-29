@@ -33,7 +33,7 @@ export function useGradesheets() {
     if (!(selected instanceof File) || !selected.size || !/\.xlsx$/i.test(selected.name)) {
       setFileError('Выберите непустую книгу Excel в формате .xlsx.');
     } else if (selected.size > 5 * 1024 * 1024) {
-      setFileError('Размер книги не должен превышать 5 МБ.');
+      setFileError('Размер книги не должен превышать 5\u00a0МБ.');
     } else {
       setFileError('');
       setFile(selected);
@@ -89,7 +89,7 @@ function importErrorMessage(error: Error | null): string {
     case 0:
       return 'Связь с сервером прервалась. Проверьте список ведомостей перед повторным импортом.';
     case 413:
-      return 'Размер книги не должен превышать 5 МБ.';
+      return 'Размер книги не должен превышать 5\u00a0МБ.';
     case 503:
       return 'Сервис разбора ведомостей недоступен. Повторите импорт позже.';
     default:

@@ -10,6 +10,7 @@ import {
   type CalendarViewKind,
   calendarTitle,
   containsDay,
+  eventRange,
   shiftAnchor,
   startOfDay,
 } from '../lib/calendarNavigation';
@@ -50,7 +51,7 @@ export type CalendarPageState = {
   isError: boolean;
   errorMessage: string | null;
   refetch: () => void;
-  /** Событий нет ни одного — ни в этом месяце, ни в каком. */
+  /** В запрошенном периоде нет событий. */
   isEmpty: boolean;
 };
 
@@ -83,7 +84,7 @@ export function useCalendarPage(): CalendarPageState {
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [mode, setMode] = useState<'view' | 'edit' | 'create' | 'delete'>('view');
 
-  const query = useQuery(eventsQuery());
+  const query = useQuery(eventsQuery(eventRange(view, anchor)));
   const events = query.data ?? [];
 
   // Открытое событие ищется в свежей выдаче, а не хранится копией:
@@ -140,6 +141,6 @@ export function useCalendarPage(): CalendarPageState {
     isError: query.isError,
     errorMessage: query.error?.message ?? null,
     refetch: () => void query.refetch(),
-    isEmpty: query.data !== undefined && query.data.length === 0,
+    isEmpty: query.isSuccess && query.data.length === 0,
   };
 }

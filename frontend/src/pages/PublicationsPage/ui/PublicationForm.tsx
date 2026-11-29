@@ -1,4 +1,5 @@
 import type { Publication } from '@entities/publication';
+import { portalYear } from '@shared/lib/portalDate';
 import type { usePublicationEditor } from '../model/usePublication';
 import { buttonClass, inputClass, linkClass, MutationError, panelClass, QueryStatus } from './common';
 
@@ -36,7 +37,7 @@ export function PublicationForm({ item, draft, state }: {
           </label>
           <label>Год
             <input className={inputClass} name="year" type="number" min={1900}
-              max={new Date().getFullYear() + 1} required defaultValue={item?.year ?? draft.year ?? undefined} />
+              max={portalYear() + 1} required defaultValue={item?.year ?? draft.year ?? undefined} />
           </label>
           {optionalFields.map(({ name, label, max }) => (
             <label key={name}>{label}
@@ -44,7 +45,7 @@ export function PublicationForm({ item, draft, state }: {
                 defaultValue={item?.[name] ?? (name === 'url' ? draft.url ?? undefined : undefined)} />
             </label>
           ))}
-          <label>PDF (до 15 МБ)
+          <label>PDF (до 15&nbsp;МБ)
             <input name="pdf" type="file" accept=".pdf,application/pdf" className="block w-full" />
           </label>
           {item?.file && (

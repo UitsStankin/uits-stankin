@@ -29,7 +29,7 @@ export function ResetPasswordForm({
       <FormError message={formError} />
 
       <p className="text-base text-text-default">
-        Старый пароль перестанет действовать, а все открытые сессии учётки будут завершены.
+        Старый пароль перестанет действовать. Пользователь выйдет из портала на всех устройствах.
       </p>
 
       <TextField

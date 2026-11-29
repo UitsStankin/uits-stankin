@@ -555,7 +555,7 @@ describe('TeacherFormPage, создание', () => {
     // без ответа.
     expect(
       within(screen.getByLabelText('Учётная запись')).getByRole('option', {
-        name: 'Справочник не доехал',
+        name: 'Не удалось загрузить учётные записи',
       }),
     ).toBeInTheDocument();
   });

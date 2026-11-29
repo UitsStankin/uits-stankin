@@ -34,7 +34,7 @@ export function usePublicationEditor(id: number | null, currentFile: string | nu
       }
       let file = data.has('removeFile') ? null : currentFile;
       if (pdf) {
-        if (pdf.size > 15 * 1024 * 1024) throw new Error('Размер PDF не должен превышать 15 МБ.');
+        if (pdf.size > 15 * 1024 * 1024) throw new Error('Размер PDF не должен превышать 15\u00a0МБ.');
         file = (await uploadFile(pdf, 'publications')).key;
       }
       return savePublication(id, {

@@ -33,7 +33,7 @@ const partners = [
   { src: evtika, name: 'Эврика' },
   { src: farmsolutions, name: 'Фарм Солюшенс' },
   { src: gramant, name: 'Gramant' },
-  { src: hrunichev, name: 'Государственный космический научно-производственный центр имени М.В. Хруничева' },
+  { src: hrunichev, name: 'Государственный космический научно-производственный центр имени М. В. Хруничева' },
   { src: ipu, name: 'ИПУ РАН' },
   { src: konsaltika, name: 'Консалтика' },
   { src: krok, name: 'КРОК' },
@@ -53,10 +53,7 @@ const partners = [
 export default function PartnersPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-gutter">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-h4 text-text-heading">Наши партнёры</h1>
-        <p>Мы сотрудничаем с ведущими ИТ-компаниями и организациями.</p>
-      </header>
+      <h1 className="text-h4 text-text-heading">Партнёры кафедры</h1>
 
       <ul className="grid grid-cols-2 gap-gutter-sm sm:grid-cols-3 lg:grid-cols-5">
         {partners.map(({ src, name }) => (

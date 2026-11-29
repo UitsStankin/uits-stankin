@@ -1,3 +1,4 @@
+import { PORTAL_TIME_ZONE } from '@shared/config/time';
 import type { EventStatus, UserEvent } from '@shared/types';
 
 /** Подписи статуса — по смыслу старого портала, по-русски. */
@@ -9,12 +10,14 @@ export const EVENT_STATUS_LABELS: Readonly<Record<EventStatus, string>> = {
 
 /** Форматтеры создаются раз на модуль: конструктор `Intl` дорогой. */
 const dayFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: PORTAL_TIME_ZONE,
   day: 'numeric',
   month: 'long',
   year: 'numeric',
 });
 
 const dayTimeFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: PORTAL_TIME_ZONE,
   day: 'numeric',
   month: 'long',
   year: 'numeric',
@@ -23,7 +26,7 @@ const dayTimeFormatter = new Intl.DateTimeFormat('ru-RU', {
 });
 
 /**
- * Когда идёт событие — одной строкой, в поясе браузера:
+ * Когда идёт событие — одной строкой, по московскому времени:
  *
  * - «3 ноября 2026 г., 10:00–11:30» — в пределах дня;
  * - «17 ноября 2026 г. в 22:00 – 18 ноября 2026 г. в 02:00» — через полночь;

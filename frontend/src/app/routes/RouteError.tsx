@@ -20,7 +20,7 @@ export default function RouteError() {
         description={
           import.meta.env.DEV && error instanceof Error
             ? error.message
-            : 'Что-то пошло не так. Попробуйте обновить страницу или вернуться на главную.'
+            : 'Обновите страницу или вернитесь на главную.'
         }
         action={<ActionLink to={HOME_ROUTE}>На главную</ActionLink>}
       />

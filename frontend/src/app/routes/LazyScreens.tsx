@@ -1,5 +1,6 @@
 import { lazy } from 'react';
 
+export const CalendarPage = lazy(() => import('@pages/CalendarPage'));
 export const AdminSectionScreen = lazy(() => import('./AdminScreens'));
 export const AdminHomePage = lazy(async () => ({ default: (await import('./AdminScreens')).AdminHomePage }));
 export const TeacherFormPage = lazy(async () => ({ default: (await import('./AdminScreens')).TeacherFormPage }));

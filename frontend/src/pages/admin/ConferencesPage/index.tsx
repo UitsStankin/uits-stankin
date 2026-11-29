@@ -121,7 +121,7 @@ export default function AdminConferencesPage() {
       {deleting && (
         <ConfirmDialog
           title="Удалить конференцию?"
-          description={`Конференция «${deleting.title}» будет удалена вместе с обложкой, и восстановить её нечем. Чтобы просто убрать её с сайта, снимите в форме флажок «Опубликовать».`}
+          description={`Конференция «${deleting.title}» будет удалена вместе с обложкой. Восстановить её нельзя. Чтобы скрыть конференцию с сайта, снимите в форме флажок «Опубликовать».`}
           confirmLabel="Удалить"
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

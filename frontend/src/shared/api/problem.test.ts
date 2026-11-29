@@ -36,9 +36,9 @@ describe('разбор ошибок API', () => {
 
   it('скрывает диагностику бэкенда и HTML прокси за общим сообщением', () => {
     expect(toApiError(responseError(500, { title: 'Server Error', status: 500, detail: 'Путь к файлу' })))
-      .toMatchObject({ status: 500, message: 'Ошибка на сервере, попробуйте позже.', detail: 'Путь к файлу' });
+      .toMatchObject({ status: 500, message: 'Ошибка на сервере. Попробуйте позже.', detail: 'Путь к файлу' });
     expect(toApiError(responseError(502, '<html>Bad gateway</html>')))
-      .toMatchObject({ status: 502, message: 'Ошибка на сервере, попробуйте позже.', errors: null });
+      .toMatchObject({ status: 502, message: 'Ошибка на сервере. Попробуйте позже.', errors: null });
   });
 
   it('читает время ожидания и при пустом теле ответа прокси', () => {

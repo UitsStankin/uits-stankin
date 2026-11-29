@@ -35,7 +35,7 @@ describe('checkImportFile', () => {
 
   it('отклоняет файл больше пяти мегабайт, называя его', () => {
     expect(checkImportFile(fileOfSize(MAX_IMPORT_BYTES + 1, 'big.pdf'))).toBe(
-      'Файл «big.pdf» больше 5 МБ — такой сервер не примет.',
+      'Файл «big.pdf» больше 5 МБ. Выберите файл меньшего размера.',
     );
   });
 

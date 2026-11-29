@@ -421,7 +421,7 @@ describe('AdminAchievementsPage, создание', () => {
     const refusal = await form.dialog.findByText(message);
 
     expect(form.dialog.getAllByText(message)).toHaveLength(1);
-    expect(refusal.previousElementSibling).toHaveTextContent(IMAGE_HINT);
+    expect(refusal.previousElementSibling?.textContent).toBe(IMAGE_HINT);
   });
 
   /**
@@ -472,7 +472,7 @@ describe('AdminAchievementsPage, создание', () => {
 
     const teacher = form.dialog.getByLabelText('Преподаватель');
     expect(teacher).toBeDisabled();
-    expect(teacher).toHaveDisplayValue('Список преподавателей не доехал');
+    expect(teacher).toHaveDisplayValue('Список преподавателей недоступен');
   });
 });
 

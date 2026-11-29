@@ -13,7 +13,7 @@ export function GradesheetList({ state }: { state: ReturnType<typeof useGradeshe
       <h1 className="text-3xl font-bold">Ведомости</h1>
       <form onSubmit={state.selectFile} className="grid gap-3 rounded-lg bg-white p-4">
         <h2 className="text-xl font-semibold">Импорт из Excel</h2>
-        <label>Книга Excel (.xlsx, до 5 МБ)
+        <label>Книга Excel (.xlsx, до 5&nbsp;МБ)
           <input name="file" className={inputClass} type="file" accept=".xlsx" disabled={upload.isPending} />
         </label>
         <button className={`w-fit ${buttonClass}`} disabled={upload.isPending}>Загрузить книгу</button>

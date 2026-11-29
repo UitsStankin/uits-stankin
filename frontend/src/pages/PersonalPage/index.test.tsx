@@ -130,7 +130,7 @@ describe('PersonalPage, секция карточки ППС', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Не удалось загрузить карточку преподавателя');
-    expect(alert).toHaveTextContent('Ошибка на сервере, попробуйте позже.');
+    expect(alert).toHaveTextContent('Ошибка на сервере. Попробуйте позже.');
     expect(screen.queryByText('Что-то пошло не так на сервере')).not.toBeInTheDocument();
   });
 
@@ -501,7 +501,7 @@ describe('PersonalPage, правка профиля', () => {
       http.put(PROFILE, () =>
         problemResponse(400, {
           title: 'Bad Request',
-          detail: 'Проверьте правильность заполнения формы.',
+          detail: 'Проверьте поля формы.',
           instance: '/api/users/profile',
           errors: { lastName: ['Фамилия слишком длинная'] },
         }),
@@ -558,7 +558,7 @@ describe('PersonalPage, правка профиля', () => {
     fireEvent.click(form.save);
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('Ошибка на сервере, попробуйте позже.');
+    expect(alert).toHaveTextContent('Ошибка на сервере. Попробуйте позже.');
     expect(screen.queryByText('NullPointerException в UserService')).not.toBeInTheDocument();
   });
 });

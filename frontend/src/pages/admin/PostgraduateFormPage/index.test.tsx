@@ -342,7 +342,7 @@ describe('PostgraduateFormPage, новая запись', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Создать' }));
 
     expect(await screen.findByText('Запись «Белова Ирина» создана')).toBeInTheDocument();
-    expect(screen.getByText('Список аспирантов')).toBeInTheDocument();
+    expect(await screen.findByText('Список аспирантов')).toBeInTheDocument();
     expect(captured.body).toEqual({
       student: {
         lastName: 'Белова',

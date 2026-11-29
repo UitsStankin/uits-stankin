@@ -70,7 +70,7 @@ export default function Header({ className }: HeaderProps) {
       {logout.isConfirming && (
         <ConfirmDialog
           title="Выйти без сохранения?"
-          description="Изменения в форме не сохранены и пропадут."
+          description="Несохранённые изменения в форме пропадут."
           confirmLabel="Выйти"
           onConfirm={logout.confirmLogout}
           onCancel={logout.cancelLogout}

@@ -192,7 +192,7 @@ describe('адреса админки', () => {
 
   it('открывает партнёров по старой ссылке с главной', async () => {
     const router = renderAt('/partners');
-    expect(await screen.findByRole('heading', { name: 'Наши партнёры' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Партнёры кафедры' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/about/partners');
     const logos = within(screen.getByRole('main')).getAllByRole('img');
     expect(logos).toHaveLength(24);

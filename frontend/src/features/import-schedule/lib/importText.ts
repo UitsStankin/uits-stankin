@@ -42,7 +42,7 @@ export function countText(kind: ImportKind, count: number): string {
 export function checkImportFile(file: File): string | null {
   if (file.size === 0) return `Файл «${file.name}» пуст.`;
   if (file.size > MAX_IMPORT_BYTES) {
-    return `Файл «${file.name}» больше 5 МБ — такой сервер не примет.`;
+    return `Файл «${file.name}» больше 5\u00a0МБ. Выберите файл меньшего размера.`;
   }
   return null;
 }
@@ -103,7 +103,7 @@ export function importErrorMessage(kind: ImportKind, error: unknown): string {
     case 409:
       return `Это расписание прямо сейчас загружает кто-то ещё. Подождите и повторите. ${kept}`;
     case 413:
-      return `Файл слишком большой — сервер принимает до 5 МБ. ${kept}`;
+      return `Файл слишком большой. Можно загрузить файл до 5\u00a0МБ. ${kept}`;
     case 503:
       return `Сервис разбора расписаний сейчас недоступен — дело не в файле. Повторите позже; если не пройдёт, сообщите администратору сервера. ${kept}`;
     default:

@@ -29,7 +29,7 @@ describe('checkImageFile', () => {
   it('отказывает файлу больше 15 МБ и пропускает ровно 15', () => {
     const limit = 15 * 1024 * 1024;
 
-    expect(checkImageFile(fileOf('big.jpg', 'image/jpeg', limit + 1))).toBe('Файл больше 15 МБ.');
+    expect(checkImageFile(fileOf('big.jpg', 'image/jpeg', limit + 1))).toBe('Файл больше 15 МБ.');
     expect(checkImageFile(fileOf('fit.jpg', 'image/jpeg', limit))).toBeNull();
   });
 });

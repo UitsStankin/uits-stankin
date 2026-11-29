@@ -10,9 +10,9 @@ import {
   type EventFormValues,
 } from './eventSchema';
 
-/** Местное время → ISO: тест не зависит от пояса машины. */
+/** Московское время → ISO. В 2026 году смещение Москвы равно +03:00. */
 const at = (month: number, day: number, hour = 0, minute = 0) =>
-  new Date(2026, month - 1, day, hour, minute).toISOString();
+  new Date(Date.UTC(2026, month - 1, day, hour - 3, minute)).toISOString();
 
 const values = (overrides: Partial<EventFormValues> = {}): EventFormValues => ({
   name: 'Заседание кафедры',
@@ -38,7 +38,7 @@ function issues(input: EventFormValues): Record<string, string> {
 
 describe('eventToFormValues', () => {
   it('новое событие — в выбранный день, 09:00–10:00, цвет портала, без назначенных', () => {
-    expect(eventToFormValues(null, new Date(2026, 11, 3))).toEqual({
+    expect(eventToFormValues(null, new Date('2026-12-03T00:00:00+03:00'))).toEqual({
       name: '',
       description: '',
       startDate: '2026-12-03',
@@ -52,7 +52,7 @@ describe('eventToFormValues', () => {
     });
   });
 
-  it('событие со временем — местные дата и время, назначенные по id', () => {
+  it('событие со временем — московские дата и время, назначенные по id', () => {
     const event = makeEvent({
       startedAt: at(11, 17, 22),
       endedAt: at(11, 18, 2, 15),
@@ -98,7 +98,7 @@ describe('eventToFormValues', () => {
 });
 
 describe('formValuesToRequest', () => {
-  it('событие со временем — местные моменты, пустое описание — null', () => {
+  it('событие со временем — московские моменты, пустое описание — null', () => {
     expect(formValuesToRequest(values({ description: '  \n ' }), 'NONE')).toEqual({
       name: 'Заседание кафедры',
       description: null,
@@ -116,7 +116,7 @@ describe('formValuesToRequest', () => {
    * Конец «весь день» — полночь последнего дня, а не следующего:
    * так пишет бэкенд и так читает календарь (`calendarItems`).
    */
-  it('«весь день» — две местные полуночи, конец включительный, время не в счёт', () => {
+  it('«весь день» — две московские полуночи, конец включительный, время не в счёт', () => {
     const body = formValuesToRequest(
       values({ allDay: true, startDate: '2026-11-10', endDate: '2026-11-12', startTime: '' }),
       'DAILY',
