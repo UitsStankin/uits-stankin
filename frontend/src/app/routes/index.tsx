@@ -3,7 +3,6 @@ import { Suspense } from 'react';
 
 // Layouts
 import AppLayout from '../layouts/AppLayout';
-import AuthLayout from '../layouts/AuthLayout';
 
 import Loader from '@shared/ui/Loader';
 import {
@@ -36,39 +35,41 @@ import {
   TEACHERS_ROUTE,
 } from '@shared/config/routes';
 import { ADMIN_SECTIONS } from '@shared/config/adminNavigation';
-import NotFoundPage from '@pages/NotFoundPage';
-import PartnersPage from '@pages/PartnersPage';
-import PublicationsPage, { PublicationDetailPage } from '@pages/PublicationsPage';
 import HomePage from '@pages/HomePage';
-import HistoryPage from '@pages/HistoryPage';
-import ContactsPage from '@pages/ContactsPage';
-import ContributorsPage from '@pages/ContributorsPage';
-import PostgraduatePage from '@pages/PostgraduatePage';
-import LoginPage from '@pages/LoginPage';
-import PersonalPage from '@pages/PersonalPage';
-import NewsPage from '@pages/NewsPage';
-import NewsDetailPage from '@pages/NewsDetailPage';
-import AnnouncementsPage from '@pages/AnnouncementsPage';
-import TeachersPage from '@pages/TeachersPage';
-import TeacherDetailPage from '@pages/TeacherDetailPage';
-import HelpersPage from '@pages/HelpersPage';
-import ConferencesPage from '@pages/ConferencesPage';
-import ConferenceDetailPage from '@pages/ConferenceDetailPage';
-import AchievementsPage from '@pages/AchievementsPage';
-import AchievementDetailPage from '@pages/AchievementDetailPage';
-import EditablePagePage from '@pages/EditablePagePage';
-import ExamSchedulePage from '@pages/ExamSchedulePage';
-import ScheduleSummaryPage from '@pages/ScheduleSummaryPage';
 import type { EditablePageSlug } from '@shared/types';
-import AdminLayout from '../layouts/AdminLayout';
-import CorpLayout from '../layouts/CorpLayout';
-import UnknownSectionPage from '@pages/admin/UnknownSectionPage';
 import ProtectedRoute from './protectedRoute';
 import RoleRoute from './RoleRoute';
 import RouteError from './RouteError';
 import LegacyRedirect from './LegacyRedirect';
 
 import {
+  AuthLayout,
+  NotFoundPage,
+  PartnersPage,
+  PublicationsPage,
+  PublicationDetailPage,
+  HistoryPage,
+  ContactsPage,
+  ContributorsPage,
+  PostgraduatePage,
+  LoginPage,
+  PersonalPage,
+  NewsPage,
+  NewsDetailPage,
+  AnnouncementsPage,
+  TeachersPage,
+  TeacherDetailPage,
+  HelpersPage,
+  ConferencesPage,
+  ConferenceDetailPage,
+  AchievementsPage,
+  AchievementDetailPage,
+  EditablePagePage,
+  ExamSchedulePage,
+  ScheduleSummaryPage,
+  AdminLayout,
+  CorpLayout,
+  UnknownSectionPage,
   AdminHomePage,
   AdminSectionScreen,
   CalendarPage,

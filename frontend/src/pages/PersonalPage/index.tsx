@@ -1,6 +1,7 @@
 import { CheckCircle2 } from 'lucide-react';
 
-import { ProfileForm, useAuth, useProfileForm } from '@features/auth';
+import { useAuth } from '@features/auth';
+import { ProfileForm, useProfileForm } from '@features/auth/forms';
 import { ChangePasswordForm, useChangePasswordForm } from '@features/change-password';
 import { TeacherCardForm, useMyTeacherCardForm } from '@features/manage-teachers';
 import StatusBlock from '@shared/ui/StatusBlock';
