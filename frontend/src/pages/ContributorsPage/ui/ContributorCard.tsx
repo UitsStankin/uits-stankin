@@ -40,12 +40,13 @@ export function ContributorCard({ contributor }: ContributorCardProps) {
         aria-hidden
         // Размеры — фактические, чтобы место под кружок было занято
         // до загрузки: шестнадцать карточек иначе прыгают все разом.
-        // У заглушки свои: 1920×1164, растровая картинка портала.
-        width={photo?.width ?? 1920}
-        height={photo?.height ?? 1164}
+        // У заглушки свои: 300×300, растровая картинка портала.
+        width={photo?.width ?? 300}
+        height={photo?.height ?? 300}
         // Шестнадцать снимков; без `lazy` они уезжают в сеть все разом
         // ещё до первого экрана. То же, что у списка УВП.
         loading="lazy"
+        decoding="async"
         className="h-28 w-28 shrink-0 rounded-full object-cover"
       />
 

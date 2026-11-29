@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router';
 
-import { LoginForm, useAuth, useLoginForm } from '@features/auth';
+import { useAuth } from '@features/auth';
+import { LoginForm, useLoginForm } from '@features/auth/forms';
 
 /**
  * Страница входа. Сборка: логика приходит из хука фичи, разметка — из её
