@@ -15,7 +15,6 @@ import EditablePageFormPage from '@pages/admin/EditablePageFormPage';
 import UsersPage from '@pages/admin/UsersPage';
 import AdminPostgraduatesPage from '@pages/admin/PostgraduatesPage';
 import PostgraduateFormPage from '@pages/admin/PostgraduateFormPage';
-import { GradesheetsPage } from './GradesheetRoutes';
 
 const sections = {
   news: <AdminNewsPage />,
@@ -25,7 +24,6 @@ const sections = {
   teachers: <AdminTeachersPage />,
   helpers: <AdminHelpersPage />,
   postgraduates: <AdminPostgraduatesPage />,
-  gradesheets: <GradesheetsPage />,
   subjects: <SubjectsPage />,
   pages: <AdminEditablePagesPage />,
   users: <UsersPage />,

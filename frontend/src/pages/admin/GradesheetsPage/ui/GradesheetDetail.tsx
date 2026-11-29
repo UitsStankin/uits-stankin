@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { isApiError } from '@shared/api';
-import { ADMIN_GRADESHEETS_ROUTE } from '@shared/config/routes';
+import { ADMIN_GRADESHEETS_ROUTE } from '../lib/routes';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
 import type { useGradesheet } from '../model/useGradesheets';
 import { linkClass, LoadStatus } from './common';

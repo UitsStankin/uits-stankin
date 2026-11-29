@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { gradesheetFilters } from '@entities/gradesheet';
-import { ADMIN_GRADESHEETS_ROUTE, adminGradesheetRoute } from '@shared/config/routes';
+import { ADMIN_GRADESHEETS_ROUTE, adminGradesheetRoute } from '../lib/routes';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
 import Pagination from '@shared/ui/Pagination';
 import type { useGradesheets } from '../model/useGradesheets';

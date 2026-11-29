@@ -17,12 +17,11 @@ import {
 } from '@shared/api/mocks';
 import { makePublication, publicationHandlers } from '@shared/api/mocks/publications';
 import { authHandlers } from '@shared/api/mocks/auth';
-import { ADMIN_GRADESHEETS_ROUTE, adminGradesheetRoute, publicationRoute, PUBLICATION_NEW_ROUTE, PUBLICATION_SCHOLAR_ROUTE } from '@shared/config/routes';
+import { publicationRoute, PUBLICATION_NEW_ROUTE, PUBLICATION_SCHOLAR_ROUTE } from '@shared/config/routes';
 import { server } from '@shared/api/mocks/server';
 import type { Profile } from '@shared/types';
 import { createTestQueryClient } from '@/test/render';
 
-import '@pages/admin/GradesheetsPage';
 import '@pages/PublicationsPage/Management';
 import './AdminScreens';
 
@@ -72,15 +71,15 @@ describe('вход в портал', () => {
 
   it('возвращает к защищённой странице с её параметрами и якорем', async () => {
     server.use(...authHandlers(), ...profileHandlers(makeProfile({ moderator: true })));
-    const router = renderAt('/admin/gradesheets?group=ИДБ-25-11#results', null);
+    const router = renderAt('/admin/postgraduates?q=Абрамов#results', null);
     await submitLogin();
 
     await waitFor(() => expect(router.state.location).toMatchObject({
-      pathname: '/admin/gradesheets',
-      search: '?group=ИДБ-25-11',
+      pathname: '/admin/postgraduates',
+      search: '?q=Абрамов',
       hash: '#results',
     }));
-    expect(await screen.findByRole('link', { name: 'Базы данных · ИДБ-25-11' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Аспирантура' })).toBeInTheDocument();
   });
 
   it('показывает отказ по паре логин и пароль', async () => {
@@ -124,21 +123,10 @@ describe('адреса админки', () => {
     ).toBeInTheDocument();
   });
 
-  it('открывает ведомости в админке модератора', async () => {
-    renderAt(ADMIN_GRADESHEETS_ROUTE);
-    expect(await screen.findByRole('link', { name: 'Базы данных · ИДБ-25-11' }))
-      .toHaveAttribute('href', adminGradesheetRoute(1));
-  });
-
-  it('открывает карточку ведомости по прямой ссылке администратора', async () => {
-    renderAt(adminGradesheetRoute(1), makeProfile({ superuser: true }));
-    expect(await screen.findByRole('table')).toBeInTheDocument();
-  });
-
-  it('закрывает ведомость по прямой ссылке от преподавателя', async () => {
-    renderAt(adminGradesheetRoute(1), makeProfile({ teacher: true }));
-    expect(await screen.findByText('Недостаточно прав')).toBeInTheDocument();
-    expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  it.each(['/admin/gradesheets', '/admin/gradesheets/1'])('скрывает ведомости по адресу %s', async (path) => {
+    renderAt(path, makeProfile({ superuser: true }));
+    expect(await screen.findByRole('heading', { name: 'Раздел не найден' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Ведомости' })).not.toBeInTheDocument();
   });
 
   it('открывает управление публикациями из админки', async () => {

@@ -5,7 +5,7 @@ import {
   deleteGradesheet, gradesheetFilters, gradesheetKey, gradesheetQuery, gradesheetsQuery, importGradesheets,
 } from '@entities/gradesheet';
 import { isApiError } from '@shared/api';
-import { ADMIN_GRADESHEETS_ROUTE } from '@shared/config/routes';
+import { ADMIN_GRADESHEETS_ROUTE } from '../lib/routes';
 import { pageHref, parseId, parsePage } from '@shared/lib';
 
 export function useGradesheets() {

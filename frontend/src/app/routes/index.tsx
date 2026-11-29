@@ -9,7 +9,6 @@ import Loader from '@shared/ui/Loader';
 import {
   ACHIEVEMENTS_ROUTE,
   ADMIN_PAGES_ROUTE,
-  ADMIN_GRADESHEETS_ROUTE,
   ADMIN_POSTGRADUATES_ROUTE,
   ADMIN_ROUTE,
   ADMIN_TEACHERS_ROUTE,
@@ -65,7 +64,6 @@ import UnknownSectionPage from '@pages/admin/UnknownSectionPage';
 import ProtectedRoute from './protectedRoute';
 import RoleRoute from './RoleRoute';
 import RouteError from './RouteError';
-import { GradesheetPage } from './GradesheetRoutes';
 import LegacyRedirect from './LegacyRedirect';
 
 import {
@@ -462,11 +460,6 @@ export const routes: RouteObject[] = [
           {
             path: `${adminChildPath(ADMIN_PAGES_ROUTE)}/:slug`,
             element: <EditablePageFormPage />,
-            errorElement: <RouteError />,
-          },
-          {
-            path: `${adminChildPath(ADMIN_GRADESHEETS_ROUTE)}/:id`,
-            element: <GradesheetPage />,
             errorElement: <RouteError />,
           },
           { path: '*', element: <UnknownSectionPage />, errorElement: <RouteError /> },
