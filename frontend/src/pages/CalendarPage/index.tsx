@@ -78,7 +78,8 @@ export default function CalendarPage() {
 
       {/* Пустой календарь — сетка всё равно нужна: созданное событие
           появится в ней. Подсказка — над ней, а не вместо неё. */}
-      {state.isEmpty && state.view !== 'list' && (
+      {state.isEmpty && state.view === 'week' && <p className="text-sm text-text-muted">За этот период событий нет</p>}
+      {state.isEmpty && state.view !== 'list' && state.view !== 'week' && (
         <StatusBlock
           title="За этот период событий нет"
           description="Создайте событие или выберите другой период."

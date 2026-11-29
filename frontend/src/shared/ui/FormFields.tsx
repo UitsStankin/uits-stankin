@@ -1,7 +1,8 @@
+import { Input, Select, Textarea } from '@shared/ui/Controls';
 import type { ComponentProps } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 
-import { cn, errorId, hintId, labelId } from '@shared/lib';
+import { errorId, hintId, labelId } from '@shared/lib';
 
 /**
  * Поля формы: текст, селект, многострочное, флажок. Чистые: значение ведёт
@@ -20,13 +21,6 @@ import { cn, errorId, hintId, labelId } from '@shared/lib';
  * с кнопкой «показать пароль» (`features/change-password/ui/PasswordField`),
  * и сводить её с этой — отдельная работа, а не побочный эффект переезда.
  */
-
-const inputClass = cn(
-  'w-full rounded border border-gray-300 bg-white px-3 py-2',
-  'text-base text-text-default placeholder:text-text-muted',
-  'transition-colors focus:border-primary focus:ring-0',
-  'aria-invalid:border-danger',
-);
 
 interface FieldBaseProps {
   id: string;
@@ -100,20 +94,11 @@ export function TextField({
   type = 'text',
   ...inputProps
 }: FieldBaseProps & {
-  /**
-   * Вид поля. `date` и `time` — родные выборы даты и времени (F-45):
-   * значение у них строка `YYYY-MM-DD` и `HH:mm`, то есть ровно то, что
-   * ждёт контракт, и разбирать её в `Date` не нужно. `email` и `tel` —
-   * ради клавиатуры телефона; формат браузер не проверяет — у форм
-   * портала стоит `noValidate`, и проверять остаётся схеме и серверу.
-   * `password` — пароль, который админ задаёт чужой учётке (F-46): кнопки
-   * «показать» у него нет, опечатку ловит поле повтора.
-   */
-  type?: 'text' | 'email' | 'tel' | 'date' | 'time' | 'password';
+  type?: 'text' | 'email' | 'tel' | 'password';
 } & Pick<ComponentProps<'input'>, 'autoComplete' | 'inputMode' | 'placeholder' | 'disabled'>) {
   return (
     <FieldShell id={id} label={label} error={error}>
-      <input id={id} type={type} className={inputClass} {...ariaProps(id, error)} {...inputProps} {...registration} />
+      <Input id={id} type={type} {...ariaProps(id, error)} {...inputProps} {...registration} />
     </FieldShell>
   );
 }
@@ -139,14 +124,14 @@ export function SelectField({
     <FieldShell id={id} label={label} error={error}>
       {/* Родной select: опций меньше десятка, поиск не нужен, а клавиатура,
           мобильные списки и диктор достаются бесплатно. */}
-      <select id={id} className={inputClass} {...ariaProps(id, error)} {...registration}>
+      <Select id={id} {...ariaProps(id, error)} {...registration}>
         {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
           </option>
         ))}
-      </select>
+      </Select>
     </FieldShell>
   );
 }
@@ -160,7 +145,7 @@ export function TextAreaField({
 }: FieldBaseProps & { rows?: number }) {
   return (
     <FieldShell id={id} label={label} error={error}>
-      <textarea id={id} rows={rows} className={inputClass} {...ariaProps(id, error)} {...registration} />
+      <Textarea id={id} rows={rows} {...ariaProps(id, error)} {...registration} />
     </FieldShell>
   );
 }

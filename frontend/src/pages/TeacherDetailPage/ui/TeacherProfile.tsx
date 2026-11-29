@@ -1,7 +1,8 @@
+import { CredentialBadges } from '@entities/teacher';
 import type { ReactNode } from 'react';
 import { Mail, MessageCircle, Phone } from 'lucide-react';
 
-import { formatYears, teacherCredentials, teacherFullName } from '@entities/teacher';
+import { formatYears, teacherFullName } from '@entities/teacher';
 import { DEFAULT_AVATAR_URL } from '@shared/config/avatar';
 import { RichText } from '@shared/ui/RichText';
 import type { Subject, Teacher } from '@shared/types';
@@ -49,7 +50,7 @@ export function TeacherProfile({ teacher }: TeacherProfileProps) {
 
   return (
     <div className="flex flex-col gap-gutter-sm">
-      <header className="flex flex-col items-center gap-6 rounded bg-white p-6 text-center shadow-sm sm:flex-row sm:items-start sm:p-8 sm:text-left">
+      <header className="flex flex-col items-center gap-6 rounded-xl border border-default bg-white p-6 text-center shadow-sm sm:flex-row sm:items-start sm:p-8 sm:text-left">
         <img
           src={teacher.avatarUrl ?? DEFAULT_AVATAR_URL}
           // Фото декоративное: имя стоит рядом заголовком, и «фото
@@ -62,9 +63,7 @@ export function TeacherProfile({ teacher }: TeacherProfileProps) {
         <div className="flex min-w-0 flex-col gap-2">
           <h1 className="text-h3 text-text-heading">{fullName}</h1>
 
-          <p className="text-lg leading-normal text-text-default">
-            {teacherCredentials(teacher)}
-          </p>
+          <CredentialBadges teacher={teacher} />
 
           {/* Архивная карточка открывается по прямой ссылке — из поиска,
               из закладки, из достижения, — и без пометки читатель принял
@@ -162,7 +161,7 @@ export function TeacherProfile({ teacher }: TeacherProfileProps) {
 /** Раздел карточки: белая плашка с заголовком. */
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded bg-white p-6 shadow-sm md:p-8">
+    <section className="rounded-xl border border-default bg-white p-6 shadow-sm md:p-8">
       <h2 className="text-h5 text-text-heading">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>

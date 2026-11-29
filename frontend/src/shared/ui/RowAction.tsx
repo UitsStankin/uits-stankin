@@ -34,8 +34,8 @@ export function RowAction({ label, onClick, icon, tone = 'default' }: RowActionP
       title={label}
       className={
         tone === 'danger'
-          ? 'rounded p-2 text-text-muted transition-colors hover:bg-danger/10 hover:text-danger'
-          : 'rounded p-2 text-text-muted transition-colors hover:bg-background-default hover:text-primary'
+          ? 'rounded-lg bg-danger/5 p-2 text-danger transition-colors hover:bg-danger/15 hover:text-danger'
+          : 'rounded-lg bg-primary/5 p-2 text-primary transition-colors hover:bg-primary/15 hover:text-primary'
       }
     >
       {icon}

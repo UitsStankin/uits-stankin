@@ -95,6 +95,7 @@ export default function DataTable<TData extends RowData>({
         не попадающей в обход табом, доберётся только тот, у кого есть
         мышь или тачскрин.
       */}
+      <p className="mb-2 text-sm text-text-muted sm:hidden">Прокрутите таблицу вправо, чтобы увидеть все столбцы →</p>
       <div
         ref={regionRef}
         role="region"

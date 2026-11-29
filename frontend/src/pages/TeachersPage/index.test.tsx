@@ -80,10 +80,12 @@ describe('TeachersPage', () => {
     // стоит под несколькими именами — как и на настоящей кафедре.
     expect(
       within(cardOf('Абрамов Никита Сергеевич')).getByText(
-        'доцент кафедры, кандидат технических наук, доцент',
+        'кандидат технических наук',
       ),
     ).toBeInTheDocument();
 
+    expect(within(cardOf('Абрамов Никита Сергеевич')).getByText('доцент кафедры')).toBeInTheDocument();
+    expect(within(cardOf('Абрамов Никита Сергеевич')).getByText('доцент')).toBeInTheDocument();
     expect(within(cardOf('Зайцева Полина Максимовна')).getByText('ассистент')).toBeInTheDocument();
   });
 

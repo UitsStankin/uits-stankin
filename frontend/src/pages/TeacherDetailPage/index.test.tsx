@@ -54,7 +54,7 @@ describe('TeacherDetailPage', () => {
       await screen.findByRole('heading', { level: 1, name: 'Абрамов Никита Сергеевич' }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText('доцент кафедры, кандидат технических наук, доцент'),
+      screen.getByText('кандидат технических наук'),
     ).toBeInTheDocument();
     expect(screen.queryByText('Загрузка карточки преподавателя')).not.toBeInTheDocument();
   });

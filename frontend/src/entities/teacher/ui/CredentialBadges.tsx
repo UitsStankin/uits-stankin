@@ -1,0 +1,10 @@
+import { degreeLabel, rankLabel } from '@shared/config/teacherDictionaries';
+import type { TeacherListItem } from '@shared/types';
+
+export function CredentialBadges({ teacher }: { teacher: Pick<TeacherListItem, 'position' | 'degree' | 'rank'> }) {
+  return <div className="flex flex-wrap justify-center gap-1.5">
+    <span className="rounded-full bg-primary/10 px-3 py-1 font-semibold text-primary">{teacher.position}</span>
+    {teacher.degree && <span className="rounded-full bg-secondary px-3 py-1">{degreeLabel(teacher.degree)}</span>}
+    {teacher.rank && <span className="rounded-full border border-default px-3 py-1">{rankLabel(teacher.rank)}</span>}
+  </div>;
+}

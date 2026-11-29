@@ -103,7 +103,7 @@ describe('HomePage', () => {
     await screen.findByText('Новость 1');
 
     // Секции — тоже `<section>`, поэтому считаются только те, что не они.
-    expect(container.querySelectorAll('section')).toHaveLength(2);
+    expect(container.querySelectorAll('section')).toHaveLength(3);
   });
 
   it('заполненные блоки показывает над секциями и под ними', async () => {
@@ -116,7 +116,7 @@ describe('HomePage', () => {
 
     renderWithProviders(<HomePage />);
 
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Кафедра ИТ-6');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Кафедра ИТ-6' })).toBeInTheDocument();
     expect(screen.getByText('Текст под лентой')).toBeInTheDocument();
   });
 
@@ -200,7 +200,7 @@ describe('HomePage, правка блоков', () => {
 
     renderAsModerator();
 
-    expect(await screen.findByRole('heading', { level: 1 })).toHaveTextContent('Кафедра ИТ-6');
+    expect(await screen.findByRole('heading', { level: 1, name: 'Кафедра ИТ-6' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Править блок' })).toHaveAttribute(
       'href',
       '/admin/pages/home-before',

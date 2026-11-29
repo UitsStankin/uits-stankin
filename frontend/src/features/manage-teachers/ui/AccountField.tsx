@@ -1,3 +1,4 @@
+import { Select } from '@shared/ui/Controls';
 import { accountName, cn } from '@shared/lib';
 import { FieldShell } from '@shared/ui/FormFields';
 import type { UserDirectoryEntry } from '@shared/types';
@@ -70,7 +71,7 @@ export function AccountField({
 
   return (
     <FieldShell id={id} label="Учётная запись" error={error ?? undefined}>
-      <select
+      <Select
         id={id}
         className={cn(
           'w-full rounded border border-gray-300 bg-white px-3 py-2',
@@ -96,7 +97,7 @@ export function AccountField({
             {accountName(account)}
           </option>
         ))}
-      </select>
+      </Select>
 
       {isOutsideDirectory && (
         <p className="text-sm text-text-muted">

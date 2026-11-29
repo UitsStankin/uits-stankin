@@ -1,9 +1,10 @@
 import type { FormEventHandler } from 'react';
 import { LoaderCircle } from 'lucide-react';
+import { DateInput, TimeInput } from '@shared/ui/DateInput';
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 
 import { cn } from '@shared/lib';
-import { CheckboxField, TextAreaField, TextField } from '@shared/ui/FormFields';
+import { CheckboxField, FieldShell, TextAreaField, TextField } from '@shared/ui/FormFields';
 import { ImagePicker } from '@shared/ui/ImagePicker';
 import { RichTextEditor } from '@shared/ui/RichTextEditor';
 
@@ -83,29 +84,26 @@ export function ConferenceForm({
       {/* Однодневной конференции дата окончания не нужна: равная дате
           начала она всё равно сохранится как пустая (docs/API.md). */}
       <div className="grid gap-5 sm:grid-cols-3">
-        <TextField
-          id="conference-start-date"
-          type="date"
-          label="Дата начала"
-          error={fieldErrors.startDate?.message}
-          registration={register('startDate')}
-        />
+        <Controller control={control} name="startDate" render={({ field }) => (
+          <FieldShell id="conference-start-date" label="Дата начала" error={fieldErrors.startDate?.message}>
+            <DateInput id="conference-start-date" {...field} onValueChange={field.onChange}
+              aria-invalid={Boolean(fieldErrors.startDate)} aria-describedby={fieldErrors.startDate ? 'conference-start-date-error' : undefined} />
+          </FieldShell>
+        )} />
 
-        <TextField
-          id="conference-end-date"
-          type="date"
-          label="Дата окончания"
-          error={fieldErrors.endDate?.message}
-          registration={register('endDate')}
-        />
+        <Controller control={control} name="endDate" render={({ field }) => (
+          <FieldShell id="conference-end-date" label="Дата окончания" error={fieldErrors.endDate?.message}>
+            <DateInput id="conference-end-date" {...field} onValueChange={field.onChange}
+              aria-invalid={Boolean(fieldErrors.endDate)} aria-describedby={fieldErrors.endDate ? 'conference-end-date-error' : undefined} />
+          </FieldShell>
+        )} />
 
-        <TextField
-          id="conference-time"
-          type="time"
-          label="Время начала"
-          error={fieldErrors.time?.message}
-          registration={register('time')}
-        />
+        <Controller control={control} name="time" render={({ field }) => (
+          <FieldShell id="conference-time" label="Время начала" error={fieldErrors.time?.message}>
+            <TimeInput id="conference-time" {...field} onValueChange={field.onChange}
+              aria-invalid={Boolean(fieldErrors.time)} aria-describedby={fieldErrors.time ? 'conference-time-error' : undefined} />
+          </FieldShell>
+        )} />
       </div>
 
       <TextField

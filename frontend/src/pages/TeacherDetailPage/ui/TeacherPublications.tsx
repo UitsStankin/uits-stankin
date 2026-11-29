@@ -1,3 +1,4 @@
+import { publicationSource } from '@entities/publication';
 import { Link } from 'react-router';
 import { PUBLICATIONS_ROUTE, publicationRoute } from '@shared/config/routes';
 import Pagination from '@shared/ui/Pagination';
@@ -32,7 +33,7 @@ export function TeacherPublications({ state, standalone }: {
           {(standalone ? query.data.content : query.data.content.slice(0, 5)).map((item) => (
             <li key={item.id}>
               <Link className="text-primary underline" to={publicationRoute(item.id)}>{item.name}</Link>
-              <p>{item.source} · {item.year}</p>
+              <p>{[publicationSource(item.source), item.year].filter(Boolean).join(' · ')}</p>
             </li>
           ))}
         </ul>

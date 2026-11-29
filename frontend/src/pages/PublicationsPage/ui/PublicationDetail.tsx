@@ -1,3 +1,4 @@
+import { publicationSource } from '@entities/publication';
 import { Link } from 'react-router';
 import type { Publication } from '@entities/publication';
 import { PUBLICATIONS_ROUTE, publicationEditRoute } from '@shared/config/routes';
@@ -8,7 +9,7 @@ export function PublicationDetail({ item, canEdit }: { item: Publication; canEdi
     <article className={`${panelClass} grid gap-4`}>
       <h1 className="text-3xl font-bold">{item.name}</h1>
       <p>{item.authors.join(', ')}</p>
-      <p>{[item.source, item.year, item.volN, item.pages && `с. ${item.pages}`, item.isbn && `ISBN ${item.isbn}`]
+      <p>{[publicationSource(item.source), item.year, item.volN, item.pages && `с. ${item.pages}`, item.isbn && `ISBN ${item.isbn}`]
         .filter(Boolean).join(' · ')}</p>
       <p className="whitespace-pre-wrap break-words">{item.description}</p>
       <div className="flex flex-wrap gap-4">

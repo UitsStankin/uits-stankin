@@ -21,7 +21,7 @@ export function AdminSectionNav({ sections }: AdminSectionNavProps) {
   return (
     <nav
       aria-label="Разделы админки"
-      className="-mx-gutter-sm overflow-x-auto px-gutter-sm lg:mx-0 lg:w-64 lg:shrink-0 lg:overflow-visible lg:px-0"
+      className="-mx-gutter-sm overflow-x-auto [scrollbar-width:none] px-gutter-sm lg:mx-0 lg:w-64 lg:shrink-0 lg:overflow-visible lg:px-0"
     >
       <ul className="flex gap-1 lg:flex-col">
         {sections.map(({ key, title, icon: Icon, path }) => (
