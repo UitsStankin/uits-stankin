@@ -64,7 +64,7 @@ public class TeacherService {
 
     @Transactional(readOnly = true)
     public TeacherDetailsResponseDto getTeacherDetails(Long id) {
-        return teacherRepository.findById(id)
+        return teacherRepository.findWithDetailsById(id)
                 .map(teacherMapper::toDetailsDto)
                 .orElseThrow(() -> teacherNotFound(id));
     }

@@ -75,3 +75,5 @@ databaseChangeLog:
       file: db/changelog/changesets/037-add-staff-links-page.yml
   - include:
       file: db/changelog/changesets/038-create-department-tasks.yml
+  - include:
+      file: db/changelog/changesets/039-add-query-indexes.yml
