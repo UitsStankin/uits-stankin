@@ -62,3 +62,8 @@ export async function saveTag(id: number | null, name: string) {
 export async function deleteTag(id: number) {
   await api.delete(`/api/tags/${id}`);
 }
+
+export function publicationSource(value: string | null) {
+  const source = value?.trim();
+  return source && !/^[-–—]+$/.test(source) ? source : undefined;
+}

@@ -1,10 +1,11 @@
+import { CredentialBadges } from './CredentialBadges';
 import { Link } from 'react-router';
 
 import { DEFAULT_AVATAR_URL } from '@shared/config/avatar';
 import { cn } from '@shared/lib';
 import type { TeacherListItem } from '@shared/types';
 
-import { teacherCredentials, teacherFullName } from '../lib/teacherPresenters';
+import { teacherFullName } from '../lib/teacherPresenters';
 
 interface TeacherCardProps {
   teacher: TeacherListItem;
@@ -34,7 +35,7 @@ export function TeacherCard({ teacher, href, className }: TeacherCardProps) {
     // и должность, и степень — диктор читал бы абзац вместо имени.
     <article
       className={cn(
-        'relative flex h-full flex-col items-center gap-3 rounded bg-white p-5 text-center',
+        'relative flex h-full flex-col items-center gap-3 rounded-xl border border-default bg-white p-5 text-center',
         'shadow-sm transition-shadow hover:shadow focus-within:shadow',
         className,
       )}
@@ -60,7 +61,7 @@ export function TeacherCard({ teacher, href, className }: TeacherCardProps) {
         </Link>
       </h3>
 
-      <p className="text-base text-text-muted">{teacherCredentials(teacher)}</p>
+      <CredentialBadges teacher={teacher} />
     </article>
   );
 }

@@ -4,21 +4,21 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --color-gray-100: #f3f7f9;
+  --color-gray-100: #F6F8FB;
   --color-gray-200: #ebf3f8;
   --color-gray-300: #dce6ed;
   --color-gray-400: #ccdfea;
   --color-gray-500: #a7c1d2;
-  --color-gray-600: #7d9eb5;
+  --color-gray-600: #58697c;
   --color-gray-700: #486f88;
   --color-gray-800: #343a40;
-  --color-gray-900: #00174c;
+  --color-gray-900: #0F2A56;
 
-  --color-blue: #11a1fd;
+  --color-blue: #163A70;
   --color-indigo: #5a75f9;
   --color-purple: #6f42c1;
   --color-pink: #e83e8c;
-  --color-red: #f46363;
+  --color-red: #9E1B32;
   --color-orange: #ff9842;
   --color-yellow: #ffc833;
   --color-green: #00c569;
@@ -33,7 +33,7 @@
   --color-danger: var(--color-red);
   --color-light: var(--color-gray-100);
   --color-dark: var(--color-gray-800);
-  --color-default: #edf4f9;
+  --color-default: #e0e6ee;
   --color-background-default: var(--color-gray-100);
   --color-text-default: var(--color-gray-700);
   --color-text-heading: var(--color-gray-900);
@@ -86,7 +86,7 @@
   --radius-lg: 0.5rem;
   --radius-pill: 50rem;
   --shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
-  --shadow-sm: 0 0.125rem 0.25rem rgb(0 0 0 / 7.5%);
+  --shadow-sm: 0 2px 8px rgb(15 42 86 / 6%);
   --shadow-lg: 0 1rem 3rem rgb(0 0 0 / 17.5%);
   --shadow-inner: inset 0 1px 2px rgb(0 0 0 / 7.5%);
 
@@ -117,4 +117,9 @@
     from { transform: translateX(100%); }
     to { transform: translateX(0); }
   }
+}
+
+@layer base {
+  body { font-variant-numeric: tabular-nums; }
+  article { border-radius: var(--radius-xl); }
 }
