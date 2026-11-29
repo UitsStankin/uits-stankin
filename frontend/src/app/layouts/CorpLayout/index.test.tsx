@@ -49,14 +49,12 @@ describe('CorpLayout', () => {
     expect(screen.getByRole('link', { name: 'Календарь событий' })).toBeInTheDocument();
   });
 
-  /**
-   * Модератору и обычной учётке календарь закрыт, а меню из одного пункта,
-   * ведущего на текущую страницу, ничего не даёт — строки нет вовсе.
-   */
-  it('модератору и обычной учётке вкладок нет, страница на месте', () => {
-    renderCorp(makeProfile({ moderator: true }));
+  it('обычному сотруднику показывает ссылки и задачи без календаря', () => {
+    renderCorp(makeProfile());
 
-    expect(screen.getByText('Профиль')).toBeInTheDocument();
-    expect(screen.queryByRole('navigation', { name: 'Разделы личного кабинета' })).toBeNull();
+    expect(screen.getByRole('navigation', { name: 'Разделы личного кабинета' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Полезные ссылки' })).toHaveAttribute('href', '/corp/links');
+    expect(screen.getByRole('link', { name: 'Задачи кафедры' })).toHaveAttribute('href', '/corp/tasks');
+    expect(screen.queryByRole('link', { name: 'Календарь событий' })).not.toBeInTheDocument();
   });
 });

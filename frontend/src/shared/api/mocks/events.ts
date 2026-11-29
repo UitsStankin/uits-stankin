@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 
+import { portalDateTime, portalMoment } from '@shared/lib/calendarTime';
 import type { EventPerson, UserEvent, UserEventRequest } from '@shared/types';
 
 import { numberParam, pageResponse } from './page';
@@ -34,24 +35,18 @@ export function makeEvent(overrides: Partial<UserEvent> = {}): UserEvent {
   };
 }
 
-/** Момент `day` числа месяца `base` в `hour:minute` по местному времени. */
+/** Момент относительно начала московского месяца `base`. */
 function at(base: Date, day: number, hour = 0, minute = 0): string {
-  return new Date(
-    base.getFullYear(),
-    base.getMonth(),
-    day,
-    hour,
-    minute,
-  ).toISOString();
+  const date = portalDateTime(base).toPlainDate().with({ day: 1 }).add({ days: day - 1 });
+  const time = `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  return portalMoment(date.toString(), time);
 }
 
 /**
  * События вокруг месяца `base`: под `VITE_ENABLE_MOCKS` календарь
  * открывается на текущем месяце, и он не должен быть пустым.
  *
- * Моменты собираются из местного времени и уходят в `toISOString()` —
- * с `Z`, а не с `+03:00`. Так фикстура не зависит от пояса машины:
- * событие в 10:00 остаётся в 10:00 и в Москве, и на раннере CI в UTC.
+ * Моменты собираются по московскому времени независимо от пояса устройства.
  *
  * Крайние случаи заведены нарочно: «весь день» на три дня (конец
  * включительный — полночь последнего дня, как пишет бэкенд), событие
@@ -162,9 +157,16 @@ export function eventHandlers(items?: readonly UserEvent[]) {
 
       // Больше сотни контракт не отдаёт: больший `size` урезается молча.
       const size = Math.min(numberParam(url, 'size', EVENTS_PAGE_SIZE, 1), 100);
+      const from = url.searchParams.get('from');
+      const to = url.searchParams.get('to');
+      const start = from ? Date.parse(from) : -Infinity;
+      const end = to ? Date.parse(to) : Infinity;
+      const filtered = current().filter(
+        (event) => Date.parse(event.startedAt) < end && Date.parse(event.endedAt) >= start,
+      );
 
       return HttpResponse.json(
-        pageResponse(current(), numberParam(url, 'page', 0), size),
+        pageResponse(filtered, numberParam(url, 'page', 0), size),
       );
     }),
 

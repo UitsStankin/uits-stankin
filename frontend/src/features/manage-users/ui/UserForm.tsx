@@ -116,7 +116,7 @@ export function UserForm({
         <CheckboxField
           id="user-superuser"
           label="Администратор"
-          hint={isSelf ? SELF_HINT : 'Всё, что модератор, плюс учётные записи.'}
+          hint={isSelf ? SELF_HINT : 'Права модератора и управление учётными записями.'}
           disabled={isSelf}
           error={fieldErrors.superuser?.message}
           registration={register('superuser')}
@@ -133,7 +133,7 @@ export function UserForm({
         <CheckboxField
           id="user-teacher"
           label="Преподаватель"
-          hint="К такой учётке привязывают карточку ППС. Прав в админке не даёт."
+          hint="С этой ролью можно открыть привязанную карточку в личном кабинете. Доступ к админке зависит от других ролей."
           error={fieldErrors.teacher?.message}
           registration={register('teacher')}
         />
@@ -147,7 +147,7 @@ export function UserForm({
           hint={
             isSelf
               ? SELF_HINT
-              : 'Снятый флажок блокирует учётку: войти нельзя, открытые сессии обрываются сразу.'
+              : 'Если снять флажок, учётная запись заблокируется и все сеансы завершатся сразу.'
           }
           disabled={isSelf}
           error={fieldErrors.active?.message}

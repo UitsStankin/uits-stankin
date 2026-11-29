@@ -15,6 +15,7 @@ import { fetchUserDirectory, fetchUsers } from './userApi';
  */
 export const userKeys = {
   all: ['user'] as const,
+  staffDirectory: () => [...userKeys.all, 'directory', 'staff'] as const,
   directory: () => [...userKeys.all, 'directory'] as const,
   lists: () => [...userKeys.all, 'list'] as const,
   list: (params: AdminUserListParams) => [...userKeys.lists(), params] as const,
@@ -51,3 +52,18 @@ export const usersListQuery = (params: AdminUserListParams) =>
     queryFn: ({ signal }) => fetchUsers(params, signal),
     placeholderData: keepPreviousData,
   });
+
+export const staffDirectoryQuery = queryOptions({
+  queryKey: userKeys.staffDirectory(),
+  queryFn: async ({ signal }) => {
+    const first = await fetchUserDirectory(signal, 'ALL');
+    const staff = [...first.content];
+    for (let page = 1; page < first.totalPages; page++) {
+      const next = await fetchUserDirectory(signal, 'ALL', page);
+      if (next.content.length === 0) break;
+      staff.push(...next.content);
+    }
+    return staff;
+  },
+  staleTime: 5 * 60 * 1000,
+});

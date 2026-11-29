@@ -64,7 +64,6 @@ export default function AchievementsPage() {
       {isEmpty && (
         <StatusBlock
           title="Достижений пока нет"
-          description="Как только кафедре будет чем поделиться, это будет здесь."
         />
       )}
 

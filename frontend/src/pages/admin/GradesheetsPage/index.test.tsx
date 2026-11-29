@@ -7,7 +7,7 @@ import { renderWithProviders } from '@/test/render';
 import { gradesheetHandlers, makeGradesheet } from '@shared/api/mocks/gradesheets';
 import { problemResponse } from '@shared/api/mocks/problemResponse';
 import { server } from '@shared/api/mocks/server';
-import { ADMIN_GRADESHEETS_ROUTE, adminGradesheetRoute } from '@shared/config/routes';
+import { ADMIN_GRADESHEETS_ROUTE, adminGradesheetRoute } from './lib/routes';
 import GradesheetsPage, { GradesheetPage } from './index';
 
 function renderAt(route = ADMIN_GRADESHEETS_ROUTE) {

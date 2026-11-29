@@ -118,7 +118,7 @@ export default function AdminAchievementsPage() {
       {deleting && (
         <ConfirmDialog
           title="Удалить достижение?"
-          description={`Достижение «${deleting.title}» будет удалено вместе с обложкой, и восстановить его нечем. Чтобы просто убрать его с сайта, снимите в форме флажок «Опубликовать».`}
+          description={`Достижение «${deleting.title}» будет удалено вместе с обложкой. Восстановить его нельзя. Чтобы скрыть достижение с сайта, снимите в форме флажок «Опубликовать».`}
           confirmLabel="Удалить"
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

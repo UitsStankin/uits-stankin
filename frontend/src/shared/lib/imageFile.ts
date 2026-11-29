@@ -19,14 +19,14 @@ const IMAGE_MAX_BYTES = 15 * 1024 * 1024;
 export const IMAGE_ACCEPT = IMAGE_MIME_TYPES.join(',');
 
 /** Подпись под выбором файла. */
-export const IMAGE_HINT = 'JPEG или PNG, до 15 МБ.';
+export const IMAGE_HINT = 'JPEG или PNG, до 15\u00a0МБ.';
 
 /**
  * Почему файл не годится — текстом для показа, или `null`, если годится.
  */
 export function checkImageFile(file: File): string | null {
   if (!IMAGE_MIME_TYPES.includes(file.type)) return 'Подходят только JPEG и PNG.';
-  if (file.size > IMAGE_MAX_BYTES) return 'Файл больше 15 МБ.';
+  if (file.size > IMAGE_MAX_BYTES) return 'Файл больше 15\u00a0МБ.';
 
   return null;
 }

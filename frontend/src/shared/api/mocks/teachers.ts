@@ -7,6 +7,9 @@ import type {
   TeacherUpsertRequest,
 } from '@shared/types';
 
+import type { TeacherImportReport } from '@shared/types/teacherImport.types';
+
+import { multipartField } from './files';
 import { DEFAULT_PAGE_SIZE, numberParam, pageResponse } from './page';
 import { problemResponse } from './problemResponse';
 
@@ -314,6 +317,51 @@ export function teacherHandlers(items: readonly Teacher[] = teachersFixture) {
       return teacher
         ? HttpResponse.json(teacher)
         : notFound(`/api/public/teachers/${String(params.id)}`);
+    }),
+
+    http.post(`${TEACHERS}/import`, async ({ request }) => {
+      // Как у импорта расписания, мок проверяет только наличие части file.
+      if (multipartField(await request.text(), 'file') === null) {
+        return problemResponse(400, { title: 'Bad Request', detail: 'Проверьте файл XLSX или CSV.', instance: '/api/teachers/import' });
+      }
+
+      const params = new URL(request.url).searchParams;
+      const dryRun = params.get('dryRun') === 'true';
+      const existing = current.find(({ email }) => email === 'import-demo@example.test');
+      const action = !existing ? 'CREATE' : params.get('onDuplicate') === 'UPDATE' ? 'UPDATE' : 'SKIP';
+      const teacher = makeTeacher({
+        id: existing?.id ?? nextId,
+        firstName: 'Мария',
+        lastName: 'Соколова',
+        patronymic: 'Алексеевна',
+        position: 'преподаватель',
+        email: 'import-demo@example.test',
+        userId: null,
+        subjects: [],
+      });
+      if (!dryRun && action === 'CREATE') {
+        current = [...current, teacher];
+        nextId++;
+      }
+      if (!dryRun && action === 'UPDATE') {
+        current = current.map((item) => item.id === teacher.id ? { ...item, position: teacher.position } : item);
+      }
+
+      const report: TeacherImportReport = {
+        dryRun, totalRows: 2,
+        created: Number(action === 'CREATE'),
+        updated: Number(action === 'UPDATE'),
+        skipped: Number(action === 'SKIP'),
+        failed: 1,
+        items: [
+          { rowNumber: 2, fullName: 'Соколова Мария Алексеевна', position: teacher.position, action,
+            teacherId: dryRun && !existing ? null : teacher.id,
+            reason: action === 'SKIP' ? 'Карточка уже существует' : null, errors: [], warnings: [] },
+          { rowNumber: 3, fullName: 'Тестовая строка', position: null, action: 'ERROR', teacherId: null,
+            reason: null, errors: ['Укажите должность'], warnings: [] },
+        ],
+      };
+      return HttpResponse.json(report);
     }),
 
     http.post(TEACHERS, async ({ request }) => {

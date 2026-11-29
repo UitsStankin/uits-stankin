@@ -4,9 +4,9 @@ import { makeEvent } from '@shared/api/mocks';
 
 import { calendarItems } from './calendarItems';
 
-/** Местное время → ISO: тест не зависит от пояса машины. */
+/** Московское время → ISO. В 2026 году смещение Москвы равно +03:00. */
 const at = (month: number, day: number, hour = 0, minute = 0) =>
-  new Date(2026, month - 1, day, hour, minute).toISOString();
+  new Date(Date.UTC(2026, month - 1, day, hour - 3, minute)).toISOString();
 
 describe('calendarItems', () => {
   it('обычное событие уходит моментами как есть, с названием и цветом', () => {

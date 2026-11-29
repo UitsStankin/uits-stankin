@@ -20,7 +20,7 @@ export default function UnsavedChangesGuard() {
   return (
     <ConfirmDialog
       title="Уйти без сохранения?"
-      description="Изменения в форме не сохранены и пропадут."
+      description="Несохранённые изменения в форме пропадут."
       confirmLabel="Уйти"
       onConfirm={leave}
       onCancel={stay}

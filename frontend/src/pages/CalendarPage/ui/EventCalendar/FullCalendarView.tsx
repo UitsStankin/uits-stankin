@@ -10,6 +10,8 @@ import '@fullcalendar/react/skeleton.css';
 import '@fullcalendar/react/themes/classic/theme.css';
 import './palette.css';
 
+import { PORTAL_TIME_ZONE } from '@shared/config/time';
+
 import type { EventCalendarProps } from './props';
 
 /** Наши виды — в виды FullCalendar. */
@@ -50,6 +52,9 @@ export default function FullCalendarView({ view, anchor, items, onItemClick }: E
         controller={controller}
         plugins={PLUGINS}
         locale={ruLocale}
+        timeZone={PORTAL_TIME_ZONE}
+        firstDay={1}
+        fixedWeekCount
         initialView={FC_VIEWS[view]}
         initialDate={anchor}
         headerToolbar={false}
@@ -69,7 +74,7 @@ export default function FullCalendarView({ view, anchor, items, onItemClick }: E
         slotHeaderFormat={TIME_FORMAT}
         dayMaxEvents
         nowIndicator
-        noEventsText="В этом месяце событий нет"
+        noEventsText="За этот период событий нет"
       />
   );
 }

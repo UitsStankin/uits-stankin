@@ -1,4 +1,5 @@
 import type { FormEventHandler } from 'react';
+import { portalYear } from '@shared/lib/portalDate';
 import { LoaderCircle } from 'lucide-react';
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 
@@ -96,7 +97,7 @@ export function PostgraduateForm({
         id="postgraduate-admission-year"
         label="Год поступления"
         inputMode="numeric"
-        placeholder={String(new Date().getFullYear())}
+        placeholder={String(portalYear())}
         error={student?.admissionYear?.message}
         registration={register('student.admissionYear')}
       />

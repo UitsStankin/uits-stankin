@@ -1,3 +1,5 @@
+import { PORTAL_TIME_ZONE } from '@shared/config/time';
+
 /**
  * Дата из контракта — в вид, пригодный для показа.
  *
@@ -12,18 +14,18 @@
  * React Compiler здесь не поможет, он мемоизирует компоненты, а не то,
  * что лежит вне их.
  *
- * Пояс намеренно не задан — берётся браузерный. Новость, опубликованная
- * в 00:30 по Москве, покажется калининградцу вчерашней, и это меньшее зло:
- * дата в чужом поясе без явной подписи «мск» вводит в заблуждение сильнее.
+ * Везде используется московская дата, а рядом со временем указан пояс.
  */
 
 const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: PORTAL_TIME_ZONE,
   day: 'numeric',
   month: 'long',
   year: 'numeric',
 });
 
 const dateTimeFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: PORTAL_TIME_ZONE,
   day: 'numeric',
   month: 'long',
   year: 'numeric',
@@ -42,9 +44,10 @@ export function formatDate(iso: string): string | null {
   return format(iso, dateFormatter);
 }
 
-/** «24 июля 2026 г. в 09:15» — там, где важно и время публикации. */
+/** «24 июля 2026 г. в 09:15 мск». */
 export function formatDateTime(iso: string): string | null {
-  return format(iso, dateTimeFormatter);
+  const dateTime = format(iso, dateTimeFormatter);
+  return dateTime === null ? null : `${dateTime}\u00a0мск`;
 }
 
 function format(iso: string, formatter: Intl.DateTimeFormat): string | null {

@@ -404,7 +404,7 @@ describe('PostgraduatePage', () => {
     expect(
       within(alert).getByText('Не удалось загрузить список аспирантов'),
     ).toBeInTheDocument();
-    expect(within(alert).getByText('Ошибка на сервере, попробуйте позже.')).toBeInTheDocument();
+    expect(within(alert).getByText('Ошибка на сервере. Попробуйте позже.')).toBeInTheDocument();
 
     // `detail` пятисотки — внутренняя диагностика, посетителю портала
     // из неё ничего не следует.

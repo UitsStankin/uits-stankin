@@ -1,7 +1,7 @@
 plugins {
 	java
 	jacoco
-	id("org.springframework.boot") version "4.1.2"
+	id("org.springframework.boot") version "4.2.0"
 	id("io.spring.dependency-management") version "1.1.7"
 	id("org.sonarqube") version "7.6.0.18749"
 }
@@ -51,11 +51,11 @@ dependencies {
 	implementation("org.mapstruct:mapstruct:1.6.3")
 	annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
 	annotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
-	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")
+	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.jsoup:jsoup:1.24.1")
 	implementation("net.coobird:thumbnailator:0.4.21")
-	implementation("com.bucket4j:bucket4j_jdk17-core:8.22.0")
+	implementation("com.bucket4j:bucket4j_jdk17-core:8.23.0")
 
 	// Тесты
 	testImplementation("org.springframework.boot:spring-boot-starter-test")

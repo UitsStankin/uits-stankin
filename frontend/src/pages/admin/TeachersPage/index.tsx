@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { Plus } from 'lucide-react';
 
+import { ImportTeachersDialog } from '@features/import-teachers';
 import { archiveDescription } from '@features/manage-teachers';
 import { adminTeacherRoute } from '@shared/config/routes';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
@@ -50,6 +51,9 @@ const EMPTY_TEXT: Record<ArchiveView, { title: string; description: string }> = 
  */
 export default function TeachersPage() {
   const {
+    isImportOpen,
+    openImport,
+    closeImport,
     teachers,
     page,
     totalPages,
@@ -84,16 +88,23 @@ export default function TeachersPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-h4 text-text-heading">Преподаватели</h1>
 
-        {/* Ссылка, а не кнопка: заведение новой карточки — это переход
-            на свой адрес, и открыть его в новой вкладке должно быть можно. */}
-        <Link
-          to={adminTeacherRoute('new')}
-          className="flex items-center gap-2 rounded bg-primary px-4 py-2 text-base font-bold text-white transition-colors hover:bg-primary/90"
-        >
-          <Plus aria-hidden="true" className="size-4" />
-          Добавить
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={openImport} className="rounded border px-4 py-2 font-bold">
+            Импорт из файла
+          </button>
+          {/* Ссылка, а не кнопка: заведение новой карточки — это переход
+              на свой адрес, и открыть его в новой вкладке должно быть можно. */}
+          <Link
+            to={adminTeacherRoute('new')}
+            className="flex items-center gap-2 rounded bg-primary px-4 py-2 text-base font-bold text-white transition-colors hover:bg-primary/90"
+          >
+            <Plus aria-hidden="true" className="size-4" />
+            Добавить
+          </Link>
+        </div>
       </div>
+
+      {isImportOpen && <ImportTeachersDialog onClose={closeImport} />}
 
       <ArchiveFilter current={view} hrefForView={hrefForView} />
 

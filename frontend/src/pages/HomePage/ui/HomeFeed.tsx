@@ -72,7 +72,7 @@ export function HomeFeed({ postType, feed, hrefForItem }: HomeFeedProps) {
         />
       )}
 
-      {feed.isEmpty && <StatusBlock title={copy.emptyTitle} description={copy.emptyDescription} />}
+      {feed.isEmpty && <StatusBlock title={copy.emptyTitle} />}
 
       {feed.items.length > 0 && (
         <>

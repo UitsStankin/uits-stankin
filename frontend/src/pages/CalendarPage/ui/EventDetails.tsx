@@ -7,6 +7,7 @@ import type { UserEvent } from '@shared/types';
 
 interface EventDetailsProps {
   event: UserEvent;
+  canModify: boolean;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -18,15 +19,13 @@ interface EventDetailsProps {
  * В оригинале то же самое показывала всплывающая подсказка при наведении,
  * а клик открывал сразу правку. Подсказки по наведению нет на телефоне
  * и нет с клавиатуры, поэтому здесь всё — по клику, в боковой панели,
- * а правка и удаление — кнопками внизу (F-60). Показываются они всегда:
- * событие видят только владелец и назначенные, а править и удалять
- * контракт разрешает им всем.
+ * а правка и удаление доступны владельцу события и администратору.
  *
  * Частота напоминаний не показывается: напоминаний в портале нет
  * (ARCHITECTURE.md §8, п. 14), и строка «каждую неделю» обещала бы то,
  * чего не случится.
  */
-export function EventDetails({ event, onClose, onEdit, onDelete }: EventDetailsProps) {
+export function EventDetails({ event, canModify, onClose, onEdit, onDelete }: EventDetailsProps) {
   return (
     <Modal title={event.name} onClose={onClose}>
       <dl className="flex flex-col gap-4 text-base">
@@ -65,25 +64,27 @@ export function EventDetails({ event, onClose, onEdit, onDelete }: EventDetailsP
         </Field>
       </dl>
 
-      <div className="mt-gutter flex flex-wrap gap-3">
-        <button
-          type="button"
-          onClick={onEdit}
-          className="flex items-center gap-2 rounded bg-primary px-4 py-2.5 text-base font-bold text-white transition hover:brightness-95"
-        >
-          <Pencil aria-hidden="true" className="size-4" />
-          Изменить
-        </button>
+      {canModify && (
+        <div className="mt-gutter flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={onEdit}
+            className="flex items-center gap-2 rounded bg-primary px-4 py-2.5 text-base font-bold text-white transition hover:brightness-95"
+          >
+            <Pencil aria-hidden="true" className="size-4" />
+            Изменить
+          </button>
 
-        <button
-          type="button"
-          onClick={onDelete}
-          className="flex items-center gap-2 rounded border border-danger px-4 py-2.5 text-base font-bold text-danger transition-colors hover:bg-danger/10"
-        >
-          <Trash2 aria-hidden="true" className="size-4" />
-          Удалить
-        </button>
-      </div>
+          <button
+            type="button"
+            onClick={onDelete}
+            className="flex items-center gap-2 rounded border border-danger px-4 py-2.5 text-base font-bold text-danger transition-colors hover:bg-danger/10"
+          >
+            <Trash2 aria-hidden="true" className="size-4" />
+            Удалить
+          </button>
+        </div>
+      )}
     </Modal>
   );
 }

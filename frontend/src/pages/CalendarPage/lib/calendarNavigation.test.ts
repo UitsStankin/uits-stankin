@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { calendarTitle, containsDay, shiftAnchor, visibleRange } from './calendarNavigation';
+import { calendarTitle, containsDay, eventRange, shiftAnchor, visibleRange } from './calendarNavigation';
 
-/** Местная дата — как её и держит страница. */
-const day = (year: number, month: number, date: number) => new Date(year, month - 1, date);
+/** Московская полночь, независимо от часового пояса устройства. */
+const day = (year: number, month: number, date: number) => new Date(Date.UTC(year, month - 1, date) - 3 * 3_600_000);
 
 /** Узкие пробелы ICU — в обычные, как в `conferencePresenters.test.ts`. */
 const title = (...args: Parameters<typeof calendarTitle>) =>
@@ -22,6 +22,19 @@ describe('visibleRange', () => {
     expect(visibleRange('list', day(2026, 11, 16))).toEqual(
       visibleRange('month', day(2026, 11, 16)),
     );
+  });
+});
+
+describe('eventRange', () => {
+  it('учитывает соседние дни месячной сетки и границы месяца в списке', () => {
+    expect(eventRange('month', day(2026, 11, 16))).toEqual({
+      start: day(2026, 10, 26),
+      end: day(2026, 12, 7),
+    });
+    expect(eventRange('list', day(2026, 11, 16))).toEqual({
+      start: day(2026, 11, 1),
+      end: day(2026, 12, 1),
+    });
   });
 });
 

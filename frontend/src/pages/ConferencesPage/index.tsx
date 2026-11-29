@@ -61,7 +61,6 @@ export default function ConferencesPage() {
       {isEmpty && (
         <StatusBlock
           title="Объявлений о конференциях пока нет"
-          description="Как только кафедра объявит о конференции, это будет здесь."
         />
       )}
 

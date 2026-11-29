@@ -2,6 +2,7 @@ import { publicationHandlers } from './publications';
 
 import { achievementHandlers } from './achievements';
 import { conferenceHandlers } from './conferences';
+import { departmentTaskHandlers } from './departmentTasks';
 import { editablePageHandlers } from './editablePages';
 import { eventHandlers } from './events';
 import { gradesheetHandlers } from './gradesheets';
@@ -60,4 +61,5 @@ export const handlers = [
   ...examHandlers(),
   ...subjectHandlers(),
   ...eventHandlers(),
+  ...departmentTaskHandlers(),
 ];

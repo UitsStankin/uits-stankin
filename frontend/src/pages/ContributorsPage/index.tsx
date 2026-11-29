@@ -35,7 +35,7 @@ export default function ContributorsPage() {
         <h1 className="text-h4 text-text-heading">Благодарности</h1>
 
         <p className="text-base text-text-muted">
-          Выражаем огромную благодарность всем, кто принимал участие в создании портала кафедры
+          Спасибо всем, кто помог создать портал кафедры.
         </p>
       </header>
 

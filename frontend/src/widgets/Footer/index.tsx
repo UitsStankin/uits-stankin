@@ -1,4 +1,5 @@
 import { TELEGRAM_CHAT_URL } from '@shared/config/contacts';
+import { portalYear } from '@shared/lib/portalDate';
 import { cn } from '@shared/lib/cn';
 import telegramIcon from '@shared/assets/telegram.png';
 
@@ -27,14 +28,14 @@ export default function Footer({ className }: FooterProps) {
           Кафедра управления и информатики в технических системах.{' '}
           {/* В оригинале год зашит числом 2025. Считаем от текущей даты:
               устаревший год в подвале выглядит как заброшенный сайт. */}
-          {new Date().getFullYear()}
+          {portalYear()}
         </p>
 
         <a
           href={TELEGRAM_CHAT_URL}
           target="_blank"
           rel="noreferrer"
-          aria-label="Телеграм-чат кафедры"
+          aria-label="Чат кафедры в Telegram"
           // shrink-0 обязателен: без него flex сплющивал иконку по ширине,
           // когда длинная строка слева переносилась в две.
           className="shrink-0 transition-opacity hover:opacity-80"

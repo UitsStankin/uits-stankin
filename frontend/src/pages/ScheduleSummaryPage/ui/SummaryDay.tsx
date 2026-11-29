@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import {
   type ScheduleDay,
   type SummaryLesson,
-  classTimeRange,
+  lessonTimeRange,
   formatScheduleDay,
   lessonSlots,
 } from "@entities/schedule";
@@ -52,30 +52,33 @@ export function SummaryDay({ day, isToday, teacherHref }: SummaryDayProps) {
         <p className="text-sm text-text-muted">Пар нет</p>
       ) : (
         <div className="flex flex-col gap-4">
-          {slots.map((slot) => (
-            <section
-              key={slot.classTime}
-              aria-label={`${String(slot.classTime)} пара`}
-              className="flex flex-col gap-2 border-t border-gray-200 pt-4 first:border-t-0 first:pt-0 lg:flex-row lg:gap-6"
-            >
-              <h3 className="flex shrink-0 gap-2 text-sm lg:w-28 lg:flex-col lg:gap-0">
-                <span className="font-bold text-text-heading">
-                  {slot.classTime} пара
-                </span>
-                <span className="text-text-muted">
-                  {classTimeRange(slot.classTime)}
-                </span>
-              </h3>
+          {slots.map((slot) => {
+            const time = lessonTimeRange(slot.lessons[0]);
+            const hasSharedTime = slot.lessons.every((lesson) => lessonTimeRange(lesson) === time);
 
-              <ul className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
-                {slot.lessons.map((lesson) => (
-                  <li key={lesson.id}>
-                    <LessonCard lesson={lesson} teacherHref={teacherHref} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+            return (
+              <section
+                key={slot.classTime}
+                aria-label={`${String(slot.classTime)} пара`}
+                className="flex flex-col gap-2 border-t border-gray-200 pt-4 first:border-t-0 first:pt-0 lg:flex-row lg:gap-6"
+              >
+                <h3 className="flex shrink-0 gap-2 text-sm lg:w-28 lg:flex-col lg:gap-0">
+                  <span className="font-bold text-text-heading">
+                    {slot.classTime} пара
+                  </span>
+                  {hasSharedTime && <span className="text-text-muted">{time}</span>}
+                </h3>
+
+                <ul className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
+                  {slot.lessons.map((lesson) => (
+                    <li key={lesson.id}>
+                      <LessonCard lesson={lesson} teacherHref={teacherHref} showTime={!hasSharedTime} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
         </div>
       )}
     </section>
@@ -84,14 +87,16 @@ export function SummaryDay({ day, isToday, teacherHref }: SummaryDayProps) {
 
 /**
  * Пара: преподаватель ссылкой, название, вид, группа с подгруппой
- * и аудитория. Время не повторяется — оно стоит у номера пары.
+ * и аудитория. Если интервалы различаются, у каждой пары своё время.
  * Незаполненная аудитория не подписывается, как на карточке.
  */
 function LessonCard({
   lesson,
   teacherHref,
+  showTime,
 }: {
   lesson: SummaryLesson;
+  showTime: boolean;
   teacherHref: (teacherId: number) => string;
 }) {
   const group = lesson.subgroup
@@ -107,6 +112,7 @@ function LessonCard({
         {lesson.teacherName}
       </Link>
       <p className="text-sm leading-snug text-text-heading">{lesson.name}</p>
+      {showTime && <p className="text-sm text-text-muted">{lessonTimeRange(lesson)}</p>}
       <p className="text-sm text-text-muted">
         {lesson.type} · {group}
         {lesson.cabinet && <> · ауд. {lesson.cabinet}</>}

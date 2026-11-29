@@ -14,6 +14,7 @@ export const LOGIN_ROUTE = '/auth/login';
  * без запомненного адреса. Портал публичный, поэтому это главная, а не логин.
  */
 export const HOME_ROUTE = '/';
+export const PARTNERS_ROUTE = '/about/partners';
 
 /**
  * Личный кабинет. Адрес повторяет старый портал (`/corp/personal`), а не
@@ -32,6 +33,8 @@ export const PERSONAL_ROUTE = '/corp/personal';
  * Знают двое: список роутов и вкладки кабинета (`CorpLayout`).
  */
 export const CALENDAR_ROUTE = '/corp/calendar';
+export const CORP_LINKS_ROUTE = '/corp/links';
+export const CORP_TASKS_ROUTE = '/corp/tasks';
 
 /**
  * Лента новостей. Адрес взят из меню (`shared/config/navigation.ts`,
@@ -355,8 +358,6 @@ export function adminPostgraduateRoute(id: number | 'new'): string {
 }
 
 export const ADMIN_PUBLICATIONS_ROUTE = '/admin/publications';
-export const ADMIN_GRADESHEETS_ROUTE = '/admin/gradesheets';
-export const adminGradesheetRoute = (id: number) => `${ADMIN_GRADESHEETS_ROUTE}/${id}`;
 
 
 const PUBLICATIONS_BASE = '/scientific-activities/publications';

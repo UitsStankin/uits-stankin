@@ -1,6 +1,6 @@
 import { queryOptions } from '@tanstack/react-query';
 
-import { fetchAllEvents } from './eventApi';
+import { fetchEvents } from './eventApi';
 
 /**
  * Ключи кэша календаря. Корень один: правка события (F-60) сбросит его
@@ -8,15 +8,15 @@ import { fetchAllEvents } from './eventApi';
  */
 export const eventKeys = {
   all: ['event'] as const,
-  list: () => [...eventKeys.all, 'list'] as const,
+  list: (from: string, to: string) => [...eventKeys.all, 'list', from, to] as const,
 };
 
-/**
- * Все события пользователя. Видимый месяц в ключ не входит: выдача одна
- * на весь календарь (`fetchAllEvents`), и листание запросов не порождает.
- */
-export const eventsQuery = () =>
-  queryOptions({
-    queryKey: eventKeys.list(),
-    queryFn: ({ signal }) => fetchAllEvents(signal),
+export function eventsQuery({ start, end }: { start: Date; end: Date }) {
+  const from = start.toISOString();
+  const to = end.toISOString();
+
+  return queryOptions({
+    queryKey: eventKeys.list(from, to),
+    queryFn: ({ signal }) => fetchEvents({ from, to }, signal),
   });
+}

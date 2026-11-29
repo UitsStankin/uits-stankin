@@ -25,6 +25,7 @@ const SLUGS: Record<EditablePageSlug, true> = {
   'scientific-activity-postgraduate': true,
   'home-before': true,
   'home-after': true,
+  'staff-links': true,
 };
 
 /** Слаг из адреса — или `null`, если такого раздела в закрытом наборе нет. */

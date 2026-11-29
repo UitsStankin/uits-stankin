@@ -101,8 +101,8 @@ export default function UsersPage() {
       {model.isEmpty &&
         (model.isFiltered ? (
           <StatusBlock
-            title="Никого не нашлось"
-            description="Под этот поиск и отбор не попала ни одна учётная запись."
+            title="Учётные записи не найдены"
+            description="Измените запрос или сбросьте фильтры."
             action={<ActionLink to={model.resetFiltersHref}>Показать всех</ActionLink>}
           />
         ) : (

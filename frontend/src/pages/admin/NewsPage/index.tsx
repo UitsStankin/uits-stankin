@@ -145,7 +145,7 @@ export default function AdminNewsPage() {
       {deleting && (
         <ConfirmDialog
           title="Удалить запись?"
-          description={`Запись «${deleting.title}» будет удалена вместе с обложкой, и восстановить её нечем. Чтобы просто убрать её с сайта, снимите в форме флажок «Опубликовать».`}
+          description={`Запись «${deleting.title}» будет удалена вместе с обложкой. Восстановить её нельзя. Чтобы скрыть запись с сайта, снимите в форме флажок «Опубликовать».`}
           confirmLabel="Удалить"
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

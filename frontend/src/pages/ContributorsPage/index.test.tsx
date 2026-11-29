@@ -39,15 +39,15 @@ describe('ContributorsPage', () => {
   /**
    * В оригинале страница начиналась с `h3` и другого заголовка не имела:
    * по заголовкам к ней было не перейти. Проверяется и уровень, и то,
-   * что фраза оригинала не потерялась при появлении `h1`.
+   * что благодарность осталась видна при появлении `h1`.
    */
-  it('называется как пункт меню, а фразу оригинала оставляет подписью', () => {
+  it('показывает название раздела и благодарность', () => {
     renderPage();
 
     expect(screen.getByRole('heading', { level: 1, name: 'Благодарности' })).toBeInTheDocument();
     expect(
       screen.getByText(
-        'Выражаем огромную благодарность всем, кто принимал участие в создании портала кафедры',
+        'Спасибо всем, кто помог создать портал кафедры.',
       ),
     ).toBeInTheDocument();
   });
@@ -86,8 +86,8 @@ describe('ContributorsPage', () => {
     renderPage();
 
     expect(within(cardOf('Чеканин Владислав Александрович')).getByText('Руководитель')).toBeInTheDocument();
-    expect(within(cardOf('Малова Яна')).getByText('Тимлид, fullstack-разработчик')).toBeInTheDocument();
-    expect(within(cardOf('Вдовенко Данил')).getByText('Devops, ревьюер кода')).toBeInTheDocument();
+    expect(within(cardOf('Малова Яна')).getByText('Руководитель команды, разработчик клиентской и серверной частей')).toBeInTheDocument();
+    expect(within(cardOf('Вдовенко Данил')).getByText('DevOps-инженер, проверка кода')).toBeInTheDocument();
   });
 
   /**

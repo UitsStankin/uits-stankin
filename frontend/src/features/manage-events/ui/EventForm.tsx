@@ -94,6 +94,8 @@ export function EventForm({
         registration={register('allDay')}
       />
 
+      {!allDay && <p className="text-sm text-text-default">Укажите время по Москве.</p>}
+
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField
           id="event-start-date"

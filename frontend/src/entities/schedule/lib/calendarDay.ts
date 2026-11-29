@@ -1,3 +1,5 @@
+import { portalDateParts } from '@shared/lib/portalDate';
+
 /**
  * Календарный день без часов и пояса — целое число дней от 1 января 1970.
  *
@@ -16,12 +18,10 @@ export function calendarDay(year: number, month: number, day: number): CalendarD
   return Date.UTC(year, month - 1, day) / MS_PER_DAY;
 }
 
-/**
- * Сегодняшний день по **местному** календарю посетителя: у того,
- * у кого уже понедельник, неделя уже следующая.
- */
+/** Календарный день учебного расписания по московскому времени. */
 export function calendarDayOf(date: Date): CalendarDay {
-  return calendarDay(date.getFullYear(), date.getMonth() + 1, date.getDate());
+  const { year, month, day } = portalDateParts(date);
+  return calendarDay(year, month, day);
 }
 
 /** День недели: 1 — понедельник … 7 — воскресенье. */

@@ -2,7 +2,6 @@ import {
   Award,
   BookOpen,
   FileText,
-  FileSpreadsheet,
   GraduationCap,
   Library,
   Mic,
@@ -18,7 +17,6 @@ import {
   ADMIN_ACHIEVEMENTS_ROUTE,
   ADMIN_CONFERENCES_ROUTE,
   ADMIN_HELPERS_ROUTE,
-  ADMIN_GRADESHEETS_ROUTE,
   ADMIN_NEWS_ROUTE,
   ADMIN_PAGES_ROUTE,
   ADMIN_POSTGRADUATES_ROUTE,
@@ -27,26 +25,6 @@ import {
   ADMIN_TEACHERS_ROUTE,
   ADMIN_USERS_ROUTE,
 } from './routes';
-
-export interface AdminSection {
-  /** Последний сегмент адреса: `/admin/subjects` — это `subjects`. */
-  key: string;
-  title: string;
-  icon: LucideIcon;
-  path: string;
-  /** Кому раздел показывать и кого пускать внутрь. */
-  access: AdminAccess;
-  /**
-   * Тикет, с которым раздел появится. У готовых разделов поля нет —
-   * по нему же роутер отличает настоящую страницу от заглушки.
-   *
-   * Заглушка, а не отсутствие пункта: набор разделов админки — это карта
-   * работ блока 4, и видеть её целиком полезнее, чем меню, растущее
-   * по одному пункту. Ссылка при этом честная: заглушка говорит, какой
-   * тикет и что принесёт, вместо «страница не найдена».
-   */
-  plannedIn?: string;
-}
 
 /**
  * Разделы админки — то же, чем для портала является `navigation.ts`.
@@ -63,7 +41,7 @@ export interface AdminSection {
  * закрыт от модератора, и это первое место портала, где две
  * управляющие роли расходятся (docs/API.md, «Роли»).
  */
-export const ADMIN_SECTIONS: readonly AdminSection[] = [
+export const ADMIN_SECTIONS = [
   {
     key: 'news',
     title: 'Новости и объявления',
@@ -114,13 +92,6 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     access: 'moderator',
   },
   {
-    key: 'gradesheets',
-    title: 'Ведомости',
-    icon: FileSpreadsheet,
-    path: ADMIN_GRADESHEETS_ROUTE,
-    access: 'moderator',
-  },
-  {
     key: 'subjects',
     title: 'Дисциплины',
     icon: BookOpen,
@@ -141,7 +112,15 @@ export const ADMIN_SECTIONS: readonly AdminSection[] = [
     path: ADMIN_USERS_ROUTE,
     access: 'admin',
   },
-];
+] as const satisfies readonly {
+  key: string;
+  title: string;
+  icon: LucideIcon;
+  path: string;
+  access: AdminAccess;
+}[];
+
+export type AdminSection = (typeof ADMIN_SECTIONS)[number];
 
 /**
  * Разделы, которые вошедшему показывать можно.

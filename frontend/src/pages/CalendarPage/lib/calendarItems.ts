@@ -1,3 +1,4 @@
+import { portalDateTime } from '@shared/lib/calendarTime';
 import type { UserEvent } from '@shared/types';
 
 /**
@@ -14,14 +15,6 @@ export type CalendarItem = {
   color: string;
 };
 
-/** `YYYY-MM-DD` местного дня — дата без времени и без пояса. */
-function localDateKey(date: Date): string {
-  const month = String(date.getMonth() + 1).padStart(2, '0');
-  const day = String(date.getDate()).padStart(2, '0');
-
-  return `${String(date.getFullYear())}-${month}-${day}`;
-}
-
 /**
  * События ответа — в события календаря.
  *
@@ -32,12 +25,10 @@ function localDateKey(date: Date): string {
  * «Методическая неделя» 10–12 числа нарисовалась бы на 10–11, а
  * однодневное событие с равными началом и концом — нулевой длины.
  *
- * Даты «весь день» уходят строкой `YYYY-MM-DD` местного дня, а не
- * моментом: момент полуночи по Москве — это 21:00 предыдущего дня
- * в UTC, и календарь в другом поясе сдвинул бы событие на день назад.
+ * Даты «весь день» уходят строкой `YYYY-MM-DD` московского дня.
  *
  * Остальные события уходят моментами как есть, календарь сам переводит
- * их в пояс браузера — как и `formatEventPeriod` в подписи.
+ * их в московское время, как и `formatEventPeriod` в подписи.
  */
 export function calendarItems(events: readonly UserEvent[]): CalendarItem[] {
   return events.map((event) => {
@@ -47,10 +38,9 @@ export function calendarItems(events: readonly UserEvent[]): CalendarItem[] {
       return { ...base, start: event.startedAt, end: event.endedAt, allDay: false };
     }
 
-    const start = new Date(event.startedAt);
-    const last = new Date(event.endedAt);
-    const dayAfter = new Date(last.getFullYear(), last.getMonth(), last.getDate() + 1);
+    const start = portalDateTime(event.startedAt).toPlainDate();
+    const end = portalDateTime(event.endedAt).toPlainDate().add({ days: 1 });
 
-    return { ...base, start: localDateKey(start), end: localDateKey(dayAfter), allDay: true };
+    return { ...base, start: start.toString(), end: end.toString(), allDay: true };
   });
 }

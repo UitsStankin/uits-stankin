@@ -22,7 +22,7 @@ export interface Contributor {
   /** ФИО так, как его написали в оригинале. Он же ключ списка. */
   name: string;
 
-  /** Роль в работе над порталом: «Тимлид», «Backend-разработчик». */
+  /** Роль в работе над порталом: «Тимлид», «Разработчик серверной части». */
   role: string;
 
   /**
@@ -71,7 +71,7 @@ export const CONTRIBUTORS: readonly Contributor[] = [
   },
   {
     name: 'Малова Яна',
-    role: 'Тимлид, fullstack-разработчик',
+    role: 'Руководитель команды, разработчик клиентской и серверной частей',
     photo: { src: malovaIana, width: 300, height: 306 },
   },
   {
@@ -80,62 +80,62 @@ export const CONTRIBUTORS: readonly Contributor[] = [
   },
   {
     name: 'Медведев Вадим',
-    role: 'Разработчик, ревьюер кода',
+    role: 'Разработка и проверка кода',
     photo: { src: medvedevVadim, width: 300, height: 300 },
   },
   {
     name: 'Вдовенко Данил',
-    role: 'Devops, ревьюер кода',
+    role: 'DevOps-инженер, проверка кода',
     photo: { src: vdovenkoDanil, width: 300, height: 300 },
   },
   {
     name: 'Осипова Ксения',
-    role: 'Backend-разработчик',
+    role: 'Разработчик серверной части',
     photo: { src: osipovaKsenia, width: 300, height: 300 },
   },
   {
     name: 'Вежновец Дмитрий',
-    role: 'Frontend-разработчик',
+    role: 'Разработчик интерфейса',
     photo: { src: veznovets, width: 300, height: 389 },
   },
   {
     name: 'Рябцев Михаил',
-    role: 'Backend-разработчик',
+    role: 'Разработчик серверной части',
     photo: { src: ryabtcev, width: 300, height: 385 },
   },
   {
     name: 'Шостов Дмитрий',
-    role: 'Backend-разработчик',
+    role: 'Разработчик серверной части',
   },
   {
     name: 'Лебедев Александр',
-    role: 'Frontend-разработчик',
+    role: 'Разработчик интерфейса',
     photo: { src: lebedevAlex, width: 300, height: 420 },
   },
   {
     name: 'Мокроусова Лариса',
-    role: 'Frontend-разработчик',
+    role: 'Разработчик интерфейса',
   },
   {
     name: 'Станьков Дмитрий',
-    role: 'Frontend-разработчик',
+    role: 'Разработчик интерфейса',
     photo: { src: stankov, width: 300, height: 346 },
   },
   {
     name: 'Бадян Ксения и Анастасия',
-    role: 'Frontend-разработчик',
+    role: 'Разработчик интерфейса',
     photo: { src: badyan, width: 300, height: 401 },
   },
   {
     name: 'Золотухин Иван',
-    role: 'Fullstack-разработчик',
+    role: 'Разработчик клиентской и серверной частей',
   },
   {
     name: 'Мальцев Тимофей',
-    role: 'Backend-разработчик',
+    role: 'Разработчик серверной части',
   },
   {
     name: 'Вьев Сергей',
-    role: 'Backend-разработчик',
+    role: 'Разработчик серверной части',
   },
 ];
