@@ -50,6 +50,6 @@ jobs:
       # Экшен сам резолвит конфигурации и отправляет результат: в граф попадают
       # и объявленные зависимости, и транзитивные с фактическими версиями
       - name: Сабмишен дерева зависимостей
-        uses: gradle/actions/dependency-submission@8da46b539cd8fe6ab27ca75128919a18d757604c  # v6
+        uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb  # v6
         with:
           build-root-directory: backend
