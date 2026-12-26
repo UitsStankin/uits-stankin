@@ -247,6 +247,35 @@ class UserAdminIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void createUser_TrimsUsername() {
+        UserCreateRequestDto request = createRequest("novikov");
+        request.setUsername(" novikov ");
+
+        ResponseEntity<UserAdminResponseDto> response = restTemplate.exchange(
+                "/api/users", HttpMethod.POST, withToken(request, adminToken), UserAdminResponseDto.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getUsername()).isEqualTo("novikov");
+        assertThat(login("novikov")).isNotBlank();
+    }
+
+    @Test
+    void createUser_RejectsTakenUsernameWithSpaces() {
+        saveUser("novikov", "Иван", "Новиков", "novikov@stankin.ru", true, TestRole.USER);
+
+        UserCreateRequestDto request = createRequest("petrov");
+        request.setUsername("novikov ");
+
+        ResponseEntity<ProblemDetail> response = restTemplate.exchange(
+                "/api/users", HttpMethod.POST, withToken(request, adminToken), ProblemDetail.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getDetail()).isEqualTo("Логин уже занят: novikov");
+    }
+
+    @Test
     void createUser_RejectsShortPassword() {
         UserCreateRequestDto request = createRequest("novikov");
         request.setPassword("short");
