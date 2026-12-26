@@ -119,34 +119,42 @@ public class ImageProcessor {
             return Orientation.TOP_LEFT;
         }
 
+        Orientation orientation = null;
         int position = 2;
 
-        while (position + 4 <= data.length && unsigned(data, position) == JPEG_MARKER_PREFIX) {
-            int marker = unsigned(data, position + 1);
+        while (orientation == null && isHeaderSegment(data, position)) {
+            int end = segmentEnd(data, position);
 
-            if (marker == JPEG_MARKER_PREFIX) {
-                position++;
-                continue;
-            }
-
-            int end = position + 2 + (unsigned(data, position + 2) << 8 | unsigned(data, position + 3));
-
-            if (marker == JPEG_START_OF_SCAN || end < position + 4 || end > data.length) {
-                break;
-            }
-
-            if (marker == JPEG_EXIF_SEGMENT) {
-                Orientation orientation = parseExif(Arrays.copyOfRange(data, position + 4, end));
-
-                if (orientation != null) {
-                    return orientation;
-                }
+            if (unsigned(data, position + 1) == JPEG_EXIF_SEGMENT) {
+                orientation = parseExif(Arrays.copyOfRange(data, position + 4, end));
             }
 
             position = end;
         }
 
-        return Orientation.TOP_LEFT;
+        return orientation == null ? Orientation.TOP_LEFT : orientation;
+    }
+
+    private static boolean isHeaderSegment(byte[] data, int position) {
+        if (position + 4 > data.length
+                || unsigned(data, position) != JPEG_MARKER_PREFIX
+                || unsigned(data, position + 1) == JPEG_START_OF_SCAN) {
+            return false;
+        }
+
+        int end = segmentEnd(data, position);
+
+        return end > position && end <= data.length;
+    }
+
+    private static int segmentEnd(byte[] data, int position) {
+        if (unsigned(data, position + 1) == JPEG_MARKER_PREFIX) {
+            return position + 1;
+        }
+
+        int length = unsigned(data, position + 2) << 8 | unsigned(data, position + 3);
+
+        return length < 2 ? position : position + 2 + length;
     }
 
     private Orientation parseExif(byte[] segment) {
