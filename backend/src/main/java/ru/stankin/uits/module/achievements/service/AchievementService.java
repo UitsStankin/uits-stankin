@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.stankin.uits.common.PageResponseDto;
+import ru.stankin.uits.common.SortFields;
 import ru.stankin.uits.common.validation.HtmlSanitizer;
 import ru.stankin.uits.common.exception.InvalidFileException;
 import ru.stankin.uits.common.exception.InvalidRequestException;
@@ -19,11 +20,15 @@ import ru.stankin.uits.module.achievements.repository.AchievementRepository;
 import ru.stankin.uits.module.staff.entity.Teacher;
 import ru.stankin.uits.module.staff.service.TeacherService;
 
+import java.util.Set;
+
 @Service
 @RequiredArgsConstructor
 public class AchievementService {
 
     private static final String ACHIEVEMENT_CATEGORY = "achievements";
+
+    private static final Set<String> SORT_FIELDS = Set.of("id", "title", "createdAt", "display");
 
     private final AchievementRepository achievementRepository;
     private final AchievementMapper achievementMapper;
@@ -33,6 +38,8 @@ public class AchievementService {
 
     @Transactional(readOnly = true)
     public PageResponseDto<AchievementResponseDto> getPublishedAchievements(Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         return PageResponseDto.from(achievementRepository.findAllByDisplayTrue(pageable)
                 .map(achievementMapper::toDto));
     }
@@ -46,12 +53,16 @@ public class AchievementService {
 
     @Transactional(readOnly = true)
     public PageResponseDto<AchievementResponseDto> getPublishedByTeacher(Long teacherId, Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         return PageResponseDto.from(achievementRepository.findAllByTeacherIdAndDisplayTrue(teacherId, pageable)
                 .map(achievementMapper::toDto));
     }
 
     @Transactional(readOnly = true)
     public PageResponseDto<AchievementResponseDto> getAllAchievements(Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         return PageResponseDto.from(achievementRepository.findAll(pageable)
                 .map(achievementMapper::toDto));
     }

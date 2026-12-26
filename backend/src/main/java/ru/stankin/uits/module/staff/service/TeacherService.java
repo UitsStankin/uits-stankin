@@ -10,6 +10,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.stankin.uits.common.PageResponseDto;
+import ru.stankin.uits.common.SortFields;
 import ru.stankin.uits.common.exception.FieldValidationException;
 import ru.stankin.uits.common.exception.InvalidRequestException;
 import ru.stankin.uits.common.exception.NotFoundException;
@@ -43,6 +44,9 @@ public class TeacherService {
 
     private static final String AVATAR_CATEGORY = "avatars";
 
+    private static final Set<String> SORT_FIELDS = Set.of(
+            "id", "lastName", "firstName", "patronymic", "position", "degree", "rank");
+
     private static final Sort EXAM_SCHEDULE_SORT = Sort.by("lastName", "firstName", "id");
 
     private final TeacherRepository teacherRepository;
@@ -54,12 +58,16 @@ public class TeacherService {
 
     @Transactional(readOnly = true)
     public PageResponseDto<TeacherResponseDto> getActiveTeachers(Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         return PageResponseDto.from(teacherRepository.findByArchivedAtIsNull(pageable)
                 .map(teacherMapper::toDto));
     }
 
     @Transactional(readOnly = true)
     public PageResponseDto<TeacherResponseDto> getTeachers(Boolean archived, Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         return PageResponseDto.from(findByArchived(archived, pageable)
                 .map(teacherMapper::toDto));
     }
