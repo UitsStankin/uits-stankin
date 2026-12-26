@@ -10,15 +10,6 @@ group = "ru.stankin"
 version = "0.0.1-SNAPSHOT"
 description = "Project for Uits"
 
-// Spring Boot 4.2.0 приносит Tomcat 11.0.27 с критической CVE-2026-118028
-// (RewriteValve [F]/[G]/[R]), закрытой в 11.0.29.
-// Удалить строку вместе с обновлением Spring Boot до версии с 11.0.29+,
-// иначе она начнёт удерживать Tomcat ниже BOM.
-extra["tomcat.version"] = "11.0.29"
-
-extra["jackson-bom.version"] = "3.1.7"
-extra["jackson-2-bom.version"] = "2.21.7"
-
 java {
 	toolchain {
 		languageVersion = JavaLanguageVersion.of(21)
