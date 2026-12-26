@@ -234,8 +234,9 @@ class TestParseStaffUnit:
         sheet.append(["ФИО", "Должность"])
         sheet.append(["Иванов Иван", "доцент"])
         sheet["XFD1"] = value
+        book = _dump_workbook(workbook)
         with pytest.raises(ScheduleParseError, match=f"столбцов при пределе {MAX_COLUMNS}"):
-            parse_staff(_dump_workbook(workbook), "wide.xlsx")
+            parse_staff(book, "wide.xlsx")
 
     def test_xlsx_at_the_column_limit_is_parsed(self):
         workbook = openpyxl.Workbook()
