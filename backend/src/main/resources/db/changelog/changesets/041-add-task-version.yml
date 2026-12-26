@@ -1,0 +1,14 @@
+databaseChangeLog:
+  - changeSet:
+      id: 041-add-task-version
+      author: eeffeecct
+      changes:
+        - addColumn:
+            tableName: dept_task
+            columns:
+              - column:
+                  name: version
+                  type: BIGINT
+                  defaultValueNumeric: 0
+                  constraints:
+                    nullable: false

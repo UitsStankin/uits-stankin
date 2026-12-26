@@ -79,3 +79,5 @@ databaseChangeLog:
       file: db/changelog/changesets/039-add-query-indexes.yml
   - include:
       file: db/changelog/changesets/040-russian-name-collation.yml
+  - include:
+      file: db/changelog/changesets/041-add-task-version.yml
