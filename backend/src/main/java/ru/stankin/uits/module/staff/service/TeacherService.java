@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -26,6 +27,7 @@ import ru.stankin.uits.module.staff.repository.SubjectRepository;
 import ru.stankin.uits.module.staff.repository.TeacherRepository;
 import ru.stankin.uits.module.user.entity.User;
 import ru.stankin.uits.module.user.service.UserService;
+import ru.stankin.uits.security.SecurityUser;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -134,6 +136,10 @@ public class TeacherService {
                     "Нельзя архивировать собственную карточку: архив заблокирует вашу учётную запись");
         }
 
+        if (account != null && account.isSuperuser() && !currentUserIsAdmin()) {
+            throw new AccessDeniedException("Недостаточно прав.");
+        }
+
         if (teacher.getArchivedAt() == null) {
             teacher.setArchivedAt(OffsetDateTime.now(ZoneOffset.UTC));
         }
@@ -203,6 +209,14 @@ public class TeacherService {
         }
 
         return authentication.getName();
+    }
+
+    private boolean currentUserIsAdmin() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        return authentication != null
+                && authentication.getPrincipal() instanceof SecurityUser securityUser
+                && securityUser.getUser().isSuperuser();
     }
 
     private User resolveUser(Long userId, Long teacherId) {
