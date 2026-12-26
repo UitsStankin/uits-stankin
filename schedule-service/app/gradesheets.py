@@ -15,6 +15,7 @@ from app.parser import GROUP_RE
 
 MAX_SHEETS = 60
 MAX_ROWS = 5000
+MAX_COLUMNS = 100
 MAX_UNPACKED_BYTES = 64 * 1024 * 1024
 HEADER_SEARCH_ROWS = 30
 
@@ -82,6 +83,10 @@ def _parse_sheet(sheet: Worksheet) -> GradeSheet | None:
     if sheet.max_row > MAX_ROWS:
         raise ScheduleParseError(
             f"в листе '{sheet.title}' {sheet.max_row} строк при пределе {MAX_ROWS}"
+        )
+    if sheet.max_column > MAX_COLUMNS:
+        raise ScheduleParseError(
+            f"в листе '{sheet.title}' {sheet.max_column} столбцов при пределе {MAX_COLUMNS}"
         )
     header = _find_header(sheet)
     if header is None:

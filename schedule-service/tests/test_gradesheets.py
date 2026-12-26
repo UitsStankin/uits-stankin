@@ -4,7 +4,7 @@ import openpyxl
 import pytest
 
 from app.errors import ScheduleParseError
-from app.gradesheets import MAX_ROWS, MAX_SHEETS, parse_gradesheets
+from app.gradesheets import MAX_COLUMNS, MAX_ROWS, MAX_SHEETS, parse_gradesheets
 
 HEADER_ROW = 5
 HEADER = ("№ п/п", "Фамилия", "Имя", "Отчество")
@@ -281,6 +281,13 @@ class TestRejectedBooks:
         workbook.active.cell(row=MAX_ROWS + 1, column=1, value="хвост")
         book = dump(workbook)
         with pytest.raises(ScheduleParseError, match=f"при пределе {MAX_ROWS}"):
+            parse_gradesheets(book)
+
+    def test_stray_cell_in_the_last_excel_column(self, gradesheet_xlsx):
+        workbook = openpyxl.load_workbook(io.BytesIO(gradesheet_xlsx))
+        workbook.worksheets[0]["XFD1"] = "x"
+        book = dump(workbook)
+        with pytest.raises(ScheduleParseError, match=f"столбцов при пределе {MAX_COLUMNS}"):
             parse_gradesheets(book)
 
 

@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.errors import ScheduleParseError
 from app.main import MAX_UPLOAD_BYTES, app
-from app.staff_import import MAX_ROWS, MAX_UNPACKED_BYTES, parse_staff
+from app.staff_import import MAX_COLUMNS, MAX_ROWS, MAX_UNPACKED_BYTES, parse_staff
 
 
 def _dump_workbook(workbook: openpyxl.Workbook) -> bytes:
@@ -226,6 +226,25 @@ class TestParseStaffUnit:
         sheet.cell(row=MAX_ROWS + 1, column=1, value=" ")
         with pytest.raises(ScheduleParseError, match=str(MAX_ROWS)):
             parse_staff(_dump_workbook(workbook), "huge_empty.xlsx")
+
+    @pytest.mark.parametrize("value", ["x", " "])
+    def test_xlsx_stray_cell_in_the_last_excel_column_rejected(self, value):
+        workbook = openpyxl.Workbook()
+        sheet = workbook.active
+        sheet.append(["ФИО", "Должность"])
+        sheet.append(["Иванов Иван", "доцент"])
+        sheet["XFD1"] = value
+        with pytest.raises(ScheduleParseError, match=f"столбцов при пределе {MAX_COLUMNS}"):
+            parse_staff(_dump_workbook(workbook), "wide.xlsx")
+
+    def test_xlsx_at_the_column_limit_is_parsed(self):
+        workbook = openpyxl.Workbook()
+        sheet = workbook.active
+        sheet.append(["ФИО", "Должность"])
+        sheet.append(["Иванов Иван", "доцент"])
+        sheet.cell(row=1, column=MAX_COLUMNS, value="Примечание")
+        parsed = parse_staff(_dump_workbook(workbook), "wide.xlsx")
+        assert [row.last_name for row in parsed.rows] == ["Иванов"]
 
     def test_table_strips_nul_bytes_and_xlsx_records_bool_int_error(self):
         from app.staff_import import _parse_table
