@@ -12,7 +12,7 @@
 
 | Слой | Действующий (Django) | Новый (Spring/React) |
 |---|---|---|
-| Backend | Django 4.2.5 + DRF 3.14 | Spring Boot 4.1.1, Java 21 |
+| Backend | Django 4.2.5 + DRF 3.14 | Spring Boot 4.2.1, Java 21 |
 | Auth | dj-rest-auth + allauth (**token**) | **JWT** (jjwt) |
 | Async / напоминания | Celery 5.4 + Redis | ⛔ напоминания сняты ([ARCHITECTURE.md](ARCHITECTURE.md) §8, пункт 14); Spring `@Scheduled` без Redis и Quartz (§4.2) остался для служебных задач — уборки файлов, токенов и счётчиков лимитов |
 | Telegram | pyTelegramBotAPI (webhook) | ⛔ снято ([ARCHITECTURE.md](ARCHITECTURE.md) §8, пункт 14); проработка сохранена в §4.3 |
