@@ -13,6 +13,7 @@ from app.models import ParsedStaffFile, ParsedStaffRow
 
 MAX_SHEETS = 60
 MAX_ROWS = 5000
+MAX_COLUMNS = 100
 MAX_UNPACKED_BYTES = 64 * 1024 * 1024
 HEADER_SEARCH_ROWS = 20
 
@@ -126,6 +127,10 @@ def _parse_xlsx(data: bytes) -> ParsedStaffFile:
             if (sheet.max_row or 0) > MAX_ROWS:
                 raise ScheduleParseError(
                     f"в листе '{sheet.title}' {sheet.max_row} строк при пределе {MAX_ROWS}"
+                )
+            if (sheet.max_column or 0) > MAX_COLUMNS:
+                raise ScheduleParseError(
+                    f"в листе '{sheet.title}' {sheet.max_column} столбцов при пределе {MAX_COLUMNS}"
                 )
             if not _is_empty_sheet(sheet):
                 non_empty_sheet = sheet
