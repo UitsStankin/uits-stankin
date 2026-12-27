@@ -23,7 +23,9 @@ public class RequestIdFilter extends OncePerRequestFilter {
 
     public static final String HEADER_NAME = "X-Request-Id";
 
-    private static final String MDC_KEY = "requestId";
+    private static final String REQUEST_ID_KEY = "requestId";
+    private static final String METHOD_KEY = "method";
+    private static final String PATH_KEY = "path";
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
@@ -42,16 +44,19 @@ public class RequestIdFilter extends OncePerRequestFilter {
         String requestId = UUID.randomUUID().toString();
         long startedAt = System.nanoTime();
         response.setHeader(HEADER_NAME, requestId);
-        MDC.put(MDC_KEY, requestId);
+        MDC.put(REQUEST_ID_KEY, requestId);
+        MDC.put(METHOD_KEY, request.getMethod());
+        MDC.put(PATH_KEY, request.getRequestURI());
         try {
             filterChain.doFilter(request, response);
             log.atInfo()
-                    .addKeyValue("method", request.getMethod())
                     .addKeyValue("status", response.getStatus())
                     .addKeyValue("durationMs", TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startedAt))
                     .log("API request completed");
         } finally {
-            MDC.remove(MDC_KEY);
+            MDC.remove(REQUEST_ID_KEY);
+            MDC.remove(METHOD_KEY);
+            MDC.remove(PATH_KEY);
         }
     }
 }
