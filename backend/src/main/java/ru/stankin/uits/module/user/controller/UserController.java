@@ -8,6 +8,7 @@ import ru.stankin.uits.module.user.dto.ChangePasswordRequest;
 import ru.stankin.uits.module.user.dto.UserResponseDto;
 import ru.stankin.uits.module.user.dto.UserUpdateRequestDto;
 import ru.stankin.uits.module.user.service.UserService;
+import ru.stankin.uits.security.PasswordChangeLimiter;
 import ru.stankin.uits.security.SecurityUser;
 
 @RestController
@@ -16,6 +17,7 @@ import ru.stankin.uits.security.SecurityUser;
 public class UserController {
 
     private final UserService userService;
+    private final PasswordChangeLimiter passwordChangeLimiter;
 
     @GetMapping("/profile")
     public UserResponseDto getMyProfile(@AuthenticationPrincipal SecurityUser securityUser) {
@@ -35,6 +37,7 @@ public class UserController {
             @AuthenticationPrincipal SecurityUser securityUser,
             @Valid @RequestBody ChangePasswordRequest request
     ) {
+        passwordChangeLimiter.acquire(securityUser.getUser().getId());
         userService.changePassword(securityUser.getUser(), request.getOldPassword(), request.getNewPassword());
     }
 }

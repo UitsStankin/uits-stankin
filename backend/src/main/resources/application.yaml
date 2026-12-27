@@ -92,6 +92,10 @@ application:
       attempts: ${UPLOAD_RATE_LIMIT_ATTEMPTS:30}
       period: ${UPLOAD_RATE_LIMIT_PERIOD:60000}
       eviction-cron: ${UPLOAD_RATE_LIMIT_EVICTION_CRON:0 */10 * * * *}
+    password-change-rate-limit:
+      attempts: ${PASSWORD_CHANGE_RATE_LIMIT_ATTEMPTS:5}
+      period: ${PASSWORD_CHANGE_RATE_LIMIT_PERIOD:60000}
+      eviction-cron: ${PASSWORD_CHANGE_RATE_LIMIT_EVICTION_CRON:0 */10 * * * *}
   schedule-service:
     url: ${SCHEDULE_SERVICE_URL:http://localhost:8000}
     connect-timeout: ${SCHEDULE_SERVICE_CONNECT_TIMEOUT:3s}
