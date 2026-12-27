@@ -56,7 +56,7 @@ jobs:
         run: |
           set -e
           mkdir -p /opt/uits/backend
-          cp backend/docker-compose.prod.yml /opt/uits/backend/docker-compose.prod.yml
+          cp backend/docker-compose.prod.yml /opt/uits/backend/docker-compose.prod.yml.next
 
       - name: Пишем .env на сервер
         env:
@@ -108,8 +108,8 @@ jobs:
             printf "CORS_ALLOWED_ORIGINS='%s'\n" "$CORS_ALLOWED_ORIGINS"
             printf "SERPER_API_KEY='%s'\n" "$SERPER_API_KEY"
             printf "BOOTSTRAP_ADMIN_HASH='%s'\n" "$BOOTSTRAP_ADMIN_HASH"
-          } > .env
-          chmod 600 .env
+          } > .env.next
+          chmod 600 .env.next
 
       - name: Запуск на сервере
         env:
@@ -126,22 +126,9 @@ jobs:
 
           # Без имени сервиса: тем же тегом едет и образ микросервиса,
           # раньше он приезжал неявно на `up`
-          docker compose -f docker-compose.prod.yml pull
+          docker compose --env-file .env.next -f docker-compose.prod.yml.next pull
 
           # Логин дальше не нужен: всё, что тянется из registry, уже локально
           docker logout ghcr.io
 
-          # --wait держит шаг, пока healthcheck каждого сервиса не позеленеет,
-          # и отдаёт ненулевой код, если не дождался. Без него деплой считался
-          # успешным и тогда, когда приложение падало на миграциях: `up -d`
-          # рапортует о запуске контейнера, а не о готовности приложения.
-          # База при этом не останавливается — compose пересоздаёт только
-          # изменившиеся сервисы.
-          if ! docker compose -f docker-compose.prod.yml up -d --wait --wait-timeout 240; then
-            docker compose -f docker-compose.prod.yml ps
-            docker compose -f docker-compose.prod.yml logs --tail 200 backend
-            exit 1
-          fi
-
-          # Чистим старые образы, чтобы не забивать диск
-          docker image prune -f
+          bash "$GITHUB_WORKSPACE/backend/ops/deploy.sh"
