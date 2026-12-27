@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.stankin.uits.common.PageResponseDto;
+import ru.stankin.uits.common.SortFields;
 import ru.stankin.uits.common.exception.InvalidFileException;
 import ru.stankin.uits.common.exception.NotFoundException;
 import ru.stankin.uits.common.storage.FileCleanup;
@@ -15,11 +16,16 @@ import ru.stankin.uits.module.staff.entity.HelpersEmployee;
 import ru.stankin.uits.module.staff.mapper.HelpersEmployeeMapper;
 import ru.stankin.uits.module.staff.repository.HelpersEmployeeRepository;
 
+import java.util.Set;
+
 @Service
 @RequiredArgsConstructor
 public class HelpersEmployeeService {
 
     private static final String AVATAR_CATEGORY = "avatars";
+
+    private static final Set<String> SORT_FIELDS = Set.of(
+            "id", "lastName", "firstName", "patronymic", "position");
 
     private final HelpersEmployeeRepository helpersEmployeeRepository;
     private final HelpersEmployeeMapper helpersEmployeeMapper;
@@ -28,6 +34,8 @@ public class HelpersEmployeeService {
 
     @Transactional(readOnly = true)
     public PageResponseDto<HelpersEmployeeResponseDto> getAllHelpers(Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         return PageResponseDto.from(helpersEmployeeRepository.findAll(pageable)
                 .map(helpersEmployeeMapper::toDto));
     }

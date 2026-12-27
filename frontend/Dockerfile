@@ -28,7 +28,7 @@ RUN rm -f dist/mockServiceWorker.js
 # внутри слушается 8080, наружу порт публикует compose. Обычный nginx:alpine
 # держит мастер под root ради порта 80 — правило «контейнеры не под root»
 # (ARCHITECTURE §7.1) это нарушает
-FROM nginxinc/nginx-unprivileged:1.29-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/conf.d/default.conf

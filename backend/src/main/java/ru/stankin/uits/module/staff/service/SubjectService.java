@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.stankin.uits.common.PageResponseDto;
+import ru.stankin.uits.common.SortFields;
 import ru.stankin.uits.common.exception.FieldValidationException;
 import ru.stankin.uits.common.exception.NotFoundException;
 import ru.stankin.uits.common.exception.ResourceInUseException;
@@ -15,9 +16,13 @@ import ru.stankin.uits.module.staff.mapper.SubjectMapper;
 import ru.stankin.uits.module.staff.repository.SubjectRepository;
 import ru.stankin.uits.module.staff.repository.TeacherRepository;
 
+import java.util.Set;
+
 @Service
 @RequiredArgsConstructor
 public class SubjectService {
+
+    private static final Set<String> SORT_FIELDS = Set.of("id", "name");
 
     private final SubjectRepository subjectRepository;
     private final TeacherRepository teacherRepository;
@@ -25,6 +30,8 @@ public class SubjectService {
 
     @Transactional(readOnly = true)
     public PageResponseDto<SubjectDto> getAllSubjects(Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         return PageResponseDto.from(subjectRepository.findAll(pageable)
                 .map(subjectMapper::toDto));
     }

@@ -10,6 +10,7 @@ import ru.stankin.uits.common.exception.InvalidFileException;
 import ru.stankin.uits.common.exception.InvalidRequestException;
 import ru.stankin.uits.common.exception.NotFoundException;
 import ru.stankin.uits.common.PageResponseDto;
+import ru.stankin.uits.common.SortFields;
 import ru.stankin.uits.common.storage.FileCleanup;
 import ru.stankin.uits.common.storage.FileStorage;
 import ru.stankin.uits.module.news.PostType;
@@ -23,12 +24,15 @@ import ru.stankin.uits.security.SecurityUser;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.util.Objects;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class NewsService {
 
     private static final String NEWS_CATEGORY = "news";
+
+    private static final Set<String> SORT_FIELDS = Set.of("id", "title", "postType", "createdAt", "display");
 
     private static final String THUMBNAIL_SUFFIX = "_thumb";
 
@@ -92,6 +96,8 @@ public class NewsService {
 
     @Transactional(readOnly = true)
     public PageResponseDto<NewsResponseDto> getPublishedNews(String postType, Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         validatePostType(postType);
 
         if (postType == null || postType.isBlank()) {
@@ -112,6 +118,8 @@ public class NewsService {
 
     @Transactional(readOnly = true)
     public PageResponseDto<NewsResponseDto> getAllNews(String postType, Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         validatePostType(postType);
 
         if (postType == null || postType.isBlank()) {

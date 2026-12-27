@@ -167,6 +167,30 @@ class TeacherArchiveIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void archive_AdminCardByModerator_Returns403AndChangesNothing() {
+        Teacher card = createCard("Яковлев", "Пётр");
+        linkAdmin(card, "boss");
+
+        assertThat(archive(card.getId()).getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
+
+        assertThat(teacherRepository.findById(card.getId()).orElseThrow().getArchivedAt()).isNull();
+        assertThat(userRepository.findByUsername("boss").orElseThrow().isActive()).isTrue();
+        assertThat(loginResponse("boss").getStatusCode()).isEqualTo(HttpStatus.OK);
+    }
+
+    @Test
+    void archive_AdminCardByAnotherAdmin_BlocksAccount() {
+        Teacher card = createCard("Яковлев", "Пётр");
+        linkAdmin(card, "boss");
+        createUser("chief", TestRole.ADMIN);
+        token = login("chief");
+
+        assertThat(archive(card.getId()).getStatusCode()).isEqualTo(HttpStatus.NO_CONTENT);
+
+        assertThat(userRepository.findByUsername("boss").orElseThrow().isActive()).isFalse();
+    }
+
+    @Test
     void unarchive_DoesNotUnblockAccount() {
         Teacher card = createCard("Иванова", "Мария");
         linkAccount(card, "teacher_user");
@@ -440,6 +464,11 @@ class TeacherArchiveIntegrationTest extends AbstractIntegrationTest {
 
     private void linkAccount(Teacher card, String username) {
         card.setUser(createUser(username, TestRole.TEACHER));
+        teacherRepository.save(card);
+    }
+
+    private void linkAdmin(Teacher card, String username) {
+        card.setUser(createUser(username, TestRole.ADMIN, TestRole.TEACHER));
         teacherRepository.save(card);
     }
 

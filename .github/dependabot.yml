@@ -36,13 +36,14 @@ updates:
   # Базовые образы: патчи приходят как обычно (в них и едут исправления
   # безопасности самого образа), а смена мажора или минора — нет. Версия языка
   # живёт не только в Dockerfile: Java продублирована в toolchain сборки
-  # и в setup-java обоих workflow, Python — в setup-python. Поднять её
+  # и в setup-java обоих workflow, Python — в setup-python, Node — в setup-node. Поднять её
   # в одном месте значит развести сборку с тем, что проверяет CI, поэтому
   # такие переходы делаются руками и целиком (T-54f).
   - package-ecosystem: docker
     directories:
       - /backend
       - /schedule-service
+      - /frontend
     schedule:
       interval: weekly
     open-pull-requests-limit: 3
@@ -55,6 +56,9 @@ updates:
         update-types:
           - version-update:semver-major
           - version-update:semver-minor
+      - dependency-name: node
+        update-types:
+          - version-update:semver-major
       - dependency-name: postgres
         update-types:
           - version-update:semver-major

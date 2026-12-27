@@ -73,6 +73,10 @@ public class Task {
     @Column(name = "archived_at")
     private OffsetDateTime archivedAt;
 
+    @Version
+    @Column(name = "version", nullable = false)
+    private Long version;
+
     @PrePersist
     protected void onCreate() {
         OffsetDateTime now = OffsetDateTime.now();

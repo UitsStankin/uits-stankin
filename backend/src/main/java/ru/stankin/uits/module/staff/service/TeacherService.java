@@ -4,11 +4,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.stankin.uits.common.PageResponseDto;
+import ru.stankin.uits.common.SortFields;
 import ru.stankin.uits.common.exception.FieldValidationException;
 import ru.stankin.uits.common.exception.InvalidRequestException;
 import ru.stankin.uits.common.exception.NotFoundException;
@@ -26,6 +28,7 @@ import ru.stankin.uits.module.staff.repository.SubjectRepository;
 import ru.stankin.uits.module.staff.repository.TeacherRepository;
 import ru.stankin.uits.module.user.entity.User;
 import ru.stankin.uits.module.user.service.UserService;
+import ru.stankin.uits.security.SecurityUser;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -41,6 +44,9 @@ public class TeacherService {
 
     private static final String AVATAR_CATEGORY = "avatars";
 
+    private static final Set<String> SORT_FIELDS = Set.of(
+            "id", "lastName", "firstName", "patronymic", "position", "degree", "rank");
+
     private static final Sort EXAM_SCHEDULE_SORT = Sort.by("lastName", "firstName", "id");
 
     private final TeacherRepository teacherRepository;
@@ -52,12 +58,16 @@ public class TeacherService {
 
     @Transactional(readOnly = true)
     public PageResponseDto<TeacherResponseDto> getActiveTeachers(Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         return PageResponseDto.from(teacherRepository.findByArchivedAtIsNull(pageable)
                 .map(teacherMapper::toDto));
     }
 
     @Transactional(readOnly = true)
     public PageResponseDto<TeacherResponseDto> getTeachers(Boolean archived, Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         return PageResponseDto.from(findByArchived(archived, pageable)
                 .map(teacherMapper::toDto));
     }
@@ -134,6 +144,10 @@ public class TeacherService {
                     "Нельзя архивировать собственную карточку: архив заблокирует вашу учётную запись");
         }
 
+        if (account != null && account.isSuperuser() && !currentUserIsAdmin()) {
+            throw new AccessDeniedException("Недостаточно прав.");
+        }
+
         if (teacher.getArchivedAt() == null) {
             teacher.setArchivedAt(OffsetDateTime.now(ZoneOffset.UTC));
         }
@@ -203,6 +217,14 @@ public class TeacherService {
         }
 
         return authentication.getName();
+    }
+
+    private boolean currentUserIsAdmin() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        return authentication != null
+                && authentication.getPrincipal() instanceof SecurityUser securityUser
+                && securityUser.getUser().isSuperuser();
     }
 
     private User resolveUser(Long userId, Long teacherId) {

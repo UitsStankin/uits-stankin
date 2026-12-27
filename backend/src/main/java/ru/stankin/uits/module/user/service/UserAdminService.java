@@ -60,6 +60,8 @@ public class UserAdminService {
 
     @Transactional
     public UserAdminResponseDto createUser(UserCreateRequestDto request) {
+        request.setUsername(request.getUsername().trim());
+
         if (userRepository.existsByUsername(request.getUsername())) {
             throw new FieldValidationException("username", "Логин уже занят: " + request.getUsername());
         }

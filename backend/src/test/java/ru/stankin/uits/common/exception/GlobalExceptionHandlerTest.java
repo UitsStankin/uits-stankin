@@ -10,6 +10,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.mock.http.MockHttpInputMessage;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
@@ -120,6 +121,15 @@ class GlobalExceptionHandlerTest {
                 "outer", new RuntimeException("middle", root));
 
         assertThat(handler.handleDataIntegrityViolation(ex).getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+    }
+
+    @Test
+    void internalAuthenticationService_OtherCause_Returns500() {
+        ProblemDetail problem = handler.handleInternalAuthenticationService(
+                new InternalAuthenticationServiceException("секретный-маркер-12345"));
+
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR.value());
+        assertThat(problem.getDetail()).isEqualTo("Внутренняя ошибка сервера.");
     }
 
     @Test

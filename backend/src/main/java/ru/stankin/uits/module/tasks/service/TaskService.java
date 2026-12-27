@@ -193,9 +193,7 @@ public class TaskService {
                     .build());
         }
 
-        if (task.getStatus() == TaskStatus.OPEN) {
-            task.setStatus(TaskStatus.IN_PROGRESS);
-        }
+        task.setStatus(TaskStatus.IN_PROGRESS);
         task.setUpdatedAt(now);
 
         return taskMapper.toDto(taskRepository.saveAndFlush(task));
@@ -218,8 +216,8 @@ public class TaskService {
         myAssignment.setStatus(request.getStatus());
         myAssignment.setCompletedAt(request.getStatus() == TaskAssigneeStatus.DONE ? now : null);
 
-        if (task.getAssignees().size() == 1 && request.getStatus() == TaskAssigneeStatus.DONE) {
-            task.setStatus(TaskStatus.DONE);
+        if (task.getAssignees().size() == 1) {
+            syncStatusWithSoleAssignee(task, request.getStatus());
         }
         task.setUpdatedAt(now);
 
@@ -318,6 +316,14 @@ public class TaskService {
 
     private NotFoundException taskNotFound(Long id) {
         return new NotFoundException("Задача id=" + id + " не найдена");
+    }
+
+    private void syncStatusWithSoleAssignee(Task task, TaskAssigneeStatus personalStatus) {
+        if (personalStatus == TaskAssigneeStatus.DONE) {
+            task.setStatus(TaskStatus.DONE);
+        } else if (task.getStatus() == TaskStatus.DONE) {
+            task.setStatus(personalStatus == TaskAssigneeStatus.OPEN ? TaskStatus.OPEN : TaskStatus.IN_PROGRESS);
+        }
     }
 
     private boolean isPrivileged(Task task, User user) {

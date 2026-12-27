@@ -1,0 +1,64 @@
+databaseChangeLog:
+  - changeSet:
+      id: 040-russian-name-collation
+      author: eeffeecct
+      changes:
+        - sql:
+            sql: >-
+              ALTER TABLE employee_teacher
+              ALTER COLUMN last_name TYPE VARCHAR(150) COLLATE "ru-x-icu",
+              ALTER COLUMN first_name TYPE VARCHAR(150) COLLATE "ru-x-icu",
+              ALTER COLUMN patronymic TYPE VARCHAR(150) COLLATE "ru-x-icu"
+        - sql:
+            sql: >-
+              ALTER TABLE employee_helpersemployee
+              ALTER COLUMN last_name TYPE VARCHAR(150) COLLATE "ru-x-icu",
+              ALTER COLUMN first_name TYPE VARCHAR(150) COLLATE "ru-x-icu",
+              ALTER COLUMN patronymic TYPE VARCHAR(150) COLLATE "ru-x-icu"
+        - sql:
+            sql: >-
+              ALTER TABLE guidance_student
+              ALTER COLUMN last_name TYPE VARCHAR(50) COLLATE "ru-x-icu",
+              ALTER COLUMN first_name TYPE VARCHAR(50) COLLATE "ru-x-icu",
+              ALTER COLUMN patronymic TYPE VARCHAR(50) COLLATE "ru-x-icu"
+        - sql:
+            sql: >-
+              ALTER TABLE gradesheet_student
+              ALTER COLUMN last_name TYPE VARCHAR(50) COLLATE "ru-x-icu",
+              ALTER COLUMN first_name TYPE VARCHAR(50) COLLATE "ru-x-icu",
+              ALTER COLUMN patronymic TYPE VARCHAR(50) COLLATE "ru-x-icu"
+        - sql:
+            sql: >-
+              ALTER TABLE users_user
+              ALTER COLUMN last_name TYPE VARCHAR(150) COLLATE "ru-x-icu",
+              ALTER COLUMN first_name TYPE VARCHAR(150) COLLATE "ru-x-icu"
+      rollback:
+        - sql:
+            sql: >-
+              ALTER TABLE employee_teacher
+              ALTER COLUMN last_name TYPE VARCHAR(150) COLLATE "default",
+              ALTER COLUMN first_name TYPE VARCHAR(150) COLLATE "default",
+              ALTER COLUMN patronymic TYPE VARCHAR(150) COLLATE "default"
+        - sql:
+            sql: >-
+              ALTER TABLE employee_helpersemployee
+              ALTER COLUMN last_name TYPE VARCHAR(150) COLLATE "default",
+              ALTER COLUMN first_name TYPE VARCHAR(150) COLLATE "default",
+              ALTER COLUMN patronymic TYPE VARCHAR(150) COLLATE "default"
+        - sql:
+            sql: >-
+              ALTER TABLE guidance_student
+              ALTER COLUMN last_name TYPE VARCHAR(50) COLLATE "default",
+              ALTER COLUMN first_name TYPE VARCHAR(50) COLLATE "default",
+              ALTER COLUMN patronymic TYPE VARCHAR(50) COLLATE "default"
+        - sql:
+            sql: >-
+              ALTER TABLE gradesheet_student
+              ALTER COLUMN last_name TYPE VARCHAR(50) COLLATE "default",
+              ALTER COLUMN first_name TYPE VARCHAR(50) COLLATE "default",
+              ALTER COLUMN patronymic TYPE VARCHAR(50) COLLATE "default"
+        - sql:
+            sql: >-
+              ALTER TABLE users_user
+              ALTER COLUMN last_name TYPE VARCHAR(150) COLLATE "default",
+              ALTER COLUMN first_name TYPE VARCHAR(150) COLLATE "default"

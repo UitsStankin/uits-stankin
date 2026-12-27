@@ -1,7 +1,7 @@
 plugins {
 	java
 	jacoco
-	id("org.springframework.boot") version "4.2.0"
+	id("org.springframework.boot") version "4.2.1"
 	id("io.spring.dependency-management") version "1.1.7"
 	id("org.sonarqube") version "7.6.0.18749"
 }
@@ -9,15 +9,6 @@ plugins {
 group = "ru.stankin"
 version = "0.0.1-SNAPSHOT"
 description = "Project for Uits"
-
-// Spring Boot 4.2.0 приносит Tomcat 11.0.27 с критической CVE-2026-118028
-// (RewriteValve [F]/[G]/[R]), закрытой в 11.0.29.
-// Удалить строку вместе с обновлением Spring Boot до версии с 11.0.29+,
-// иначе она начнёт удерживать Tomcat ниже BOM.
-extra["tomcat.version"] = "11.0.29"
-
-extra["jackson-bom.version"] = "3.1.7"
-extra["jackson-2-bom.version"] = "2.21.7"
 
 java {
 	toolchain {
@@ -51,7 +42,7 @@ dependencies {
 	implementation("org.mapstruct:mapstruct:1.6.3")
 	annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
 	annotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
-	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0")
+	implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.1")
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.jsoup:jsoup:1.24.1")
 	implementation("net.coobird:thumbnailator:0.4.21")

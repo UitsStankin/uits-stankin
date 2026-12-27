@@ -77,6 +77,37 @@ final class TestImages {
         return write(image, "png");
     }
 
+    enum ExifPlace { AFTER_JFIF, BEFORE_JFIF, WITHOUT_JFIF }
+
+    static byte[] phonePhoto(int width, int height, int orientation, ExifPlace place) throws IOException {
+        BufferedImage image = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        Graphics2D graphics = image.createGraphics();
+
+        try {
+            graphics.setColor(Color.BLUE);
+            graphics.fillRect(0, 0, width, height);
+            graphics.setColor(Color.RED);
+            graphics.fillRect(0, 0, width / 2, height / 2);
+        } finally {
+            graphics.dispose();
+        }
+
+        byte[] jpeg = write(image, "jpeg");
+        int jfifEnd = 4 + ((jpeg[4] & 0xFF) << 8 | jpeg[5] & 0xFF);
+        byte[] exif = {(byte) 0xFF, (byte) 0xE1, 0, 34, 'E', 'x', 'i', 'f', 0, 0,
+                'M', 'M', 0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, (byte) orientation, 0, 0, 0, 0, 0, 0};
+        byte[] xmp = {(byte) 0xFF, (byte) 0xE1, 0, 8, 'h', 't', 't', 'p', ':', '/'};
+
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        out.write(jpeg, 0, place == ExifPlace.AFTER_JFIF ? jfifEnd : 2);
+        out.writeBytes(xmp);
+        out.writeBytes(exif);
+        out.write(jpeg, place == ExifPlace.BEFORE_JFIF ? 2 : jfifEnd,
+                jpeg.length - (place == ExifPlace.BEFORE_JFIF ? 2 : jfifEnd));
+
+        return out.toByteArray();
+    }
+
     static String formatOf(byte[] data) throws IOException {
         try (ImageInputStream stream = ImageIO.createImageInputStream(new ByteArrayInputStream(data))) {
             Iterator<ImageReader> readers = ImageIO.getImageReaders(stream);

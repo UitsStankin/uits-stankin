@@ -1,15 +1,19 @@
 package ru.stankin.uits.common.storage;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import ru.stankin.uits.common.exception.InvalidFileException;
 
 import javax.imageio.ImageIO;
+import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.zip.CRC32;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -178,6 +182,76 @@ class ImageProcessorTest {
         ProcessedImage result = processor.process(image(1000, 1000, "png"));
 
         assertThat(result.extension()).isEqualTo("png");
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "1, WITHOUT_JFIF, 400, 200, LEFT_TOP",
+            "2, WITHOUT_JFIF, 400, 200, RIGHT_TOP",
+            "3, WITHOUT_JFIF, 400, 200, RIGHT_BOTTOM",
+            "4, WITHOUT_JFIF, 400, 200, LEFT_BOTTOM",
+            "5, WITHOUT_JFIF, 200, 400, LEFT_TOP",
+            "6, WITHOUT_JFIF, 200, 400, RIGHT_TOP",
+            "7, WITHOUT_JFIF, 200, 400, RIGHT_BOTTOM",
+            "8, WITHOUT_JFIF, 200, 400, LEFT_BOTTOM",
+            "6, BEFORE_JFIF, 200, 400, RIGHT_TOP",
+            "6, AFTER_JFIF, 200, 400, RIGHT_TOP",
+            "0, WITHOUT_JFIF, 400, 200, LEFT_TOP",
+            "9, WITHOUT_JFIF, 400, 200, LEFT_TOP"
+    })
+    void process_WhenPhotoIsRotatedByExif_StoresItUpright(int orientation, TestImages.ExifPlace place,
+                                                          int width, int height, Corner red) throws IOException {
+        ProcessedImage result = processor.process(TestImages.phonePhoto(400, 200, orientation, place));
+
+        BufferedImage stored = read(result);
+        assertThat(stored.getWidth()).isEqualTo(width);
+        assertThat(stored.getHeight()).isEqualTo(height);
+        assertThat(redCorner(stored)).isEqualTo(red);
+    }
+
+    @Test
+    void thumbnail_WhenPhotoIsRotatedByExif_IsUprightToo() throws IOException {
+        ProcessedImage result = processor.thumbnail(TestImages.phonePhoto(3000, 1500, 6, TestImages.ExifPlace.WITHOUT_JFIF), "jpg");
+
+        BufferedImage stored = read(result);
+        assertThat(stored.getWidth()).isEqualTo(120);
+        assertThat(stored.getHeight()).isEqualTo(240);
+        assertThat(redCorner(stored)).isEqualTo(Corner.RIGHT_TOP);
+    }
+
+    @Test
+    void process_WhenExifSegmentIsCorrupted_KeepsPhotoAsIs() throws IOException {
+        byte[] photo = TestImages.phonePhoto(400, 200, 6, TestImages.ExifPlace.WITHOUT_JFIF);
+        Arrays.fill(photo, 22, 48, (byte) 0xFF);
+
+        BufferedImage stored = read(processor.process(photo));
+
+        assertThat(stored.getWidth()).isEqualTo(400);
+        assertThat(stored.getHeight()).isEqualTo(200);
+    }
+
+    private enum Corner { LEFT_TOP, RIGHT_TOP, LEFT_BOTTOM, RIGHT_BOTTOM }
+
+    private Corner redCorner(BufferedImage image) {
+        int left = image.getWidth() / 8;
+        int top = image.getHeight() / 8;
+        int right = image.getWidth() - left - 1;
+        int bottom = image.getHeight() - top - 1;
+
+        if (isRed(image, left, top)) {
+            return Corner.LEFT_TOP;
+        }
+        if (isRed(image, right, top)) {
+            return Corner.RIGHT_TOP;
+        }
+
+        return isRed(image, left, bottom) ? Corner.LEFT_BOTTOM : Corner.RIGHT_BOTTOM;
+    }
+
+    private boolean isRed(BufferedImage image, int x, int y) {
+        Color color = new Color(image.getRGB(x, y));
+
+        return color.getRed() > 200 && color.getBlue() < 60;
     }
 
     private byte[] pngHeader(int width, int height) {
