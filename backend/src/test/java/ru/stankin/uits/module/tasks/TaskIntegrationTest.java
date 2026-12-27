@@ -5,6 +5,8 @@ import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
@@ -217,6 +219,62 @@ class TaskIntegrationTest extends AbstractIntegrationTest {
                 .findFirst().orElseThrow();
         assertThat(addedMod.getStatus()).isEqualTo(TaskAssigneeStatus.OPEN);
         assertThat(addedMod.getCompletedAt()).isNull();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"OPEN, OPEN", "IN_PROGRESS, IN_PROGRESS"})
+    void soleAssigneeReopensTaskByLeavingDone(TaskAssigneeStatus personal, TaskStatus expected) {
+        TaskResponseDto task = createTask(validRequest().assigneeIds(List.of(staff.getId())).build(), teacherToken);
+        assertThat(changeMyStatus(task.getId(), TaskAssigneeStatus.DONE).getStatus()).isEqualTo(TaskStatus.DONE);
+
+        TaskResponseDto reopened = changeMyStatus(task.getId(), personal);
+
+        assertThat(reopened.getStatus()).isEqualTo(expected);
+        assertThat(reopened.getAssignees().getFirst().getStatus()).isEqualTo(personal);
+        assertThat(reopened.getAssignees().getFirst().getCompletedAt()).isNull();
+    }
+
+    @Test
+    void oneOfSeveralAssigneesDoesNotReopenDoneTask() {
+        TaskResponseDto task = createTask(validRequest()
+                .assigneeIds(List.of(staff.getId(), teacher.getId()))
+                .build(), teacherToken);
+        restTemplate.exchange(
+                "/api/tasks/" + task.getId() + "/status",
+                HttpMethod.PATCH,
+                new HttpEntity<>(new TaskStatusUpdateDto(TaskStatus.DONE), authJson(teacherToken)),
+                TaskResponseDto.class);
+
+        assertThat(changeMyStatus(task.getId(), TaskAssigneeStatus.IN_PROGRESS).getStatus())
+                .isEqualTo(TaskStatus.DONE);
+    }
+
+    @Test
+    void claimReturnsDoneTaskToWork() {
+        TaskResponseDto task = createTask(validRequest().assigneeIds(List.of(staff.getId())).build(), teacherToken);
+        changeMyStatus(task.getId(), TaskAssigneeStatus.DONE);
+
+        ResponseEntity<TaskResponseDto> claimed = restTemplate.exchange(
+                "/api/tasks/" + task.getId() + "/claim",
+                HttpMethod.POST,
+                auth(staffToken),
+                TaskResponseDto.class);
+
+        assertThat(claimed.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(claimed.getBody()).isNotNull();
+        assertThat(claimed.getBody().getStatus()).isEqualTo(TaskStatus.IN_PROGRESS);
+    }
+
+    private TaskResponseDto changeMyStatus(Long taskId, TaskAssigneeStatus status) {
+        ResponseEntity<TaskResponseDto> response = restTemplate.exchange(
+                "/api/tasks/" + taskId + "/my-status",
+                HttpMethod.PATCH,
+                new HttpEntity<>(new TaskMyStatusUpdateDto(status), authJson(staffToken)),
+                TaskResponseDto.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+
+        return response.getBody();
     }
 
     @Test

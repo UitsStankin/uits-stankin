@@ -12,6 +12,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AccountStatusException;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.InternalAuthenticationServiceException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -117,10 +118,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ProblemDetail handleDataIntegrityViolation(DataIntegrityViolationException ex) {
         if (hasSqlState(ex, INVALID_BYTE_SEQUENCE_SQL_STATE)) {
-            return problemDetail(HttpStatus.BAD_REQUEST, "Текст содержит недопустимые символы.");
+            return invalidCharacters();
         }
 
         return problemDetail(HttpStatus.CONFLICT, "Конфликт данных.");
+    }
+
+    @ExceptionHandler(InternalAuthenticationServiceException.class)
+    public ProblemDetail handleInternalAuthenticationService(InternalAuthenticationServiceException ex) {
+        return hasSqlState(ex, INVALID_BYTE_SEQUENCE_SQL_STATE) ? invalidCharacters() : handleUnexpected(ex);
     }
 
     @ExceptionHandler(MultipartException.class)
@@ -168,6 +174,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         String message = ex.getMessage();
         if (message != null && message.startsWith("Sort expression")) {
             return problemDetail(HttpStatus.BAD_REQUEST, "Недопустимое поле сортировки.");
+        }
+        if (message != null && message.startsWith("Page offset exceeds")) {
+            return problemDetail(HttpStatus.BAD_REQUEST, "Слишком большой номер страницы.");
         }
         return handleUnexpected(ex);
     }
@@ -238,6 +247,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         }
 
         return false;
+    }
+
+    private ProblemDetail invalidCharacters() {
+        return problemDetail(HttpStatus.BAD_REQUEST, "Текст содержит недопустимые символы.");
     }
 
     private ProblemDetail problemDetail(HttpStatus status, String detail) {

@@ -5,6 +5,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.stankin.uits.common.PageResponseDto;
+import ru.stankin.uits.common.SortFields;
 import ru.stankin.uits.common.validation.HtmlSanitizer;
 import ru.stankin.uits.common.exception.InvalidFileException;
 import ru.stankin.uits.common.exception.NotFoundException;
@@ -17,12 +18,16 @@ import ru.stankin.uits.module.news.mapper.ConferenceMapper;
 import ru.stankin.uits.module.news.repository.ConferenceRepository;
 
 import java.time.temporal.ChronoUnit;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
 public class ConferenceService {
 
     private static final String NEWS_CATEGORY = "news";
+
+    private static final Set<String> SORT_FIELDS = Set.of(
+            "id", "title", "startDate", "endDate", "time", "organizer", "createdAt", "display");
 
     private final ConferenceRepository conferenceRepository;
     private final ConferenceMapper conferenceMapper;
@@ -31,6 +36,8 @@ public class ConferenceService {
 
     @Transactional(readOnly = true)
     public PageResponseDto<ConferenceResponseDto> getPublishedConferences(Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         return PageResponseDto.from(conferenceRepository.findAllByDisplayTrue(pageable)
                 .map(conferenceMapper::toDto));
     }
@@ -44,6 +51,8 @@ public class ConferenceService {
 
     @Transactional(readOnly = true)
     public PageResponseDto<ConferenceResponseDto> getAllConferences(Pageable pageable) {
+        SortFields.validate(pageable.getSort(), SORT_FIELDS);
+
         return PageResponseDto.from(conferenceRepository.findAll(pageable)
                 .map(conferenceMapper::toDto));
     }

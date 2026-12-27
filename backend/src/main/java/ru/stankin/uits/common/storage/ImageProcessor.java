@@ -1,6 +1,10 @@
 package ru.stankin.uits.common.storage;
 
+import lombok.extern.slf4j.Slf4j;
 import net.coobird.thumbnailator.Thumbnails;
+import net.coobird.thumbnailator.util.exif.ExifFilterUtils;
+import net.coobird.thumbnailator.util.exif.ExifUtils;
+import net.coobird.thumbnailator.util.exif.Orientation;
 import org.springframework.stereotype.Component;
 import ru.stankin.uits.common.exception.InvalidFileException;
 
@@ -12,10 +16,14 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.EnumSet;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
+@Slf4j
 @Component
 public class ImageProcessor {
     private static final long MAX_SIZE_BYTES = 15L * 1024 * 1024;
@@ -29,6 +37,11 @@ public class ImageProcessor {
     private static final String PNG_FORMAT = "png";
     private static final float CONVERTED_JPEG_QUALITY = 0.85f;
     private static final int MIN_JPEG_GAIN = 2;
+    private static final int JPEG_MARKER_PREFIX = 0xFF;
+    private static final int JPEG_START_OF_SCAN = 0xDA;
+    private static final int JPEG_EXIF_SEGMENT = 0xE1;
+    private static final Set<Orientation> SIDEWAYS = EnumSet.of(
+            Orientation.LEFT_TOP, Orientation.RIGHT_TOP, Orientation.RIGHT_BOTTOM, Orientation.LEFT_BOTTOM);
 
     public ProcessedImage process(byte[] data) {
         if (data.length > MAX_SIZE_BYTES) {
@@ -39,10 +52,11 @@ public class ImageProcessor {
 
         try {
             BufferedImage original = ImageIO.read(new ByteArrayInputStream(data));
-            byte[] encoded = encode(original, MAX_WIDTH, MAX_HEIGHT, format, false);
+            Orientation orientation = orientation(data, format);
+            byte[] encoded = encode(original, MAX_WIDTH, MAX_HEIGHT, format, orientation, false);
 
             if (isConvertibleToJpeg(format, original)) {
-                byte[] jpeg = encode(original, MAX_WIDTH, MAX_HEIGHT, JPEG_FORMAT, true);
+                byte[] jpeg = encode(original, MAX_WIDTH, MAX_HEIGHT, JPEG_FORMAT, orientation, true);
 
                 if (jpeg.length * MIN_JPEG_GAIN <= encoded.length) {
                     return new ProcessedImage(jpeg, ALLOWED_FORMATS.get(JPEG_FORMAT));
@@ -70,7 +84,8 @@ public class ImageProcessor {
 
         try {
             BufferedImage original = ImageIO.read(new ByteArrayInputStream(data));
-            byte[] encoded = encode(original, THUMBNAIL_SIZE, THUMBNAIL_SIZE, format, !format.equals(sourceFormat));
+            byte[] encoded = encode(original, THUMBNAIL_SIZE, THUMBNAIL_SIZE, format,
+                    orientation(data, sourceFormat), !format.equals(sourceFormat));
 
             return new ProcessedImage(encoded, extension);
         } catch (IOException e) {
@@ -99,16 +114,80 @@ public class ImageProcessor {
         return true;
     }
 
+    private Orientation orientation(byte[] data, String format) {
+        if (!JPEG_FORMAT.equals(format)) {
+            return Orientation.TOP_LEFT;
+        }
+
+        Orientation orientation = null;
+        int position = 2;
+
+        while (orientation == null && isHeaderSegment(data, position)) {
+            int end = segmentEnd(data, position);
+
+            if (unsigned(data, position + 1) == JPEG_EXIF_SEGMENT) {
+                orientation = parseExif(Arrays.copyOfRange(data, position + 4, end));
+            }
+
+            position = end;
+        }
+
+        return orientation == null ? Orientation.TOP_LEFT : orientation;
+    }
+
+    private static boolean isHeaderSegment(byte[] data, int position) {
+        if (position + 4 > data.length
+                || unsigned(data, position) != JPEG_MARKER_PREFIX
+                || unsigned(data, position + 1) == JPEG_START_OF_SCAN) {
+            return false;
+        }
+
+        int end = segmentEnd(data, position);
+
+        return end > position && end <= data.length;
+    }
+
+    private static int segmentEnd(byte[] data, int position) {
+        if (unsigned(data, position + 1) == JPEG_MARKER_PREFIX) {
+            return position + 1;
+        }
+
+        int length = unsigned(data, position + 2) << 8 | unsigned(data, position + 3);
+
+        return length < 2 ? position : position + 2 + length;
+    }
+
+    private Orientation parseExif(byte[] segment) {
+        try {
+            return ExifUtils.getOrientationFromExif(segment);
+        } catch (RuntimeException e) {
+            log.debug("Ориентация снимка не прочитана: {}", e.toString());
+
+            return null;
+        }
+    }
+
+    private static int unsigned(byte[] data, int position) {
+        return data[position] & 0xFF;
+    }
+
     private byte[] encode(BufferedImage source, int maxWidth, int maxHeight, String format,
-                          boolean convertedFromPng) throws IOException {
+                          Orientation orientation, boolean convertedFromPng) throws IOException {
         BufferedImage image = convertedFromPng ? toRgb(source) : source;
+        boolean sideways = SIDEWAYS.contains(orientation);
+        int uprightWidth = sideways ? image.getHeight() : image.getWidth();
+        int uprightHeight = sideways ? image.getWidth() : image.getHeight();
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
         Thumbnails.Builder<BufferedImage> builder = Thumbnails.of(image)
-                .size(Math.min(image.getWidth(), maxWidth),
-                      Math.min(image.getHeight(), maxHeight))
+                .size(Math.min(uprightWidth, maxWidth),
+                      Math.min(uprightHeight, maxHeight))
                 .keepAspectRatio(true)
                 .outputFormat(format);
+
+        if (orientation != Orientation.TOP_LEFT) {
+            builder.addFilter(ExifFilterUtils.getFilterForOrientation(orientation));
+        }
 
         if (convertedFromPng) {
             builder.outputQuality(CONVERTED_JPEG_QUALITY);

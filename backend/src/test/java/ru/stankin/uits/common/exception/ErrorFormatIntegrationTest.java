@@ -84,6 +84,15 @@ class ErrorFormatIntegrationTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void nulCharacterInLoginReturns400() {
+        ResponseEntity<String> response = restTemplate.postForEntity(
+                "/api/users/auth/login", Map.of("username", "a\u0000b", "password", "password"), String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(response.getBody()).contains("Текст содержит недопустимые символы.");
+    }
+
+    @Test
     void nulCharacterOnCreateReturns400() {
         ResponseEntity<String> response = restTemplate.exchange(
                 "/api/subjects",
