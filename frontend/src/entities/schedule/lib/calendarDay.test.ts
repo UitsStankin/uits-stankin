@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   calendarDay,
-  calendarDayOf,
   formatWeekRange,
   isoWeekDay,
   parseDayMonth,
@@ -24,11 +23,6 @@ describe('calendarDay', () => {
     expect(weekStart(calendarDay(2026, 3, 22))).toBe(monday);
     // Неделя через Новый год: 1 января 2026 — четверг.
     expect(weekStart(calendarDay(2026, 1, 1))).toBe(calendarDay(2025, 12, 29));
-  });
-
-  it('переключает учебный день в московскую полночь', () => {
-    expect(calendarDayOf(new Date('2026-03-15T20:59:59Z'))).toBe(calendarDay(2026, 3, 15));
-    expect(calendarDayOf(new Date('2026-03-15T21:30:00Z'))).toBe(calendarDay(2026, 3, 16));
   });
 
   it('разбирает ДД.ММ в день указанного года', () => {

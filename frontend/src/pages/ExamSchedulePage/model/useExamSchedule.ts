@@ -4,11 +4,11 @@ import { useSearchParams } from 'react-router';
 import {
   type CalendarDay,
   type ExamDay,
-  calendarDayOf,
   examDays,
   examFilesQuery,
   examGroups,
   examsSummaryQuery,
+  useToday,
 } from '@entities/schedule';
 import { teacherRoute } from '@shared/config/routes';
 import type { ExamScheduleFiles } from '@shared/types';
@@ -71,6 +71,7 @@ export type ExamScheduleState = {
  * иначе он показал бы «Все группы» над пустой выдачей чужой группы.
  */
 export function useExamSchedule(): ExamScheduleState {
+  const today = useToday();
   const [searchParams, setSearchParams] = useSearchParams();
   // Пробельная группа — не фильтр, по тому же правилу, что пробельный
   // поиск (`parseSearch`): иначе лишний ключ кэша за той же выдачей.
@@ -94,7 +95,7 @@ export function useExamSchedule(): ExamScheduleState {
 
   return {
     days,
-    today: calendarDayOf(new Date()),
+    today,
     group,
     groups,
     setGroup: (next) => {

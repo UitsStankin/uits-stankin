@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus } from 'lucide-react';
 import { isApiError } from '@shared/api';
-import { portalDateParts } from '@shared/lib/portalDate';
+import { usePortalDay } from '@shared/lib/usePortalDay';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
 import { primaryButton, secondaryButton } from '@shared/ui/buttonClass';
 import FormModal from '@shared/ui/FormModal';
@@ -49,8 +49,7 @@ function Editor({ task, today, state }: { task: DepartmentTask | null; today: st
 
 export default function DepartmentTasksPage() {
   const state = useDepartmentTasks();
-  const { year, month, day } = portalDateParts(new Date());
-  const today = [year, String(month).padStart(2, '0'), String(day).padStart(2, '0')].join('-');
+  const today = usePortalDay();
   const tasks = state.query.data?.content ?? [];
   const [detailId, setDetailId] = useState<number | null>(null);
   const selected = tasks.find(({ id }) => id === detailId);
