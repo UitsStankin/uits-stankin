@@ -38,13 +38,13 @@ export default function HomePage() {
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-col gap-gutter">
-      <section className="rounded-xl bg-primary px-6 py-7 text-white sm:p-9">
+      <section className="@container rounded-xl bg-primary px-[min(1.5rem,5vw)] py-7 text-white sm:p-9">
         <h1 className="max-w-3xl text-3xl font-semibold">Кафедра управления и информатики в технических системах</h1>
         <p className="mt-3">Учебные материалы, расписание и научные работы кафедры МГТУ «СТАНКИН».</p>
-        <nav aria-label="Основные разделы" className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <nav aria-label="Основные разделы" className="mt-5 grid grid-cols-1 gap-2 @min-[22.5rem]:grid-cols-2 @min-[45.5rem]:grid-cols-4">
           {[[SCHEDULE_SUMMARY_ROUTE, 'Расписание'], [TEACHERS_ROUTE, 'Преподаватели'],
             ['/educational-activities/bachelor/edu-plans', 'Учебные планы'], [PUBLICATIONS_ROUTE, 'Публикации']].map(([to, label]) => (
-            <Link key={to} to={to} className="rounded-lg bg-white px-3 py-2 font-semibold text-primary hover:bg-secondary">{label}</Link>
+            <Link key={to} to={to} className="rounded-lg bg-white px-[min(0.75rem,3vw)] py-2 font-semibold text-primary hover:bg-secondary">{label}</Link>
           ))}
         </nav>
       </section>
