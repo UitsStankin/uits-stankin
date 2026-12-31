@@ -1,7 +1,30 @@
 import type { createBrowserRouter } from 'react-router';
-import { POSTGRADUATE_ROUTE } from '@shared/config/routes';
+import {
+  LOGIN_ROUTE,
+  POSTGRADUATE_ROUTE,
+  PUBLICATION_MANAGE_ROUTE,
+  PUBLICATION_NEW_ROUTE,
+  PUBLICATION_SCHOLAR_ROUTE,
+  PUBLICATION_TAGS_ROUTE,
+  publicationEditRoute,
+} from '@shared/config/routes';
 
 const counter = 115692264;
+
+/** Введённое человеком: в отчёты не попадает. */
+const personalParams = ['q', 'author', 'title'];
+/** Состояние просмотра: без вычёркивания каждое листание стало бы просмотром. */
+const viewParams = ['week', 'cabinet'];
+
+const staffPages = new RegExp(
+  `^(/admin|/corp|${[
+    PUBLICATION_MANAGE_ROUTE,
+    PUBLICATION_NEW_ROUTE,
+    PUBLICATION_TAGS_ROUTE,
+    PUBLICATION_SCHOLAR_ROUTE,
+    publicationEditRoute(':id').replace(':id', '[^/]+'),
+  ].join('|')})(/|$)`,
+);
 type Command = [number, 'init', Record<string, unknown>] | [number, 'hit', string] | [number, 'destruct'];
 
 interface Metrika {
@@ -37,15 +60,19 @@ export function isLocalHost(hostname: string) {
     hostname === '[::1]' || hostname === '0.0.0.0' || /^127(?:\.\d+){3}$/.test(hostname);
 }
 
-function withoutSearchTerm(url: URL) {
-  url.searchParams.delete('q');
+function hasPersonalParams(url: URL) {
+  return personalParams.some((name) => url.searchParams.has(name));
+}
+
+function reportedUrl(url: URL) {
+  for (const name of [...personalParams, ...viewParams]) url.searchParams.delete(name);
   return url.href;
 }
 
 export function startMetrika(router: Pick<ReturnType<typeof createBrowserRouter>, 'subscribe'>) {
   const source = URL.canParse(document.referrer) ? new URL(document.referrer) : null;
-  const sensitiveReferrer = source?.searchParams.has('q');
-  const referrer = source ? withoutSearchTerm(source) : '';
+  const sensitiveReferrer = source !== null && hasPersonalParams(source);
+  const referrer = source ? reportedUrl(source) : '';
   let pending: Metrika | undefined;
   let previous: string | undefined;
   let recording = false;
@@ -67,28 +94,30 @@ export function startMetrika(router: Pick<ReturnType<typeof createBrowserRouter>
       stopCounter();
       return;
     }
-    if (/^\/(admin|corp)(\/|$)/.test(path)) {
+    if (staffPages.test(path)) {
       stopCounter();
       return;
     }
 
-    // Вебвизор читает location и document.referrer сам. На странице поиска
-    // отключаем запись ещё до ввода фамилии, сохраняя обычные просмотры.
-    const webvisor = !sensitiveReferrer && path !== POSTGRADUATE_ROUTE && !current.searchParams.has('q');
-    const url = withoutSearchTerm(current);
-    const switching = previous !== undefined && recording !== webvisor;
+    // Вебвизор и карта кликов читают location и document.referrer сами,
+    // мимо переданного url. Там, где вводят фамилию или пароль, остаются
+    // только просмотры.
+    const recordable = !sensitiveReferrer && !hasPersonalParams(current) &&
+      path !== POSTGRADUATE_ROUTE && path !== LOGIN_ROUTE;
+    const url = reportedUrl(current);
+    const switching = previous !== undefined && recording !== recordable;
     if (switching && pending && window.ym === pending) {
       // До загрузки скрипта можно изменить настройки, сохранив очередь просмотров.
       const init = pending.a?.[0];
-      if (init?.[1] === 'init') init[2].webvisor = webvisor;
+      if (init?.[1] === 'init') Object.assign(init[2], { webvisor: recordable, clickmap: recordable });
     } else if (!previous || switching) {
       // При смене режима просмотр отправит hit, иначе его учтёт сам init.
       if (switching) window.ym?.(counter, 'destruct');
       if (!window.ym) pending = loadTag(() => { pending = undefined; });
       window.ym?.(counter, 'init', {
         ssr: true,
-        webvisor,
-        clickmap: true,
+        webvisor: recordable,
+        clickmap: recordable,
         ecommerce: 'dataLayer',
         ...(switching && { defer: true }),
         referrer: previous ?? referrer,
@@ -98,7 +127,7 @@ export function startMetrika(router: Pick<ReturnType<typeof createBrowserRouter>
       });
     }
     if (previous && url !== previous) window.ym?.(counter, 'hit', url);
-    recording = webvisor;
+    recording = recordable;
     previous = url;
   }
 

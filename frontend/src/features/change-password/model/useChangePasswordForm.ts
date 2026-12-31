@@ -1,9 +1,12 @@
 import { useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { flushSync } from 'react-dom';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, type UseFormSetError } from 'react-hook-form';
+import { useLocation, useNavigate } from 'react-router';
 
-import { isApiError } from '@shared/api';
+import { clearSession, isApiError } from '@shared/api';
+import { LOGIN_ROUTE } from '@shared/config/routes';
 import { applyFieldErrors, useUnsavedChanges } from '@shared/lib';
 
 import { changePassword } from '../api/changePasswordApi';
@@ -19,26 +22,23 @@ export type PasswordFieldName = keyof ChangePasswordFormValues;
 /**
  * Вся логика формы смены пароля: проверка полей, запрос, разбор отказа.
  *
- * Мутация объявлена прямо здесь, без отдельного `useChangePassword` —
- * в отличие от входа, где `useLogin` кроме запроса кладёт токен
- * и переводит на страницу. Здесь после ответа не происходит ничего,
- * кроме показа сообщения, и промежуточный хук был бы обёрткой ради обёртки.
- *
- * Кэш не трогается намеренно: профиль от смены пароля не меняется,
- * инвалидировать `['profile']` не за чем.
+ * После успеха сервер закрывает все сессии пользователя, включая эту
+ * (docs/API.md), поэтому форма сразу уводит на вход и объясняет почему.
  */
 export function useChangePasswordForm() {
   const {
     register,
     handleSubmit,
-    reset,
     setError,
     formState: { errors, isDirty },
   } = useForm<ChangePasswordFormValues>({
     resolver: zodResolver(changePasswordSchema),
     defaultValues: { oldPassword: '', newPassword: '', confirmPassword: '' },
   });
-  useUnsavedChanges(isDirty);
+  const unsaved = useUnsavedChanges(isDirty);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const queryClient = useQueryClient();
 
   /** Ошибка, которая не легла ни на одно поле: сбой сети, 500, отказ прав. */
   const [formError, setFormError] = useState<string | null>(null);
@@ -50,6 +50,19 @@ export function useChangePasswordForm() {
 
   const mutation = useMutation({ mutationFn: changePassword });
 
+  function finish() {
+    unsaved.release();
+    // Сначала гаснет сессия: форма входа, увидев живую, увела бы обратно.
+    // Защищённая страница уходит на вход и сама, но без объяснения, —
+    // переход ниже заменяет её запись.
+    flushSync(clearSession);
+    queryClient.clear();
+    void navigate(LOGIN_ROUTE, {
+      replace: true,
+      state: { from: location, passwordChanged: true },
+    });
+  }
+
   const onSubmit = handleSubmit(
     // `confirmPassword` отрезается здесь, в деструктуризации: бэкенд о нём
     // не знает, а лишнее поле в теле запроса — это вопрос «а вдруг оно
@@ -59,17 +72,11 @@ export function useChangePasswordForm() {
       mutation.mutate(
         { oldPassword, newPassword },
         {
-          // Введённые пароли стираются сразу после успеха: держать их
-          // в полях дальше незачем, а форма остаётся на странице.
-          onSuccess: () => reset(),
+          onSuccess: finish,
           onError: (error) => setFormError(describeChangePasswordError(error, setError)),
         },
       );
     },
-    // Форму снова заполняют — значит, сообщение об успехе относится
-    // к прошлому разу. Без сброса «Пароль изменён» висело бы рядом
-    // с ошибками полей.
-    () => mutation.reset(),
   );
 
   return {
@@ -77,8 +84,6 @@ export function useChangePasswordForm() {
     onSubmit,
     fieldErrors: errors,
     formError,
-    /** Показывать ли сообщение об успешной смене. */
-    isSuccess: mutation.isSuccess,
     /** Запрос в полёте: кнопка блокируется, чтобы не отправить дважды. */
     isPending: mutation.isPending,
     visibleFields,

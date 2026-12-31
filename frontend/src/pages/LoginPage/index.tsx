@@ -22,6 +22,7 @@ export default function LoginPage() {
       onSubmit={form.onSubmit}
       fieldErrors={form.fieldErrors}
       formError={form.formError}
+      notice={form.notice}
       isPending={form.isPending}
       isBlocked={form.isBlocked}
       isPasswordVisible={form.isPasswordVisible}

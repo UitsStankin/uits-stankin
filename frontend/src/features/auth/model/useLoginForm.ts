@@ -76,6 +76,7 @@ export function useLoginForm() {
     onSubmit,
     redirectTo: login.redirectTo,
     isSuccess: login.isSuccess,
+    notice: login.isPasswordChanged ? 'Пароль изменён, войдите с новым паролем.' : null,
     fieldErrors: errors,
     // Текст паузы важнее прочих: он единственный обновляется каждую секунду,
     // и держать его в состоянии рядом с остальными означало бы дёргать

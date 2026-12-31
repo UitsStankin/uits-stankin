@@ -1,6 +1,6 @@
 import type { FileCategory, FileUploadResponse } from '@shared/types';
 
-import { api } from './client';
+import { api, UPLOAD_TIMEOUT } from './client';
 
 /**
  * Загрузка файла — `POST /api/files`, единая ручка для аватаров, обложек
@@ -30,6 +30,8 @@ export async function uploadFile(file: File, category: FileCategory): Promise<Fi
   body.append('file', file);
   body.append('category', category);
 
-  const { data } = await api.post<FileUploadResponse>('/api/files', body);
+  const { data } = await api.post<FileUploadResponse>('/api/files', body, {
+    timeout: UPLOAD_TIMEOUT,
+  });
   return data;
 }

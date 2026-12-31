@@ -4,6 +4,7 @@ export {
   refreshAccessToken,
   LOGIN_PATH,
   LOGOUT_PATH,
+  UPLOAD_TIMEOUT,
 } from './client';
 export type { RefreshResult } from './client';
 export { uploadFile } from './files';
@@ -15,5 +16,6 @@ export {
   setAccessToken,
   clearSession,
   hasSession,
+  isSessionSuspended,
   subscribeSession,
 } from './session';

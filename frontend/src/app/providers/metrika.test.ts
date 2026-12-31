@@ -141,6 +141,49 @@ describe('Яндекс.Метрика', () => {
     },
   );
 
+  it.each([
+    ['поиск аспирантов', '/scientific-activities/postgraduate'],
+    ['отбор по автору', '/scientific-activities/publications/main-science-page?author=Петров'],
+    ['вход', '/auth/login'],
+  ])('без Вебвизора и карты кликов: %s', (_, path) => {
+    history.replaceState(null, '', path);
+    const router = createBrowserRouter([{ path: '*' }]);
+    const stop = startMetrika(router);
+
+    expect(window.ym?.a).toEqual([[115692264, 'init', expect.objectContaining({
+      webvisor: false,
+      clickmap: false,
+      url: location.origin + path.split('?')[0],
+    })]]);
+    stop();
+    router.dispose();
+  });
+
+  it.each(['edit_author', 'manage_tags', 'serp-api-search?author=Петров', 'new?title=Черновик', '7/edit'])(
+    'не работает на служебной странице публикаций %s', (page) => {
+      history.replaceState(null, '', `/scientific-activities/publications/${page}`);
+      const router = createBrowserRouter([{ path: '*' }]);
+      const stop = startMetrika(router);
+
+      expect(window.ym).toBeUndefined();
+      stop();
+      router.dispose();
+    },
+  );
+
+  it('не считает просмотром листание недель расписания', async () => {
+    const router = createBrowserRouter([{ path: '*' }]);
+    const stop = startMetrika(router);
+    const page = '/educational-activities/schedule/schedule-summary';
+    await router.navigate(page);
+    await router.navigate(`${page}?week=2026-11-16`);
+    await router.navigate(`${page}?week=2026-11-23&cabinet=1`);
+
+    expect(window.ym?.a?.slice(1)).toEqual([[115692264, 'hit', location.origin + page]]);
+    stop();
+    router.dispose();
+  });
+
   it('останавливает активную Метрику до выхода из закрытых разделов', async () => {
     const tag = vi.fn();
     window.ym = tag;

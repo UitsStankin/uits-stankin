@@ -481,17 +481,23 @@ export const routes: RouteObject[] = [
       },
       { path: PUBLICATIONS_ROUTE, element: <PublicationsPage />, errorElement: <RouteError /> },
       { path: publicationRoute(':id'), element: <PublicationDetailPage />, errorElement: <RouteError /> },
-      ...[
-        { path: PUBLICATION_MANAGE_ROUTE, element: <PublicationsPage manage /> },
-        { path: PUBLICATION_NEW_ROUTE, element: <PublicationEditorPage /> },
-        { path: publicationEditRoute(':id'), element: <PublicationEditorPage /> },
-        { path: PUBLICATION_TAGS_ROUTE, element: <PublicationTagsPage /> },
-        { path: PUBLICATION_SCHOLAR_ROUTE, element: <PublicationScholarPage /> },
-      ].map(({ path, element }) => ({
-        path,
-        element: <RoleRoute access="moderator">{element}</RoleRoute>,
+      // Адреса управления публикациями — прежние, а оболочка — админки:
+      // раздел открывают из её меню, и без него оттуда было бы не вернуться.
+      {
+        element: (
+          <RoleRoute access="moderator">
+            <AdminLayout />
+          </RoleRoute>
+        ),
         errorElement: <RouteError />,
-      })),
+        children: [
+          { path: PUBLICATION_MANAGE_ROUTE, element: <PublicationsPage manage /> },
+          { path: PUBLICATION_NEW_ROUTE, element: <PublicationEditorPage /> },
+          { path: publicationEditRoute(':id'), element: <PublicationEditorPage /> },
+          { path: PUBLICATION_TAGS_ROUTE, element: <PublicationTagsPage /> },
+          { path: PUBLICATION_SCHOLAR_ROUTE, element: <PublicationScholarPage /> },
+        ].map((route) => ({ ...route, errorElement: <RouteError /> })),
+      },
       { path: '*', element: <NotFoundPage />, errorElement: <RouteError /> },
     ],
   },

@@ -1,8 +1,9 @@
 import type { FormEventHandler } from 'react';
-import { CheckCircle2, LoaderCircle } from 'lucide-react';
+import { LoaderCircle } from 'lucide-react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
 import { cn } from '@shared/lib';
+import { FormError } from '@shared/ui/FormButtons';
 
 import type { ChangePasswordFormValues } from '../model/changePasswordSchema';
 import type { PasswordFieldName } from '../model/useChangePasswordForm';
@@ -15,7 +16,6 @@ interface ChangePasswordFormProps {
   fieldErrors: FieldErrors<ChangePasswordFormValues>;
   /** Ошибка, не привязанная к полю. `null` — баннера нет. */
   formError: string | null;
-  isSuccess: boolean;
   isPending: boolean;
   visibleFields: Record<PasswordFieldName, boolean>;
   onToggleVisibility: (field: PasswordFieldName) => void;
@@ -31,7 +31,6 @@ export function ChangePasswordForm({
   onSubmit,
   fieldErrors,
   formError,
-  isSuccess,
   isPending,
   visibleFields,
   onToggleVisibility,
@@ -41,31 +40,13 @@ export function ChangePasswordForm({
       <header className="border-b border-default pb-4">
         <h2 className="text-h5 text-text-heading">Смена пароля</h2>
         <p className="mt-1 text-sm text-text-muted">
-          Новый пароль — не короче восьми символов.
+          Новый пароль — не короче восьми символов. После смены нужно будет войти заново.
         </p>
       </header>
 
       {/* noValidate: проверяет zod, и сообщения у него русские и одинаковые
           во всех браузерах, в отличие от встроенных подсказок. */}
       <form onSubmit={onSubmit} noValidate className="mt-5 flex max-w-md flex-col gap-5">
-        {/* role="alert" — экранный диктор прочитает сообщение сразу, не дожидаясь,
-            пока пользователь доберётся до него табом. */}
-        {formError && (
-          <p role="alert" className="rounded bg-danger/10 px-3 py-2 text-base text-danger">
-            {formError}
-          </p>
-        )}
-
-        {isSuccess && (
-          <p
-            role="status"
-            className="flex items-center gap-2 rounded bg-success/10 px-3 py-2 text-base text-success"
-          >
-            <CheckCircle2 size={18} aria-hidden />
-            Пароль изменён.
-          </p>
-        )}
-
         <PasswordField
           id="change-password-old"
           label="Текущий пароль"
@@ -95,6 +76,8 @@ export function ChangePasswordForm({
           onToggleVisibility={() => onToggleVisibility('confirmPassword')}
           registration={register('confirmPassword')}
         />
+
+        <FormError message={formError} />
 
         <button
           type="submit"
