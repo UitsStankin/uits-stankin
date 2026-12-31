@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 
+import { portalYear } from '@shared/lib/portalDate';
 import type {
   Postgraduate,
   PostgraduateDetails,
@@ -435,7 +436,7 @@ function serviceRefusal(
     return 'В записи аспирантуры уровень образования должен быть POSTGRADUATE';
   }
 
-  if (body.student.admissionYear > new Date().getFullYear()) {
+  if (body.student.admissionYear > portalYear()) {
     return `Год поступления не может быть в будущем: ${body.student.admissionYear}`;
   }
 
