@@ -17,9 +17,11 @@ import {
  * в неделю, которую смотрит посетитель, — работа клиента (docs/API.md,
  * «Сводное расписание», последний абзац).
  *
- * **Год.** В PDF его нет, но он восстанавливается: из трёх соседних
- * годов дата попадает на день недели пары ровно в одном. Если не попадает
- * ни в одном, берётся год, период которого ближе к сегодняшнему дню.
+ * **Год.** В PDF его нет, но он восстанавливается по всему расписанию
+ * преподавателя: из пяти лет подряд даты попадают на дни недели своих пар
+ * только в одном. Каждая дата ложится в этот семестр, поэтому опечатка
+ * в одной паре не уводит её в другой год. Если не подошёл ни один год,
+ * берётся ближайший к сегодняшнему дню.
  * Период, чей конец раньше начала (`15.12`–`20.01`), считается перешедшим
  * через Новый год.
  *
@@ -49,6 +51,15 @@ type Period = {
 };
 
 type DatedPeriod = Period & { start: CalendarDay; end: CalendarDay };
+
+/**
+ * Где искать год: от трёх лет назад до следующего. Шире нельзя — в шести
+ * годах день недели уже может повториться.
+ */
+const YEAR_OFFSETS = [0, 1, -1, -2, -3];
+
+/** Пара и, в сводном расписании, чья она: семестр у каждого PDF свой. */
+type OwnedLesson = ScheduleLesson & { teacherId?: number };
 
 const WEEK_DAYS: readonly WeekDay[] = [1, 2, 3, 4, 5, 6];
 
@@ -83,23 +94,57 @@ function distanceTo(day: CalendarDay, { start, end }: DatedPeriod): number {
   return Math.max(start - day, day - end, 0);
 }
 
-function periodOf(
-  date: ScheduleLessonDate,
-  weekDay: WeekDay,
-  today: CalendarDay,
-): Period | null {
-  const year = yearOf(today);
-  const candidates = [year - 1, year, year + 1].flatMap(
-    (candidate) => periodInYear(date, candidate) ?? [],
-  );
-  const datesOnWeekDay = ({ start, end }: DatedPeriod) =>
-    Number(isoWeekDay(start) === weekDay) + Number(isoWeekDay(end) === weekDay);
+function middleOf(days: readonly CalendarDay[]): CalendarDay {
+  return [...days].sort((a, b) => a - b)[Math.floor(days.length / 2)];
+}
 
-  const [best = null] = candidates.sort(
-    (a, b) =>
-      datesOnWeekDay(b) - datesOnWeekDay(a) || distanceTo(today, a) - distanceTo(today, b),
-  );
-  return best;
+/** День внутри семестра, к которому относится расписание одного преподавателя. */
+function semesterDay(lessons: readonly ScheduleLesson[], today: CalendarDay): CalendarDay {
+  const [best] = YEAR_OFFSETS.map((offset) => {
+    const starts = lessons.flatMap(({ weekNumber, dates }) =>
+      dates.flatMap((date) => {
+        const start = parseDayMonth(date.startDate, yearOf(today) + offset);
+        return start !== null && isoWeekDay(start) === weekNumber ? [start] : [];
+      }),
+    );
+    // Одна пара могла попасть на свой день недели и случайно.
+    const isReliable = starts.length > (offset < -1 ? 1 : 0);
+    return isReliable
+      ? { matches: starts.length, day: middleOf(starts) }
+      : { matches: 0, day: today };
+  }).sort((a, b) => b.matches - a.matches || Math.abs(a.day - today) - Math.abs(b.day - today));
+
+  return best.day;
+}
+
+function periodOf(date: ScheduleLessonDate, semester: CalendarDay): Period | null {
+  const year = yearOf(semester);
+  const [nearest = null] = [year, year + 1, year - 1]
+    .flatMap((candidate) => periodInYear(date, candidate) ?? [])
+    .sort((a, b) => distanceTo(semester, a) - distanceTo(semester, b));
+  return nearest;
+}
+
+/** Периоды каждой пары — с годом. */
+function lessonPeriods<L extends OwnedLesson>(
+  lessons: readonly L[],
+  today: CalendarDay,
+): Map<L, Period[]> {
+  const schedules = new Map<number | undefined, L[]>();
+  for (const lesson of lessons) {
+    const schedule = schedules.get(lesson.teacherId);
+    if (schedule) schedule.push(lesson);
+    else schedules.set(lesson.teacherId, [lesson]);
+  }
+
+  const periods = new Map<L, Period[]>();
+  for (const schedule of schedules.values()) {
+    const semester = semesterDay(schedule, today);
+    for (const lesson of schedule) {
+      periods.set(lesson, lesson.dates.flatMap((date) => periodOf(date, semester) ?? []));
+    }
+  }
+  return periods;
 }
 
 function occursInWeek(period: Period, monday: CalendarDay): boolean {
@@ -117,12 +162,13 @@ function occursInWeek(period: Period, monday: CalendarDay): boolean {
  * `monday` — понедельник недели; день из её середины тоже годится,
  * он приводится к понедельнику.
  */
-export function lessonsOfWeek<L extends ScheduleLesson>(
+export function lessonsOfWeek<L extends OwnedLesson>(
   lessons: readonly L[],
   monday: CalendarDay,
   today: CalendarDay,
 ): ScheduleDay<L>[] {
   const week = weekStart(monday);
+  const periods = lessonPeriods(lessons, today);
 
   return WEEK_DAYS.map((weekDay) => ({
     day: week + weekDay - 1,
@@ -130,28 +176,21 @@ export function lessonsOfWeek<L extends ScheduleLesson>(
     lessons: lessons.filter(
       (lesson) =>
         lesson.weekNumber === weekDay &&
-        lesson.dates.some((date) => {
-          const period = periodOf(date, lesson.weekNumber, today);
-          return period !== null && occursInWeek(period, week);
-        }),
+        periods.get(lesson)?.some((period) => occursInWeek(period, week)),
     ),
   }));
 }
 
 /** Понедельники всех недель, в которые есть хоть одна пара, по возрастанию. */
 export function lessonWeeks(
-  lessons: readonly ScheduleLesson[],
+  lessons: readonly OwnedLesson[],
   today: CalendarDay,
 ): CalendarDay[] {
   const weeks = new Set<CalendarDay>();
 
-  for (const lesson of lessons) {
-    for (const date of lesson.dates) {
-      const period = periodOf(date, lesson.weekNumber, today);
-      if (period === null) continue;
-      for (let week = period.firstWeek; week <= period.lastWeek; week += period.step) {
-        weeks.add(week);
-      }
+  for (const period of [...lessonPeriods(lessons, today).values()].flat()) {
+    for (let week = period.firstWeek; week <= period.lastWeek; week += period.step) {
+      weeks.add(week);
     }
   }
 

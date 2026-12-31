@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { makeLesson } from '@shared/api/mocks';
 
-import { calendarDay } from './calendarDay';
+import { calendarDay, toIsoDate, weekStart } from './calendarDay';
 import { lessonsOfWeek, lessonWeeks, nearestLessonWeek } from './scheduleWeek';
 
 const TODAY = calendarDay(2026, 3, 18);
@@ -202,5 +202,65 @@ describe('год расписания', () => {
     });
 
     expect(lessonWeeks([next], calendarDay(2026, 12, 20))).toEqual([calendarDay(2027, 3, 15)]);
+  });
+
+  it('пара 29 февраля стоит в високосном году', () => {
+    const leap = makeLesson({
+      weekNumber: 2,
+      dates: [{ id: 1, startDate: '29.02', endDate: null, alternativelyPeriod: false }],
+    });
+
+    expect(lessonWeeks([leap], calendarDay(2027, 12, 20))).toEqual([calendarDay(2028, 2, 28)]);
+    expect(lessonWeeks([leap], calendarDay(2028, 3, 1))).toEqual([calendarDay(2028, 2, 28)]);
+  });
+
+  /** Семестр из четырёх пар: понедельник, вторник, среда и пара через Новый год. */
+  function semesterFrom(monday: number) {
+    const dayMonth = (day: number) => toIsoDate(day).split('-').slice(1).reverse().join('.');
+    const period = (start: number, end: number) => [
+      { id: 1, startDate: dayMonth(start), endDate: dayMonth(end), alternativelyPeriod: false },
+    ];
+    return [
+      makeLesson({ id: 1, weekNumber: 1, dates: period(monday, monday + 70) }),
+      makeLesson({ id: 2, weekNumber: 2, dates: period(monday + 8, monday + 78) }),
+      makeLesson({ id: 3, weekNumber: 3, dates: period(monday + 16, monday + 86) }),
+      makeLesson({ id: 4, weekNumber: 4, dates: period(monday + 94, monday + 129) }),
+    ];
+  }
+
+  it.each(
+    [2026, 2027, 2028, 2029, 2030, 2031, 2032].flatMap((year) => [
+      [`весна ${year}`, weekStart(calendarDay(year, 2, 10))],
+      [`осень ${year}`, weekStart(calendarDay(year, 9, 3))],
+    ] as const),
+  )('%s не меняет год ещё два года', (_, monday) => {
+    const lessons = semesterFrom(monday);
+    const weeks = Array.from({ length: 19 }, (__, index) => monday + index * 7);
+
+    for (let today = monday - 60; today < monday + 730; today += 11) {
+      expect(lessonWeeks(lessons, today)).toEqual(weeks);
+    }
+  });
+
+  it('опечатка в дате одной пары не уводит её в другой год', () => {
+    const lessons = semesterFrom(calendarDay(2026, 8, 31));
+    // 9 сентября 2026 — среда; четверг в этот день был бы в 2027 и 2021 годах.
+    const typo = makeLesson({
+      id: 5,
+      weekNumber: 4,
+      dates: [{ id: 1, startDate: '09.09', endDate: null, alternativelyPeriod: false }],
+    });
+    const days = lessonsOfWeek([...lessons, typo], calendarDay(2026, 9, 7), calendarDay(2027, 1, 2));
+
+    expect(idsOn(days, 4)).toEqual([5]);
+  });
+
+  it('в сводном расписании у каждого преподавателя свой семестр', () => {
+    const autumn2026 = semesterFrom(calendarDay(2026, 8, 31)).map((lesson) => ({ ...lesson, teacherId: 1 }));
+    const spring2027 = semesterFrom(calendarDay(2027, 2, 8)).map((lesson) => ({ ...lesson, teacherId: 2 }));
+    const weeks = lessonWeeks([...autumn2026, ...spring2027], calendarDay(2027, 3, 1));
+
+    expect(weeks[0]).toBe(calendarDay(2026, 8, 31));
+    expect(weeks.at(-1)).toBe(calendarDay(2027, 2, 8) + 18 * 7);
   });
 });

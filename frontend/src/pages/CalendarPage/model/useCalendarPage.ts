@@ -5,6 +5,7 @@ import { eventsQuery } from '@entities/event';
 import { useAuth } from '@features/auth';
 import { useDeleteEvent } from '@features/manage-events';
 import { portalMoment } from '@shared/lib/calendarTime';
+import { usePortalDay } from '@shared/lib/usePortalDay';
 import type { UserEvent } from '@shared/types';
 
 import { calendarItems, type CalendarItem } from '../lib/calendarItems';
@@ -115,7 +116,8 @@ export function useCalendarPage(): CalendarPageState {
     onSettled: () => setMode((current) => (current === 'delete' ? 'view' : current)),
   });
 
-  const isShowingToday = containsDay(view, anchor, new Date());
+  const today = new Date(portalMoment(usePortalDay()));
+  const isShowingToday = containsDay(view, anchor, today);
 
   return {
     view,
@@ -136,7 +138,7 @@ export function useCalendarPage(): CalendarPageState {
     closeSelected: close,
     editing:
       mode === 'create' ? { event: null } : mode === 'edit' && selected ? { event: selected } : null,
-    newEventDay: slot?.day ?? (isShowingToday ? startOfDay(new Date()) : anchor),
+    newEventDay: slot?.day ?? (isShowingToday ? today : anchor),
     newEventTime: slot?.time,
     startCreate: () => {
       setSelectedId(null);
