@@ -1,5 +1,5 @@
 import type { UserEvent } from '@shared/types';
-import Modal from '@shared/ui/Modal';
+import FormModal from '@shared/ui/FormModal';
 
 import { useEventForm } from './model/useEventForm';
 import { EventForm } from './ui/EventForm';
@@ -9,6 +9,8 @@ interface EventDialogProps {
   event: UserEvent | null;
   /** День нового события. У правки не используется. */
   day: Date;
+  /** Час, по которому кликнули в сетке; без него — 09:00. */
+  time?: string;
   /** Закрыть окно: и по «Отмене», и после сохранения. */
   onClose: () => void;
 }
@@ -21,27 +23,29 @@ interface EventDialogProps {
  *
  * Панелью справа, как карточка события: календарь остаётся виден рядом.
  */
-export function EventDialog({ event, day, onClose }: EventDialogProps) {
-  const form = useEventForm(event, day, onClose);
+export function EventDialog({ event, day, time, onClose }: EventDialogProps) {
+  const form = useEventForm(event, day, time, onClose);
 
   return (
-    <Modal title={event ? 'Правка события' : 'Новое событие'} onClose={onClose} isBusy={form.isPending}>
-      <EventForm
-        register={form.register}
-        control={form.control}
-        onSubmit={form.onSubmit}
-        onCancel={onClose}
-        fieldErrors={form.fieldErrors}
-        formError={form.formError}
-        isPending={form.isPending}
-        allDay={form.allDay}
-        accounts={form.accounts}
-        knownAssignees={form.knownAssignees}
-        isDirectoryLoading={form.isDirectoryLoading}
-        hasDirectoryFailed={form.hasDirectoryFailed}
-        replacedColor={form.replacedColor}
-        submitLabel={event ? 'Сохранить' : 'Создать'}
-      />
-    </Modal>
+    <FormModal title={event ? 'Правка события' : 'Новое событие'} onClose={onClose} isBusy={form.isPending}>
+      {(requestClose) => (
+        <EventForm
+          register={form.register}
+          control={form.control}
+          onSubmit={form.onSubmit}
+          onCancel={requestClose}
+          fieldErrors={form.fieldErrors}
+          formError={form.formError}
+          isPending={form.isPending}
+          allDay={form.allDay}
+          accounts={form.accounts}
+          knownAssignees={form.knownAssignees}
+          isDirectoryLoading={form.isDirectoryLoading}
+          hasDirectoryFailed={form.hasDirectoryFailed}
+          replacedColor={form.replacedColor}
+          submitLabel={event ? 'Сохранить' : 'Создать'}
+        />
+      )}
+    </FormModal>
   );
 }

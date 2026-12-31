@@ -22,6 +22,8 @@ interface ModalProps {
    * что-нибудь.
    */
   isBusy?: boolean;
+  /** `false` — выйти можно только кнопками внутри окна. */
+  isClosable?: boolean;
   children: ReactNode;
 }
 
@@ -45,15 +47,18 @@ export default function Modal({
   onClose,
   placement = 'side',
   isBusy = false,
+  isClosable = true,
   children,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
 
-  useModalBehavior(panelRef, onClose, isBusy);
+  const isLocked = isBusy || !isClosable;
+
+  useModalBehavior(panelRef, onClose, isLocked);
 
   return createPortal(
-    <div className="ym-hide-content fixed inset-0 z-modal flex">
+    <div className={cn('ym-hide-content fixed inset-0 z-modal flex', placement === 'center' && 'p-gutter-sm')}>
       {/*
         Подложка — `div`, а не `button` во всю страницу: кнопка размером
         с экран попадает в обход табом и читается диктором как «кнопка»
@@ -62,7 +67,7 @@ export default function Modal({
       */}
       <div
         aria-hidden="true"
-        onClick={isBusy ? undefined : onClose}
+        onClick={isLocked ? undefined : onClose}
         className="absolute inset-0 bg-black/50"
       />
 
@@ -84,15 +89,17 @@ export default function Modal({
             {title}
           </h2>
 
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={isBusy}
-            aria-label="Закрыть"
-            className="-mr-2 -mt-1 rounded p-1 text-text-muted transition-colors hover:text-text-heading disabled:opacity-50"
-          >
-            <X aria-hidden="true" className="size-5" />
-          </button>
+          {isClosable && (
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isBusy}
+              aria-label="Закрыть"
+              className="-mr-2 -mt-1 rounded p-1 text-text-muted transition-colors hover:text-text-heading disabled:opacity-50"
+            >
+              <X aria-hidden="true" className="size-5" />
+            </button>
+          )}
         </div>
 
         {/* `data-modal-body` — метка для переноса фокуса: он ставится

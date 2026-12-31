@@ -43,7 +43,14 @@ export function NavDropdown({
       onMouseEnter={onPointerEnter}
       onMouseLeave={onPointerLeave}
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && isOpen) onEscape();
+        if (event.key !== 'Escape' || !isOpen) return;
+
+        // Ссылка под фокусом исчезнет вместе с панелью, и без возврата
+        // на кнопку фокус улетел бы в начало страницы. Закрывается один
+        // уровень: раздел снаружи остаётся открытым.
+        event.stopPropagation();
+        event.currentTarget.querySelector('button')?.focus();
+        onEscape();
       }}
     >
       <button
@@ -52,12 +59,13 @@ export function NavDropdown({
         aria-expanded={isOpen}
         aria-haspopup="true"
         aria-controls={panelId}
+        aria-current={isActive ? 'true' : undefined}
         className={cn(
           'flex w-full items-center gap-2 text-sm text-gray-900 transition-colors hover:text-primary',
           isTopLevel
             ? // $nav-menu-height: 3rem, активный подчёркивается снизу
               ['h-12 border-b-2 px-3', isActive ? 'border-primary' : 'border-transparent']
-            : ['px-2.5 py-2 text-left', isActive && 'text-primary']
+            : ['px-2.5 py-2 text-left', isActive && 'font-bold text-primary']
         )}
       >
         {Icon && <Icon size={18} className="shrink-0" aria-hidden />}

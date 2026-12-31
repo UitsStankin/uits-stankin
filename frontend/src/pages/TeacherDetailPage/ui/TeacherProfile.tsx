@@ -6,6 +6,7 @@ import { formatYears, teacherFullName } from '@entities/teacher';
 import { DEFAULT_AVATAR_URL } from '@shared/config/avatar';
 import { RichText } from '@shared/ui/RichText';
 import type { Subject, Teacher } from '@shared/types';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 interface TeacherProfileProps {
   teacher: Teacher;
@@ -61,9 +62,9 @@ export function TeacherProfile({ teacher }: TeacherProfileProps) {
         />
 
         <div className="flex min-w-0 flex-col gap-2">
-          <h1 className="text-h3 text-text-heading">{fullName}</h1>
+          <PageHeading className="text-h3">{fullName}</PageHeading>
 
-          <CredentialBadges teacher={teacher} />
+          <CredentialBadges teacher={teacher} className="sm:justify-start" />
 
           {/* Архивная карточка открывается по прямой ссылке — из поиска,
               из закладки, из достижения, — и без пометки читатель принял
@@ -71,7 +72,7 @@ export function TeacherProfile({ teacher }: TeacherProfileProps) {
               контакты на ней те, что были. В оригинале архива не было,
               пометка — наша (F-53). */}
           {teacher.archived && (
-            <p className="w-fit rounded bg-gray-300 px-2 py-1 text-sm text-text-default">
+            <p className="w-fit rounded bg-gray-300 px-2 py-1 text-sm text-text-heading">
               Преподаватель больше не работает на кафедре
             </p>
           )}

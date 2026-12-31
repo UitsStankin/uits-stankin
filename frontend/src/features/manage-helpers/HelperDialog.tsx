@@ -1,5 +1,5 @@
 import type { Helper } from '@shared/types';
-import Modal from '@shared/ui/Modal';
+import FormModal from '@shared/ui/FormModal';
 
 import { useHelperForm } from './model/useHelperForm';
 import { HelperForm } from './ui/HelperForm';
@@ -36,25 +36,27 @@ export function HelperDialog({ helper, onClose }: HelperDialogProps) {
   const form = useHelperForm(helper, onClose);
 
   return (
-    <Modal
+    <FormModal
       title={helper ? 'Правка карточки' : 'Новая карточка'}
       onClose={onClose}
       isBusy={form.isPending}
     >
-      <HelperForm
-        register={form.register}
-        onSubmit={form.onSubmit}
-        onCancel={onClose}
-        fieldErrors={form.fieldErrors}
-        formError={form.formError}
-        isPending={form.isPending}
-        avatarPreviewUrl={form.avatarPreviewUrl}
-        avatarError={form.avatarError}
-        isUploadingAvatar={form.isUploadingAvatar}
-        onAvatarSelect={form.onAvatarSelect}
-        onAvatarRemove={form.onAvatarRemove}
-        submitLabel={helper ? 'Сохранить' : 'Создать'}
-      />
-    </Modal>
+      {(requestClose) => (
+        <HelperForm
+          register={form.register}
+          onSubmit={form.onSubmit}
+          onCancel={requestClose}
+          fieldErrors={form.fieldErrors}
+          formError={form.formError}
+          isPending={form.isPending}
+          avatarPreviewUrl={form.avatarPreviewUrl}
+          avatarError={form.avatarError}
+          isUploadingAvatar={form.isUploadingAvatar}
+          onAvatarSelect={form.onAvatarSelect}
+          onAvatarRemove={form.onAvatarRemove}
+          submitLabel={helper ? 'Сохранить' : 'Создать'}
+        />
+      )}
+    </FormModal>
   );
 }

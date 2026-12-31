@@ -1,6 +1,7 @@
 import Pagination from '@shared/ui/Pagination';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useAchievementList } from './model/useAchievementList';
 import { AchievementList } from './ui/AchievementList';
@@ -39,8 +40,8 @@ export default function AchievementsPage() {
   } = useAchievementList();
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-gutter">
-      <h1 className="text-h4 text-text-heading">Достижения кафедры</h1>
+    <div className="flex w-full flex-col gap-gutter">
+      <PageHeading>Достижения кафедры</PageHeading>
 
       {isLoading && <AchievementListSkeleton />}
 

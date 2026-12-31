@@ -48,10 +48,8 @@ export function PostgraduateTable({
   return (
     <div className="rounded bg-white p-4 shadow-sm md:p-6">
       {/*
-        Прокрутка внутри карточки, а не сжатие колонок, — то же решение,
-        что у таблиц в тексте разделов (`shared/ui/Markdown`): шесть колонок
-        на телефоне либо едут вбок внутри себя, либо распирают документ
-        целиком, унося вместе с собой шапку, меню и подвал.
+        Прокрутка внутри карточки — на случай, когда таблице всё же тесно:
+        крупный шрифт, длинные названия.
 
         `tabIndex` и `role` — не украшение: прокручиваемую область,
         до которой нельзя добраться с клавиатуры, увидит только тот, у кого
@@ -66,66 +64,72 @@ export function PostgraduateTable({
         className="overflow-x-auto"
       >
         <table
-          // min-w держит колонки читаемыми: без него браузер сжимает
-          // тему диссертации до столбика по слову на строку.
+          // Уже `lg` колонок нет: строка становится карточкой, а названия
+          // колонок стоят перед значениями.
           className={cn(
-            'w-full min-w-[56rem] text-base transition-opacity',
+            'w-full text-base transition-opacity max-lg:block',
             isSwitching && 'opacity-50',
           )}
           // Диктору сообщается, что таблица обновляется, иначе он прочитает
           // строки прошлой страницы как актуальные.
           aria-busy={isSwitching}
         >
-          <thead>
+          <thead className="max-lg:sr-only">
             <tr className="border-b border-default text-left align-bottom text-text-heading">
               <th scope="col" className="w-12 px-3 py-2.5 font-bold">
                 №
               </th>
-              <th scope="col" className="w-56 px-3 py-2.5 font-bold">
+              <th scope="col" className="w-48 px-3 py-2.5 font-bold">
                 Аспирант
               </th>
               <th scope="col" className="px-3 py-2.5 font-bold">
                 Тема диссертации
               </th>
-              <th scope="col" className="w-28 px-3 py-2.5 font-bold">
+              <th scope="col" className="w-64 px-3 py-2.5 font-bold">
                 Специальность
               </th>
               <th scope="col" className="w-32 px-3 py-2.5 font-bold">
                 Год поступления
               </th>
-              <th scope="col" className="w-56 px-3 py-2.5 font-bold">
+              <th scope="col" className="w-48 px-3 py-2.5 font-bold">
                 Руководитель
               </th>
             </tr>
           </thead>
 
-          <tbody>
+          <tbody className="max-lg:block">
             {postgraduates.map((postgraduate, index) => (
               <tr
                 key={postgraduate.id}
-                className="border-b border-default align-top last:border-b-0"
+                className="border-b border-default align-top last:border-b-0 max-lg:grid max-lg:gap-1.5 max-lg:py-4"
               >
                 {/* tabular-nums: без него номера разной ширины, и колонка
                     рябит при перелистывании. */}
-                <td className="px-3 py-3 tabular-nums text-text-muted">
+                <td className="px-3 py-3 tabular-nums text-text-muted max-lg:hidden">
                   {firstRowNumber + index}
                 </td>
 
-                <th scope="row" className="px-3 py-3 text-left font-medium text-text-heading">
+                <th scope="row" className="px-3 py-3 text-left font-medium text-text-heading max-lg:p-0">
                   {postgraduate.studentName}
                 </th>
 
-                <td className="px-3 py-3">
+                <td className={cell}>
+                  <ColumnLabel>Тема диссертации</ColumnLabel>
                   <EmptyAware value={postgraduate.diplomaTheme} fallback="не указана" />
                 </td>
 
-                <td className="px-3 py-3 tabular-nums">
+                <td className={cell}>
+                  <ColumnLabel>Специальность</ColumnLabel>
                   <EmptyAware value={postgraduate.speciality} fallback="не указана" />
                 </td>
 
-                <td className="px-3 py-3 tabular-nums">{postgraduate.admissionYear}</td>
+                <td className={cell}>
+                  <ColumnLabel>Год поступления</ColumnLabel>
+                  {postgraduate.admissionYear}
+                </td>
 
-                <td className="px-3 py-3">
+                <td className={cell}>
+                  <ColumnLabel>Руководитель</ColumnLabel>
                   <Supervisor
                     teacherId={postgraduate.teacherId}
                     teacherName={postgraduate.teacherName}
@@ -138,6 +142,13 @@ export function PostgraduateTable({
       </div>
     </div>
   );
+}
+
+const cell = 'px-3 py-3 max-lg:p-0';
+
+/** Название колонки перед значением — только там, где шапки таблицы не видно. */
+function ColumnLabel({ children }: { children: string }) {
+  return <span className="mr-1.5 text-text-muted lg:hidden">{children}:</span>;
 }
 
 /**

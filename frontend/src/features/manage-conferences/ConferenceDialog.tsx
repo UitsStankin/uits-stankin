@@ -1,5 +1,5 @@
 import type { Conference } from '@shared/types';
-import Modal from '@shared/ui/Modal';
+import FormModal from '@shared/ui/FormModal';
 
 import { useConferenceForm } from './model/useConferenceForm';
 import { ConferenceForm } from './ui/ConferenceForm';
@@ -25,26 +25,28 @@ export function ConferenceDialog({ conference, onClose }: ConferenceDialogProps)
   const form = useConferenceForm(conference, onClose);
 
   return (
-    <Modal
+    <FormModal
       title={conference ? 'Правка конференции' : 'Новая конференция'}
       onClose={onClose}
       isBusy={form.isPending}
     >
-      <ConferenceForm
-        register={form.register}
-        control={form.control}
-        onSubmit={form.onSubmit}
-        onCancel={onClose}
-        fieldErrors={form.fieldErrors}
-        formError={form.formError}
-        isPending={form.isPending}
-        coverUrl={form.coverUrl}
-        hasCover={form.hasCover}
-        coverError={form.coverError}
-        isUploadingCover={form.isUploadingCover}
-        onCoverSelect={form.onCoverSelect}
-        onCoverRemove={form.onCoverRemove}
-      />
-    </Modal>
+      {(requestClose) => (
+        <ConferenceForm
+          register={form.register}
+          control={form.control}
+          onSubmit={form.onSubmit}
+          onCancel={requestClose}
+          fieldErrors={form.fieldErrors}
+          formError={form.formError}
+          isPending={form.isPending}
+          coverUrl={form.coverUrl}
+          hasCover={form.hasCover}
+          coverError={form.coverError}
+          isUploadingCover={form.isUploadingCover}
+          onCoverSelect={form.onCoverSelect}
+          onCoverRemove={form.onCoverRemove}
+        />
+      )}
+    </FormModal>
   );
 }

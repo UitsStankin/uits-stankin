@@ -360,7 +360,7 @@ export function adminPostgraduateRoute(id: number | 'new'): string {
 export const ADMIN_PUBLICATIONS_ROUTE = '/admin/publications';
 
 
-const PUBLICATIONS_BASE = '/scientific-activities/publications';
+export const PUBLICATIONS_BASE = '/scientific-activities/publications';
 export const PUBLICATIONS_ROUTE = `${PUBLICATIONS_BASE}/main-science-page`;
 export const PUBLICATION_MANAGE_ROUTE = `${PUBLICATIONS_BASE}/edit_author`;
 export const PUBLICATION_TAGS_ROUTE = `${PUBLICATIONS_BASE}/manage_tags`;

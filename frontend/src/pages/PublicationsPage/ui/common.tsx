@@ -1,17 +1,42 @@
+import type { ReactNode } from 'react';
+import { ChevronLeft } from 'lucide-react';
 import { Link } from 'react-router';
+
 import { isApiError } from '@shared/api';
 import { PUBLICATIONS_ROUTE } from '@shared/config/routes';
+import { cn } from '@shared/lib';
+import { FormError } from '@shared/ui/FormButtons';
 import Loader from '@shared/ui/Loader';
 import StatusBlock from '@shared/ui/StatusBlock';
-import { RetryButton } from '@shared/ui/StatusAction';
+import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
 
-export const inputClass = 'w-full rounded border border-gray-400 bg-white px-3 py-2';
-export const buttonClass = 'w-fit rounded bg-primary px-4 py-2 font-semibold text-white disabled:opacity-50';
-export const linkClass = 'text-primary underline';
-export const panelClass = 'rounded-lg bg-white p-4 shadow-sm';
+import { mutationMessage } from '../lib/mutationMessage';
+
+export const linkClass = 'text-primary hover:underline';
+export const panelClass = 'rounded bg-white p-gutter-sm shadow-sm sm:p-gutter';
+
+export function PublicationsLayout({ isWide = false, children }: { isWide?: boolean; children: ReactNode }) {
+  return <div className={cn('flex w-full flex-col gap-gutter', !isWide && 'max-w-4xl')}>{children}</div>;
+}
 
 export function CatalogLink() {
-  return <Link className={linkClass} to={PUBLICATIONS_ROUTE}>К каталогу публикаций</Link>;
+  return (
+    <Link to={PUBLICATIONS_ROUTE}
+      className="inline-flex w-fit items-center gap-1 text-base text-text-muted transition-colors hover:text-primary">
+      <ChevronLeft size={16} aria-hidden />
+      К каталогу публикаций
+    </Link>
+  );
+}
+
+export function NotFound() {
+  return (
+    <StatusBlock
+      title="Публикация не найдена"
+      description="Возможно, её удалили, а ссылка осталась."
+      action={<ActionLink to={PUBLICATIONS_ROUTE}>К каталогу публикаций</ActionLink>}
+    />
+  );
 }
 
 export function QueryStatus({ pending, error, retry }: {
@@ -21,19 +46,17 @@ export function QueryStatus({ pending, error, retry }: {
 }) {
   if (pending) return <Loader />;
   if (!error) return null;
-  const missing = isApiError(error) && error.status === 404;
+  if (isApiError(error) && error.status === 404) return <NotFound />;
   return (
     <StatusBlock
       tone="danger"
-      title={missing ? 'Запись не найдена' : 'Не удалось загрузить данные'}
+      title="Не удалось загрузить данные"
       description={error.message}
-      action={missing ? <CatalogLink /> : <RetryButton onClick={retry} />}
+      action={<RetryButton onClick={retry} />}
     />
   );
 }
 
 export function MutationError({ error }: { error: Error | null }) {
-  if (!error) return null;
-  const fields = isApiError(error) ? Object.values(error.errors ?? {}).flat() : [];
-  return <p role="alert" className="text-red-700">{fields.length ? fields.join('. ') : error.message}</p>;
+  return <FormError message={mutationMessage(error)} />;
 }

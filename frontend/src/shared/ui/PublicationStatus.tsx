@@ -27,7 +27,7 @@ export function PublicationStatus({ display, publishedLabel }: PublicationStatus
       {publishedLabel}
     </span>
   ) : (
-    <span className="whitespace-nowrap rounded bg-gray-300 px-2 py-1 text-sm text-text-default">
+    <span className="whitespace-nowrap rounded bg-gray-300 px-2 py-1 text-sm text-text-heading">
       Черновик
     </span>
   );

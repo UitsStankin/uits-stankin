@@ -1,5 +1,5 @@
 import type { DepartmentTask } from '@shared/types/departmentTask.types';
-import { taskAppearance, taskTones } from '../lib/tasks';
+import { isOverdue, taskTones } from '../lib/tasks';
 
 const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
 const dateLabel = (iso: string) => iso.split('-').reverse().join('.');
@@ -38,18 +38,19 @@ export function TaskGantt({ tasks, today, onSelect }: {
               <div className="absolute inset-y-0 z-10 w-px bg-danger" style={{ left: todayOffset }} />
             </div>
             {tasks.map((task) => {
-              const tone = taskAppearance(task, today);
+              const isLate = isOverdue(task, today);
+              const tone = isLate ? taskTones.overdue : taskTones[task.status];
               const milestone = task.startDate === task.dueDate;
               const dates = milestone ? dateLabel(task.startDate) : dateLabel(task.startDate) + ' — ' + dateLabel(task.dueDate);
               const done = task.assignees.filter(({ status }) => status === 'DONE').length;
               const total = task.assignees.length;
-              const title = [dates, tone.label, total > 0 && `Выполнено: ${done}/${total}`].filter(Boolean).join(', ');
+              const title = [dates, isLate && taskTones.overdue.label, taskTones[task.status].label, total > 0 && `Выполнено: ${done}/${total}`].filter(Boolean).join(', ');
               return <button type="button" key={task.id} onClick={() => onSelect(task)} title={title}
                 className="relative col-span-2 grid grid-cols-subgrid items-center border-t border-default text-left hover:bg-primary/5">
-                <span className="grid justify-items-start gap-1 py-2 text-sm">
+                <span className="grid min-w-0 grid-cols-[minmax(0,1fr)] justify-items-start gap-1 break-words py-2 text-sm">
                   {task.title}
                   {milestone && <time dateTime={task.startDate}>{dates}</time>}
-                  {tone.label === 'Просрочена' && <span className={`rounded-full px-2 ${tone.badge}`}>{tone.label}</span>}
+                  {isLate && <span className={`rounded-full px-2 ${tone.badge}`}>{tone.label}</span>}
                 </span>
                 <span className="relative h-8" role="img" aria-label={title}>
                   {milestone ? <span className="absolute top-2 -translate-x-1/2" style={{ left: percent(day(task.startDate) - min + 0.5) }}>

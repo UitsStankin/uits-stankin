@@ -1,4 +1,5 @@
 import { ANNOUNCEMENTS_ROUTE } from '@shared/config/routes';
+import { PageHeading } from '@shared/ui/PageHeading';
 import NewsFeed from '@widgets/NewsFeed';
 
 /**
@@ -14,8 +15,8 @@ import NewsFeed from '@widgets/NewsFeed';
  */
 export default function AnnouncementsPage() {
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-gutter">
-      <h1 className="text-h4 text-text-heading">Объявления кафедры</h1>
+    <div className="flex w-full flex-col gap-gutter">
+      <PageHeading>Объявления кафедры</PageHeading>
 
       <NewsFeed postType="announcements" route={ANNOUNCEMENTS_ROUTE} />
     </div>

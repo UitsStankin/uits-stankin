@@ -1,10 +1,18 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 
 import { LOGIN_ROUTE } from '@shared/config/routes';
+import { hasUnsavedChanges } from '@shared/lib/unsavedChanges';
 import type { AccessTokenResponse } from '@shared/types';
 
 import { toApiError } from './problem';
-import { clearSession, getAccessToken, hasSession, setAccessToken } from './session';
+import {
+  clearSession,
+  getAccessToken,
+  hasSession,
+  isSessionSuspended,
+  setAccessToken,
+  suspendSession,
+} from './session';
 
 /**
  * Ручки блока аутентификации. Экспортируются, чтобы форма входа, выход
@@ -21,6 +29,9 @@ const REFRESH_PATH = `${AUTH_PREFIX}/refresh`;
 function isAuthPath(url: string | undefined): boolean {
   return url !== undefined && url.startsWith(AUTH_PREFIX);
 }
+
+/** Загрузка файла: 15 МБ на канале 0,5 Мбит/с — около четырёх минут. */
+export const UPLOAD_TIMEOUT = 300_000;
 
 const baseURL = import.meta.env.VITE_API_BASE_URL ?? '';
 
@@ -46,8 +57,8 @@ if (import.meta.env.DEV && import.meta.env.VITE_API_BASE_URL === undefined) {
  */
 export const api = axios.create({
   baseURL,
-  // Пятнадцать секунд на обычный запрос. Загрузка файла до 15 МБ на плохом
-  // канале в этот лимит не укладывается — там таймаут задаётся точечно.
+  // Пятнадцать секунд на обычный запрос. Загрузка файла и импорт в этот
+  // лимит не укладываются — у них `UPLOAD_TIMEOUT`.
   timeout: 15_000,
   /**
    * Без этого браузер не приложит refresh-cookie к `refresh` и `logout`
@@ -86,6 +97,7 @@ function defaultUnauthorizedHandler(): void {
 }
 
 function goToLogin(): void {
+  if (isSessionSuspended()) return;
   (unauthorizedHandler ?? defaultUnauthorizedHandler)();
 }
 
@@ -104,6 +116,12 @@ function goToLogin(): void {
  */
 function expireSession(): void {
   if (!hasSession()) return;
+
+  // Уйти на форму входа с несохранённой формой значило бы стереть её.
+  if (hasUnsavedChanges()) {
+    suspendSession();
+    return;
+  }
 
   clearSession();
   goToLogin();

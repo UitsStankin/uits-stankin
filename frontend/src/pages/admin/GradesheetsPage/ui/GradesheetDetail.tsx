@@ -1,7 +1,9 @@
 import { Link } from 'react-router';
 import { isApiError } from '@shared/api';
 import { ADMIN_GRADESHEETS_ROUTE } from '../lib/routes';
+import { dangerButton } from '@shared/ui/buttonClass';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
+import { PageHeading } from '@shared/ui/PageHeading';
 import type { useGradesheet } from '../model/useGradesheets';
 import { linkClass, LoadStatus } from './common';
 
@@ -12,13 +14,13 @@ export function GradesheetDetail({ state }: { state: ReturnType<typeof useGrades
   return (
     <section className="grid min-w-0 gap-4">
       <Link className={linkClass} to={ADMIN_GRADESHEETS_ROUTE}>К ведомостям</Link>
-      {missing ? <h1 className="text-3xl font-bold">Ведомость не найдена</h1> : (
+      {missing ? <PageHeading>Ведомость не найдена</PageHeading> : (
         <LoadStatus pending={query.isPending} error={query.error} retry={query.refetch} />
       )}
       {sheet && !missing && (
         <>
           <header className="grid gap-1">
-            <h1 className="text-3xl font-bold">{sheet.discipline}</h1>
+            <PageHeading>{sheet.discipline}</PageHeading>
             <p>{sheet.group} · {sheet.semester}</p>
             {sheet.department && <p>Кафедра: {sheet.department}</p>}
             {sheet.direction && <p>Направление: {sheet.direction}</p>}
@@ -62,7 +64,7 @@ export function GradesheetDetail({ state }: { state: ReturnType<typeof useGrades
               </table>
             </div>
           )}
-          <button type="button" className="w-fit rounded border border-red-700 px-4 py-2 text-red-700"
+          <button type="button" className={`w-fit ${dangerButton}`}
             onClick={state.ask}>Удалить ведомость</button>
           {removal.error && <p role="alert">{removal.error.message}</p>}
           {state.confirming && (

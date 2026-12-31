@@ -6,7 +6,7 @@ import type { UserEvent } from '@shared/types';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { RetryButton } from '@shared/ui/StatusAction';
-import Loader from '@shared/ui/Loader';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useCalendarPage } from './model/useCalendarPage';
 import { CalendarToolbar } from './ui/CalendarToolbar';
@@ -20,17 +20,15 @@ import { EventDetails } from './ui/EventDetails';
  * Правка (F-60): «Создать событие» в заголовке, «Изменить» и «Удалить»
  * в карточке события. Кнопки «Уведомление» с Telegram, как в оригинале,
  * не будет вовсе — напоминания сняты (ARCHITECTURE.md §8, п. 14).
- *
- * Ширина `max-w-7xl`: месячной сетке нужна вся строка.
  */
 export default function CalendarPage() {
   const state = useCalendarPage();
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-gutter">
+    <div className="flex w-full flex-col gap-gutter">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="text-h4 text-text-heading">Календарь событий</h1>
+          <PageHeading>Календарь событий</PageHeading>
           <p className="text-base text-text-default">
             Время указано по Москве.
           </p>
@@ -57,7 +55,11 @@ export default function CalendarPage() {
         onToday={state.showToday}
       />
 
-      {state.isLoading && <Loader />}
+      {/* Одна строка постоянной высоты: сетка под ней не прыгает. */}
+      <p role="status" className="-my-1 min-h-5 text-sm text-text-muted">
+        {state.isLoading && 'Загружаем события…'}
+        {state.isEmpty && state.view !== 'list' && 'За этот период событий нет'}
+      </p>
 
       {state.isOffline && (
         <StatusBlock
@@ -76,22 +78,14 @@ export default function CalendarPage() {
         />
       )}
 
-      {/* Пустой календарь — сетка всё равно нужна: созданное событие
-          появится в ней. Подсказка — над ней, а не вместо неё. */}
-      {state.isEmpty && state.view === 'week' && <p className="text-sm text-text-muted">За этот период событий нет</p>}
-      {state.isEmpty && state.view !== 'list' && state.view !== 'week' && (
-        <StatusBlock
-          title="За этот период событий нет"
-          description="Создайте событие или выберите другой период."
-        />
-      )}
-
-      {!state.isLoading && !state.isOffline && !state.isError && (
+      {!state.isOffline && !state.isError && (
         <EventCalendar
           view={state.view}
           anchor={state.anchor}
           items={state.items}
           onItemClick={state.select}
+          onSlotClick={state.startCreateAt}
+          onDayOpen={state.openDay}
         />
       )}
 
@@ -111,6 +105,7 @@ export default function CalendarPage() {
         <EventDialog
           event={state.editing.event}
           day={state.newEventDay}
+          time={state.newEventTime}
           onClose={state.closeEditor}
         />
       )}

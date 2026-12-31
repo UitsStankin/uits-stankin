@@ -8,6 +8,7 @@ import Pagination from '@shared/ui/Pagination';
 import { SearchField } from '@shared/ui/SearchField';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useUsersAdmin, type ActiveFilter } from './model/useUsersAdmin';
 import { FilterLinks } from './ui/FilterLinks';
@@ -41,7 +42,7 @@ export default function UsersPage() {
   return (
     <div className="flex flex-col gap-gutter">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h4 text-text-heading">Учётные записи</h1>
+        <PageHeading>Учётные записи</PageHeading>
 
         <button
           type="button"

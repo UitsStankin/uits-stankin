@@ -415,6 +415,18 @@ describe('RichTextEditor, картинки', () => {
     expect(savedHtml()).toContain('Текст из письма');
   });
 
+  it('из буфера с текстом и его снимком берёт текст: так копируют Word и Excel', async () => {
+    const area = await renderWithImages('<p>Отчёт</p>');
+
+    fireEvent.paste(
+      area,
+      clipboardOf(new File(['x'], 'image.png', { type: 'image/png' }), 'Строка таблицы'),
+    );
+
+    expect(screen.queryByLabelText('Описание')).not.toBeInTheDocument();
+    expect(savedHtml()).toContain('Строка таблицы');
+  });
+
   it('не отправляет то, что сервер отвергнет, и объясняет отказ', async () => {
     let uploads = 0;
     server.use(

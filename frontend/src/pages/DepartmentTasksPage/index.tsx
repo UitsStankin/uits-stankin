@@ -1,11 +1,15 @@
 import { useState } from 'react';
+import { Plus } from 'lucide-react';
 import { isApiError } from '@shared/api';
 import { portalDateParts } from '@shared/lib/portalDate';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
+import { primaryButton, secondaryButton } from '@shared/ui/buttonClass';
+import FormModal from '@shared/ui/FormModal';
 import Modal from '@shared/ui/Modal';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { RetryButton } from '@shared/ui/StatusAction';
 import type { DepartmentTask } from '@shared/types/departmentTask.types';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useDepartmentTasks } from './model/useDepartmentTasks';
 import { useTaskEditor } from './model/useTaskEditor';
@@ -14,14 +18,19 @@ import { TaskFilters } from './ui/TaskFilters';
 import { TaskForm } from './ui/TaskForm';
 import { TaskGantt } from './ui/TaskGantt';
 
+const VIEWS = [
+  { kind: 'list', title: 'Список' },
+  { kind: 'gantt', title: 'Диаграмма Ганта' },
+] as const;
+
 type Model = ReturnType<typeof useDepartmentTasks>;
 
 function Editor({ task, today, state }: { task: DepartmentTask | null; today: string; state: Model }) {
   const editor = useTaskEditor(task, today);
   const error = state.mutation.error;
   return (
-    <Modal title={task ? 'Редактирование задачи' : 'Новая задача'} onClose={state.closeEditor} isBusy={state.mutation.isPending}>
-      <TaskForm
+    <FormModal title={task ? 'Редактирование задачи' : 'Новая задача'} onClose={state.closeEditor} isBusy={state.mutation.isPending}>
+      {(requestClose) => <TaskForm
         task={task}
         state={editor}
         staff={state.directory.data ?? []}
@@ -31,9 +40,10 @@ function Editor({ task, today, state }: { task: DepartmentTask | null; today: st
         error={error?.message ?? null}
         fieldErrors={isApiError(error) ? error.errors : null}
         busy={state.mutation.isPending}
-        onSave={(input) => state.act(task ? { type: 'edit', id: task.id, input } : { type: 'create', input })}
-      />
-    </Modal>
+        onSave={(input) => void state.act(task ? { type: 'edit', id: task.id, input } : { type: 'create', input })}
+        onCancel={requestClose}
+      />}
+    </FormModal>
   );
 }
 
@@ -54,18 +64,18 @@ export default function DepartmentTasksPage() {
   }
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl gap-gutter">
+    <div className="grid w-full gap-gutter">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h4 text-text-heading">Задачи кафедры</h1>
+        <PageHeading>Задачи кафедры</PageHeading>
         {state.canCreate && <button type="button" onClick={() => state.edit(null)}
-          className="rounded bg-primary px-4 py-2 font-bold text-white">Создать задачу</button>}
+          className={primaryButton}><Plus aria-hidden="true" className="size-4" />Создать задачу</button>}
       </div>
       <TaskFilters filters={state.filters} staff={state.directory.data ?? []} onChange={state.changeFilters} />
       <div role="group" aria-label="Вид задач" className="flex flex-wrap gap-2">
-        <button type="button" onClick={() => state.setView('list')} aria-pressed={state.view === 'list'}
-          className="rounded border px-3 py-2 aria-pressed:bg-light">Список</button>
-        <button type="button" onClick={() => state.setView('gantt')} aria-pressed={state.view === 'gantt'}
-          className="rounded border px-3 py-2 aria-pressed:bg-light">Диаграмма Ганта</button>
+        {VIEWS.map(({ kind, title }) => (
+          <button key={kind} type="button" onClick={() => state.setView(kind)} aria-pressed={state.view === kind}
+            className={state.view === kind ? primaryButton : secondaryButton}>{title}</button>
+        ))}
       </div>
       {state.query.isPaused && !state.query.data && <StatusBlock title="Нет связи с сервером" action={<RetryButton onClick={() => void state.query.refetch()} />} />}
       {state.query.isLoading && <p role="status">Загружаем задачи…</p>}
@@ -75,7 +85,6 @@ export default function DepartmentTasksPage() {
         <StatusBlock title={state.page > 1 ? 'На этой странице задач нет' : 'Задачи не найдены'}
           action={state.page > 1 ? <button type="button" className="underline" onClick={() => state.setPage(1)}>На первую страницу</button> : undefined} />
       )}
-      {state.mutation.isError && !state.editor && !state.deleting && <p role="alert" className="text-danger">{state.mutation.error.message}</p>}
       {tasks.length > 0 && (state.view === 'gantt' ? <TaskGantt tasks={tasks} today={today} onSelect={(task) => setDetailId(task.id)} /> : (
         <ul className="grid gap-3">
           {tasks.map((task) => <li key={task.id}>{renderCard(task)}</li>)}
@@ -83,10 +92,10 @@ export default function DepartmentTasksPage() {
       ))}
       {totalPages > 1 && (
         <nav aria-label="Страницы задач" className="flex flex-wrap items-center gap-3">
-          <button type="button" disabled={state.page === 1} className="rounded border px-3 py-2 disabled:opacity-50"
+          <button type="button" disabled={state.page === 1} className={secondaryButton}
             onClick={() => state.setPage(state.page - 1)}>Назад</button>
           <span>Страница {state.page} из {totalPages}</span>
-          <button type="button" disabled={state.page >= totalPages} className="rounded border px-3 py-2 disabled:opacity-50"
+          <button type="button" disabled={state.page >= totalPages} className={secondaryButton}
             onClick={() => state.setPage(state.page + 1)}>Дальше</button>
         </nav>
       )}
@@ -96,7 +105,7 @@ export default function DepartmentTasksPage() {
         description={state.mutation.error?.message ?? `Задача «${state.deleting.title}» и отметки исполнителей будут удалены.`}
         confirmLabel="Удалить" isPending={state.mutation.isPending}
         onCancel={state.cancelDelete} onConfirm={() => {
-          if (state.deleting) state.act({ type: 'delete', id: state.deleting.id });
+          if (state.deleting) void state.act({ type: 'delete', id: state.deleting.id });
         }} />}
     </div>
   );

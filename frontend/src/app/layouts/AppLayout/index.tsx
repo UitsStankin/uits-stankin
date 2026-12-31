@@ -38,10 +38,13 @@ export default function AppLayout({ className }: AppLayoutProps) {
 
       {/* flex-1 прижимает подвал к низу на коротких страницах — иначе он
           висел бы посреди экрана. */}
-      <main className="flex-1 p-gutter-sm md:p-gutter lg:p-[1.875rem]">
-        <Suspense fallback={<Loader />}>
-          <Outlet />
-        </Suspense>
+      <main className="flex-1 px-gutter-sm py-gutter-sm md:p-gutter">
+        {/* Один контейнер с шапкой, меню и подвалом: левый край у всех общий. */}
+        <div className="mx-auto w-full max-w-7xl">
+          <Suspense fallback={<Loader />}>
+            <Outlet />
+          </Suspense>
+        </div>
       </main>
 
       <Footer />

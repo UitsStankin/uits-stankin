@@ -94,6 +94,9 @@ export function useMyTeacherCardForm(card: Teacher, onSaved: () => void) {
         // в кэш вместо инвалидации, и view-режим рисует свежие данные
         // без второго запроса.
         queryClient.setQueryData(teacherKeys.me(), fresh);
+        // Публичная карточка и списки читают другие ключи.
+        void queryClient.invalidateQueries({ queryKey: teacherKeys.items() });
+        void queryClient.invalidateQueries({ queryKey: teacherKeys.lists() });
         unsaved.release();
         onSaved();
       },

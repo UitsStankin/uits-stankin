@@ -1,3 +1,4 @@
+import { PageHeading } from '@shared/ui/PageHeading';
 /**
  * Шапка страницы — заголовок и подзаголовок на градиенте.
  *
@@ -14,7 +15,7 @@
 export function HistoryHero() {
   return (
     <section className="animate-fade-in-up rounded bg-gradient-to-br from-primary via-info to-gray-900 px-6 py-12 text-center text-white shadow-sm md:px-10 md:py-16">
-      <h1 className="text-h2 md:text-h1">История кафедры</h1>
+      <PageHeading className="text-h2 text-white md:text-h1">История кафедры</PageHeading>
 
       {/* Две строки: перенос — часть подписи, а не длина строки. Верхняя
           называет кафедру, нижняя — путь, который ниже разложен по годам. */}

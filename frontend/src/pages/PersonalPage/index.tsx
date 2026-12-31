@@ -8,6 +8,7 @@ import StatusBlock from '@shared/ui/StatusBlock';
 import { RetryButton } from '@shared/ui/StatusAction';
 import Loader from '@shared/ui/Loader';
 import type { Profile, Teacher } from '@shared/types';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { ProfileCard } from './ui/ProfileCard';
 import { TeacherCard } from './ui/TeacherCard';
@@ -44,8 +45,8 @@ export default function PersonalPage() {
   if (!profile) return null;
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-gutter">
-      <h1 className="text-h4 text-text-heading">Личный кабинет</h1>
+    <div className="flex w-full max-w-4xl flex-col gap-gutter">
+      <PageHeading>Личный кабинет</PageHeading>
 
       <ProfileSection profile={profile} editing={profileEditing} />
 
@@ -56,7 +57,6 @@ export default function PersonalPage() {
         onSubmit={passwordForm.onSubmit}
         fieldErrors={passwordForm.fieldErrors}
         formError={passwordForm.formError}
-        isSuccess={passwordForm.isSuccess}
         isPending={passwordForm.isPending}
         visibleFields={passwordForm.visibleFields}
         onToggleVisibility={passwordForm.onToggleVisibility}

@@ -7,6 +7,7 @@ import DataTable from '@shared/ui/DataTable';
 import Pagination from '@shared/ui/Pagination';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useNewsAdmin } from './model/useNewsAdmin';
 import { PostTypeFilter } from './ui/PostTypeFilter';
@@ -68,7 +69,7 @@ export default function AdminNewsPage() {
   return (
     <div className="flex flex-col gap-gutter">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h4 text-text-heading">Новости и объявления</h1>
+        <PageHeading>Новости и объявления</PageHeading>
 
         <button
           type="button"

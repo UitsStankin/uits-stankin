@@ -32,7 +32,7 @@ export default function NewsDetailPage() {
   const feedRoute = isAnnouncement ? ANNOUNCEMENTS_ROUTE : NEWS_ROUTE;
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-gutter-sm">
+    <div className="flex w-full max-w-4xl flex-col gap-gutter-sm">
       <Link
         to={feedRoute}
         className="inline-flex w-fit items-center gap-1 text-base text-text-muted transition-colors hover:text-primary"

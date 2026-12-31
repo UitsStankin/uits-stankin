@@ -29,7 +29,7 @@ export function ToastCard({ tone, text, onClose }: ToastCardProps) {
         className={cn('mt-0.5 size-5 shrink-0', tone === 'success' ? 'text-success' : 'text-danger')}
       />
 
-      <p className="flex-1">{text}</p>
+      <p className="min-w-0 flex-1 break-words">{text}</p>
 
       {/*
         Крестик обязателен: сообщение об отказе висит десять секунд,

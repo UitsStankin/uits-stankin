@@ -43,7 +43,6 @@ export const taskTones = {
   overdue: { label: 'Просрочена', bar: 'bg-danger', badge: 'bg-danger/10 text-danger' },
 };
 
-export function taskAppearance(task: DepartmentTask, today: string) {
-  if (task.status !== 'DONE' && task.status !== 'ARCHIVED' && task.dueDate < today) return taskTones.overdue;
-  return taskTones[task.status];
+export function isOverdue(task: DepartmentTask, today: string) {
+  return task.status !== 'DONE' && task.status !== 'ARCHIVED' && task.dueDate < today;
 }

@@ -71,7 +71,7 @@ export function teacherColumns({
             // Словами, а не цветом строки: «в архиве» — это то, почему
             // карточки нет на сайте, и угадывать это по оттенку модератор
             // не должен (тот же довод у `PublicationStatus`).
-            <span className="whitespace-nowrap rounded bg-gray-300 px-2 py-1 text-sm text-text-default">
+            <span className="whitespace-nowrap rounded bg-gray-300 px-2 py-1 text-sm text-text-heading">
               В архиве
             </span>
           )}

@@ -1,6 +1,6 @@
 import { KeyRound, LogOut, Pencil } from 'lucide-react';
 
-import { formatDate, formatDateTime } from '@shared/lib';
+import { formatShortDate, formatShortDateTime } from '@shared/lib';
 import type { AdminUser } from '@shared/types';
 import { adminColumns } from '@shared/ui/DataTable/model/adminTable';
 import { RowAction } from '@shared/ui/RowAction';
@@ -103,7 +103,7 @@ export function userColumns({
 
         return (
           <span className="whitespace-nowrap">
-            {value === null ? 'ни разу' : (formatDateTime(value) ?? '—')}
+            {value === null ? 'ни разу' : (formatShortDateTime(value) ?? '—')}
           </span>
         );
       },
@@ -112,7 +112,7 @@ export function userColumns({
     column.accessor('dateJoined', {
       header: 'Заведена',
       cell: ({ getValue }) => (
-        <span className="whitespace-nowrap">{formatDate(getValue()) ?? '—'}</span>
+        <span className="whitespace-nowrap">{formatShortDate(getValue()) ?? '—'}</span>
       ),
     }),
 

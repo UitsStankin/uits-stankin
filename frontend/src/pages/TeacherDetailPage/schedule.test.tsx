@@ -191,7 +191,7 @@ describe('TeacherDetailPage — расписание пар (F-55)', () => {
     ).toBeInTheDocument();
     expect(screen.queryByRole('region', { name: /Понедельник/ })).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'Показать эту неделю' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Перейти к 4–9 мая 2026' }));
 
     expect(screen.getByText('4–9 мая 2026 г.')).toBeInTheDocument();
     const monday = screen.getByRole('region', { name: 'Понедельник, 4 мая' });

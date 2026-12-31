@@ -15,19 +15,19 @@ describe('Благодарности', () => {
     ]);
     const cards = screen.getAllByRole('listitem');
     expect(cards).toHaveLength(4);
-    expect(within(cards[0]).getByText('Разработчик интерфейса')).toBeVisible();
-    expect(within(cards[1]).getByText('Разработчик серверной части')).toBeVisible();
-    expect(within(cards[2]).getByText(/Руководитель команды/)).toBeVisible();
-    expect(within(cards[3]).getByText('Руководитель')).toBeVisible();
+    expect(within(cards[0]).getByText('Разработчик клиентской части, дизайн и интерфейс')).toBeVisible();
+    expect(within(cards[1]).getByText('Ведущий разработчик, серверная часть и инфраструктура')).toBeVisible();
+    expect(within(cards[2]).getByText('Руководитель команды и разработчик первой версии портала')).toBeVisible();
+    expect(within(cards[3]).getByText('Руководитель проекта')).toBeVisible();
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
-  it('сохраняет фотографии Маловой и Чеканина и подставляет заглушки остальным', () => {
+  it('показывает фотографии участников и заглушку там, где снимка нет', () => {
     const { container } = renderWithProviders(<ContributorsPage />);
     const photos = Array.from(container.querySelectorAll('img'));
     expect(photos.map((img) => img.getAttribute('src'))).toEqual([
-      DEFAULT_AVATAR_URL, DEFAULT_AVATAR_URL, expect.stringContaining('malova-iana'),
-      expect.stringContaining('chekanin-vladislav'),
+      DEFAULT_AVATAR_URL, expect.stringContaining('tereshchenko-timofei'),
+      expect.stringContaining('malova-iana'), expect.stringContaining('chekanin-vladislav'),
     ]);
     for (const photo of photos) {
       expect(photo).toHaveAttribute('alt', '');

@@ -1,17 +1,30 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { flushSync } from 'react-dom';
 import { useNavigate, useParams } from 'react-router';
 import { deletePublication, publicationQuery, publicationsKey, savePublication, tagsQuery } from '@entities/publication';
 import { uploadFile } from '@shared/api';
 import { PUBLICATION_MANAGE_ROUTE, publicationRoute } from '@shared/config/routes';
-import { parseId, useUnsavedChanges } from '@shared/lib';
+import { parseId, useFreshData, useUnsavedChanges } from '@shared/lib';
+import { toast } from '@shared/store';
+import type { PublicationInput } from '@shared/types/publication.types';
+
+import { readPublication, type PublicationErrors } from '../lib/readPublication';
 
 export function usePublication() {
   const { id: raw } = useParams();
   const id = parseId(raw);
   const query = useQuery({ ...publicationQuery(id ?? 0), enabled: id !== null });
   return { id, invalid: raw !== undefined && id === null, query };
+}
+
+export function usePublicationToEdit() {
+  const { id: raw } = useParams();
+  const id = parseId(raw);
+  const query = useQuery({ ...publicationQuery(id ?? 0), enabled: id !== null, staleTime: 0 });
+  const item = useFreshData(query);
+  return { id, invalid: raw !== undefined && id === null, query, item, pending: !item && query.isFetching };
 }
 
 export function usePublicationEditor(id: number | null, currentFile: string | null) {
@@ -21,35 +34,21 @@ export function usePublicationEditor(id: number | null, currentFile: string | nu
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [isDirty, setDirty] = useState(false);
   const unsaved = useUnsavedChanges(isDirty);
+  // `isPending` приходит со следующей отрисовкой, а второй клик — раньше.
+  const isSending = useRef(false);
+  const [errors, setErrors] = useState<PublicationErrors>({});
   const save = useMutation({
-    mutationFn: async ({ data, pdf }: { data: FormData; pdf?: File }) => {
-      const value = (key: string) => String(data.get(key) ?? '').trim();
-      const authors = value('authors').split('\n').map((name) => name.trim()).filter(Boolean);
-      const name = value('name');
-      const source = value('source');
-      const description = value('description');
-      if (!name || !source || !description) throw new Error('Заполните название, описание и источник.');
-      if (!authors.length || authors.some((author) => author.length > 200)) {
-        throw new Error('Укажите хотя бы одного автора. Имя автора может содержать до 200 символов.');
-      }
-      let file = data.has('removeFile') ? null : currentFile;
-      if (pdf) {
-        if (pdf.size > 15 * 1024 * 1024) throw new Error('Размер PDF не должен превышать 15\u00a0МБ.');
-        file = (await uploadFile(pdf, 'publications')).key;
-      }
-      return savePublication(id, {
-        name, authors, description, source, file,
-        year: Number(value('year')),
-        url: value('url') || null,
-        pages: value('pages') || null,
-        volN: value('volN') || null,
-        isbn: value('isbn') || null,
-        tagIds: data.getAll('tagIds').map(Number),
-      });
+    mutationFn: async ({ body, pdf, removeFile }: {
+      body: Omit<PublicationInput, 'file'>; pdf?: File; removeFile: boolean;
+    }) => {
+      const kept = removeFile ? null : currentFile;
+      const file = pdf ? (await uploadFile(pdf, 'publications')).key : kept;
+      return savePublication(id, { ...body, file });
     },
     onSuccess: async (item) => {
       await cache.invalidateQueries({ queryKey: publicationsKey });
       unsaved.release();
+      toast.success(`Публикация «${item.name}» сохранена`);
       navigate(publicationRoute(item.id), { replace: true });
     },
   });
@@ -58,17 +57,31 @@ export function usePublicationEditor(id: number | null, currentFile: string | nu
     onSuccess: async () => {
       await cache.invalidateQueries({ queryKey: publicationsKey });
       unsaved.release();
+      toast.success('Публикация удалена');
       navigate(PUBLICATION_MANAGE_ROUTE, { replace: true });
     },
   });
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (save.isPending || remove.isPending || !tags.data) return;
+    if (isSending.current || remove.isPending || !tags.data) return;
     const form = event.currentTarget;
     const control = form.elements.namedItem('pdf');
     const pdf = control instanceof HTMLInputElement ? control.files?.[0] : undefined;
-    save.mutate({ data: new FormData(form), pdf });
+    const data = new FormData(form);
+    const { body, errors: found } = readPublication(data, pdf);
+
+    flushSync(() => setErrors(found));
+    if (Object.keys(found).length > 0) {
+      form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      return;
+    }
+
+    isSending.current = true;
+    save.mutate(
+      { body, pdf, removeFile: data.has('removeFile') },
+      { onSettled: () => { isSending.current = false; } },
+    );
   }
 
   function change(event: ChangeEvent<HTMLFormElement>) {
@@ -81,5 +94,5 @@ export function usePublicationEditor(id: number | null, currentFile: string | nu
     }));
   }
 
-  return { tags, save, remove, submit, change, confirmDelete, setConfirmDelete };
+  return { tags, save, remove, submit, change, errors, confirmDelete, setConfirmDelete };
 }

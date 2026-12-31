@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+
+import { keepTabInside, useScrollLock } from '@shared/lib';
 import { useAppStore } from '@shared/store';
 
 /**
@@ -22,25 +24,31 @@ export function useDrawer(pathname: string) {
     if (isOpen) close();
   }
 
-  // Панель перекрывает контент, выход с клавиатуры обязателен.
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  // Панель перекрывает страницу, поэтому клавиатура живёт внутри неё:
+  // фокус входит при открытии, не выходит по Tab и возвращается на кнопку.
   useEffect(() => {
-    if (!isOpen) return;
+    const panel = panelRef.current;
+    if (!isOpen || !panel) return;
+
+    const returnTo = document.activeElement;
+    // `preventScroll`: панель ещё едет из-за края экрана.
+    panel.querySelector('button')?.focus({ preventScroll: true });
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
+      else keepTabInside(panel, event);
     };
     document.addEventListener('keydown', handleKeyDown);
-    return () => document.removeEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      if (returnTo instanceof HTMLElement) returnTo.focus({ preventScroll: true });
+    };
   }, [isOpen, close]);
 
-  // Пока панель поверх страницы, фон не должен прокручиваться под ней.
-  useEffect(() => {
-    if (!isOpen) return;
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, [isOpen]);
+  useScrollLock(isOpen);
 
-  return { isOpen, close };
+  return { isOpen, close, panelRef };
 }

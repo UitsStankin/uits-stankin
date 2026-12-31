@@ -4,15 +4,15 @@ import { useQuery } from '@tanstack/react-query';
 import { editablePageQuery, parseEditablePageSlug } from '@entities/editable-page';
 import { isApiError } from '@shared/api';
 import { ADMIN_PAGES_ROUTE, readReturnTo } from '@shared/config/routes';
+import { useFreshData } from '@shared/lib';
 
 /**
  * Форма раздела: разбор адреса, чтение раздела, дорога назад.
  *
  * Раздел читается **публичной** ручкой (`GET /api/public/pages/{slug}`) —
  * той же, что у страницы на сайте. Модераторской ручки одного раздела
- * в контракте нет, скрытых разделов не бывает, а DTO тот же. Заодно форма
- * и сайт делят ключ кэша: открыть форму после страницы раздела можно
- * без ожидания.
+ * в контракте нет, скрытых разделов не бывает, а DTO тот же. Кэш страницы
+ * форма не берёт — см. `useFreshData`.
  *
  * Слаг из адреса сверяется с закрытым набором до запроса: опечатка обязана
  * показать «раздела нет», а не уйти на сервер.
@@ -29,7 +29,10 @@ export function useEditablePageFormPage() {
     // при негодном слаге запрос выключен.
     ...editablePageQuery(slug ?? 'contacts'),
     enabled: slug !== null,
+    staleTime: 0,
   });
+  const fresh = useFreshData(query);
+  const section = slug === null ? null : fresh;
 
   const isNotFound = isApiError(query.error) && query.error.status === 404;
 
@@ -41,11 +44,11 @@ export function useEditablePageFormPage() {
      * указывает на настоящий раздел, и открытые раньше «Контакты» иначе
      * подставились бы в форму по адресу с опечаткой.
      */
-    section: slug === null ? null : (query.data ?? null),
+    section,
 
-    isLoading: slug !== null && query.isLoading,
+    isLoading: slug !== null && section === null && query.isFetching,
     /** Запрос приостановлен: нет сети либо вкладка в фоне, показать нечего. */
-    isOffline: query.isPaused && query.data === undefined,
+    isOffline: slug !== null && section === null && query.isPaused,
     /**
      * Раздела нет. Сюда попадают и негодный слаг в адресе, и `404`
      * по настоящему слагу — второе значит, что на стенде не прошла

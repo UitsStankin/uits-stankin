@@ -25,7 +25,9 @@ describe('Шапка сайта', () => {
     expect(official).toHaveAttribute('href', 'https://stankin.ru');
     expect(official).toHaveAttribute('target', '_blank');
     expect(official).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(screen.getByRole('link', { name: 'УИТС — на главную' })).toHaveAttribute('href', '/');
+    const home = screen.getByRole('link', { name: 'УИТС — на главную' });
+    expect(home).toHaveAttribute('href', '/');
+    expect(home.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
   });
 
   it('маскирует имя, аватар и раскрытое меню профиля', () => {

@@ -24,6 +24,11 @@ export function calendarDayOf(date: Date): CalendarDay {
   return calendarDay(year, month, day);
 }
 
+/** Год, в который попадает день. */
+export function yearOf(day: CalendarDay): number {
+  return new Date(day * MS_PER_DAY).getUTCFullYear();
+}
+
 /** День недели: 1 — понедельник … 7 — воскресенье. */
 export function isoWeekDay(day: CalendarDay): number {
   // 1 января 1970 года — четверг, четвёртый день недели.
@@ -61,6 +66,11 @@ export function parseIsoDate(value: string): CalendarDay | null {
   if (!match) return null;
 
   return parseDayMonth(`${match[3]}.${match[2]}`, Number(match[1]));
+}
+
+/** День в дату ISO, `ГГГГ-ММ-ДД`. */
+export function toIsoDate(day: CalendarDay): string {
+  return new Date(day * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
 /** Форматтеры создаются раз на модуль: конструктор `Intl` дорогой. */

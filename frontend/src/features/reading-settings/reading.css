@@ -56,10 +56,20 @@ html[data-contrast] :is(button, [role="dialog"], [aria-haspopup="true"] + div, n
   outline-offset: -1px;
 }
 
-html[data-contrast] button[aria-pressed="true"] {
+html[data-contrast] :is([aria-pressed="true"], [aria-current="page"], [aria-current="true"]) {
   background-color: var(--ink) !important;
   color: var(--paper) !important;
   font-weight: bold;
+}
+
+html[data-contrast] :is([aria-pressed="true"], [aria-current="page"], [aria-current="true"]) *:not(svg *) {
+  background-color: transparent !important;
+  color: inherit !important;
+}
+
+/* Логотипы нарисованы под белый лист: на чёрном тёмные линии не видны. */
+html[data-contrast="dark"] [data-white-plate] {
+  background-color: #fff !important;
 }
 
 html[data-contrast] :focus-visible {
@@ -69,6 +79,11 @@ html[data-contrast] :focus-visible {
 
 html[data-contrast] :is(p, h1, h2, h3, a, button) {
   overflow-wrap: anywhere;
+}
+
+/* Длинное слово переносится по слогам, а рвётся, только если иначе никак. */
+html:is([data-contrast], [data-font-size]) :is(p, h1, h2, h3, li, a, button) {
+  hyphens: auto;
 }
 
 html[data-hide-images] img {

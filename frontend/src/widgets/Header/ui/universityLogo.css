@@ -1,6 +1,12 @@
-html:not([data-contrast="dark"]) .university-logo img:nth-child(2),
-html[data-contrast="dark"] .university-logo img:first-child {
+/* Цветной логотип — в обычной версии; в контрасте — одноцветный. */
+.university-logo img {
   display: none;
+}
+
+html:not([data-contrast]) .university-logo [data-contrast-logo="none"],
+html[data-contrast="light"] .university-logo [data-contrast-logo="light"],
+html[data-contrast="dark"] .university-logo [data-contrast-logo="dark"] {
+  display: block;
 }
 
 html[data-hide-images] .university-logo span {

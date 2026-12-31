@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { Route, Routes } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { teacherQuery } from '@entities/teacher';
 import {
   fileHandlers,
   makeSubject,
@@ -19,7 +20,7 @@ import { hasUnsavedChanges } from '@shared/lib';
 import { useToastStore } from '@shared/store';
 import type { TeacherAdminRequest } from '@shared/types';
 import ToastViewport from '@shared/ui/Toast';
-import { renderWithProviders } from '@/test/render';
+import { createTestQueryClient, renderWithProviders } from '@/test/render';
 
 import TeacherFormPage from './index';
 /*
@@ -39,7 +40,7 @@ const TEACHERS = '*/api/teachers';
  * заглушка списка: после сохранения форма уходит туда, и увидеть переход
  * иначе нечем.
  */
-function renderForm(path: string) {
+function renderForm(path: string, queryClient = createTestQueryClient()) {
   return renderWithProviders(
     <>
       <Routes>
@@ -49,7 +50,7 @@ function renderForm(path: string) {
       </Routes>
       <ToastViewport />
     </>,
-    { route: path },
+    { route: path, queryClient },
   );
 }
 
@@ -105,6 +106,18 @@ describe('TeacherFormPage, правка', () => {
     expect(await screen.findByDisplayValue('Андреева')).toBeInTheDocument();
     expect(screen.getByDisplayValue('профессор кафедры')).toBeInTheDocument();
     expect(screen.getByLabelText('Электронная почта')).toHaveValue('petrov@stankin.ru');
+  });
+
+  it('открывается на свежем ответе, а не на вчерашнем из кэша', async () => {
+    const queryClient = createTestQueryClient();
+    queryClient.setDefaultOptions({ queries: { retry: false, staleTime: 300_000 } });
+    queryClient.setQueryData(teacherQuery(3).queryKey, { ...card(), position: 'ассистент' }, {
+      updatedAt: Date.now() - 1000,
+    });
+    renderForm('/admin/teachers/3', queryClient);
+
+    expect(await screen.findByDisplayValue('профессор кафедры')).toBeInTheDocument();
+    expect(screen.queryByDisplayValue('ассистент')).not.toBeInTheDocument();
   });
 
   it('отмечает дисциплины карточки и не отмечает остальные', async () => {

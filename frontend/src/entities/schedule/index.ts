@@ -48,6 +48,7 @@ export {
 export {
   type NearestWeekHint,
   type ScheduleWeekState,
+  WEEK_PARAM,
   useScheduleWeek,
 } from './model/useScheduleWeek';
 export { ExamDayCard } from './ui/ExamDayCard';

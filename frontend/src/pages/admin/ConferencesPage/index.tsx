@@ -6,6 +6,7 @@ import DataTable from '@shared/ui/DataTable';
 import Pagination from '@shared/ui/Pagination';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useConferencesAdmin } from './model/useConferencesAdmin';
 import { conferenceColumns } from './ui/conferenceColumns';
@@ -51,7 +52,7 @@ export default function AdminConferencesPage() {
   return (
     <div className="flex flex-col gap-gutter">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h4 text-text-heading">Конференции</h1>
+        <PageHeading>Конференции</PageHeading>
 
         <button
           type="button"

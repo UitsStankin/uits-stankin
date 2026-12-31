@@ -1,5 +1,5 @@
 import { onlineManager } from '@tanstack/react-query';
-import { fireEvent, screen, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -573,7 +573,7 @@ describe('смена пароля', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Сменить пароль' }));
   }
 
-  it('проверяет подтверждение, отправляет два поля и очищает форму после успеха', async () => {
+  it('проверяет подтверждение и отправляет два поля', async () => {
     const requests: unknown[] = [];
     server.use(http.post(path, async ({ request }) => {
       requests.push(await request.json());
@@ -586,11 +586,9 @@ describe('смена пароля', () => {
     expect(requests).toEqual([]);
 
     fillPasswords();
-    expect(await screen.findByText('Пароль изменён.')).toBeInTheDocument();
-    expect(requests).toEqual([{ oldPassword: 'old-test-password', newPassword: 'new-test-password' }]);
-    for (const label of ['Текущий пароль', 'Новый пароль', 'Новый пароль ещё раз']) {
-      expect(screen.getByLabelText(label)).toHaveValue('');
-    }
+    await waitFor(() =>
+      expect(requests).toEqual([{ oldPassword: 'old-test-password', newPassword: 'new-test-password' }]),
+    );
   });
 
   it('показывает отказ сервера под полем текущего пароля', async () => {

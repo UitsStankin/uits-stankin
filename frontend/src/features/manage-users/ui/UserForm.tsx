@@ -1,10 +1,10 @@
 import type { FormEventHandler } from 'react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
+import { FormButtons } from '@shared/ui/FormButtons';
 import { CheckboxField, TextField } from '@shared/ui/FormFields';
 
 import type { UserFormValues } from '../model/userSchema';
-import { FormButtons, FormError } from './FormButtons';
 
 interface UserFormProps {
   register: UseFormRegister<UserFormValues>;
@@ -45,12 +45,11 @@ export function UserForm({
 }: UserFormProps) {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <FormError message={formError} />
-
       {isNew ? (
         <>
           <TextField
             id="user-username"
+            isRequired
             label="Логин"
             autoComplete="off"
             error={fieldErrors.username?.message}
@@ -60,6 +59,7 @@ export function UserForm({
           <div className="grid gap-5 sm:grid-cols-2">
             <TextField
               id="user-password"
+              isRequired
               type="password"
               label="Пароль"
               autoComplete="new-password"
@@ -69,6 +69,7 @@ export function UserForm({
 
             <TextField
               id="user-confirm-password"
+              isRequired
               type="password"
               label="Повтор пароля"
               autoComplete="new-password"
@@ -158,6 +159,7 @@ export function UserForm({
       <FormButtons
         submitLabel={isNew ? 'Создать' : 'Сохранить'}
         pendingLabel="Сохраняем…"
+        error={formError}
         isPending={isPending}
         onCancel={onCancel}
       />

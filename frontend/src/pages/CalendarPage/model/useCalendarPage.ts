@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { eventsQuery } from '@entities/event';
 import { useAuth } from '@features/auth';
 import { useDeleteEvent } from '@features/manage-events';
+import { portalMoment } from '@shared/lib/calendarTime';
 import type { UserEvent } from '@shared/types';
 
 import { calendarItems, type CalendarItem } from '../lib/calendarItems';
@@ -39,7 +40,13 @@ export type CalendarPageState = {
    * день видимого месяца, недели или дня (туда листание ставит дату).
    */
   newEventDay: Date;
+  /** Час, по которому кликнули в сетке. */
+  newEventTime: string | undefined;
   startCreate: () => void;
+  /** Клик по дню или часу сетки. */
+  startCreateAt: (date: string, time?: string) => void;
+  /** Открыть вид «День» на этой дате. */
+  openDay: (date: Date) => void;
   startEdit: () => void;
   closeEditor: () => void;
   /** Событие, удаление которого ждёт подтверждения. */
@@ -85,7 +92,12 @@ export function useCalendarPage(): CalendarPageState {
   const [mode, setMode] = useState<'view' | 'edit' | 'create' | 'delete'>('view');
 
   const { isAdmin, profile } = useAuth();
-  const query = useQuery(eventsQuery(eventRange(view, anchor)));
+  const query = useQuery({
+    ...eventsQuery(eventRange(view, anchor)),
+    // Сетка остаётся на экране, пока едут события соседнего периода.
+    placeholderData: keepPreviousData,
+  });
+  const [slot, setSlot] = useState<{ day: Date; time?: string } | null>(null);
   const events = query.data ?? [];
 
   // Открытое событие ищется в свежей выдаче, а не хранится копией:
@@ -124,10 +136,21 @@ export function useCalendarPage(): CalendarPageState {
     closeSelected: close,
     editing:
       mode === 'create' ? { event: null } : mode === 'edit' && selected ? { event: selected } : null,
-    newEventDay: isShowingToday ? startOfDay(new Date()) : anchor,
+    newEventDay: slot?.day ?? (isShowingToday ? startOfDay(new Date()) : anchor),
+    newEventTime: slot?.time,
     startCreate: () => {
       setSelectedId(null);
+      setSlot(null);
       setMode('create');
+    },
+    startCreateAt: (date, time) => {
+      setSelectedId(null);
+      setSlot({ day: new Date(portalMoment(date)), time });
+      setMode('create');
+    },
+    openDay: (date) => {
+      setAnchor(startOfDay(date));
+      setView('day');
     },
     startEdit: () => setMode('edit'),
     closeEditor: close,
@@ -138,11 +161,11 @@ export function useCalendarPage(): CalendarPageState {
       if (selected) deletion.remove(selected);
     },
     isDeleting: deletion.isPending,
-    isLoading: query.isLoading,
+    isLoading: query.isLoading || query.isPlaceholderData,
     isOffline: query.isPaused && query.data === undefined,
     isError: query.isError,
     errorMessage: query.error?.message ?? null,
     refetch: () => void query.refetch(),
-    isEmpty: query.isSuccess && query.data.length === 0,
+    isEmpty: query.isSuccess && !query.isPlaceholderData && query.data.length === 0,
   };
 }

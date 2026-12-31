@@ -1,10 +1,10 @@
 import type { FormEventHandler } from 'react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
+import { FormButtons } from '@shared/ui/FormButtons';
 import { TextField } from '@shared/ui/FormFields';
 
 import type { ResetPasswordFormValues } from '../model/useResetPasswordForm';
-import { FormButtons, FormError } from './FormButtons';
 
 interface ResetPasswordFormProps {
   register: UseFormRegister<ResetPasswordFormValues>;
@@ -26,8 +26,6 @@ export function ResetPasswordForm({
 }: ResetPasswordFormProps) {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <FormError message={formError} />
-
       <p className="text-base text-text-default">
         Старый пароль перестанет действовать. Пользователь выйдет из портала на всех устройствах.
       </p>
@@ -53,6 +51,7 @@ export function ResetPasswordForm({
       <FormButtons
         submitLabel="Сменить пароль"
         pendingLabel="Меняем…"
+        error={formError}
         isPending={isPending}
         onCancel={onCancel}
       />

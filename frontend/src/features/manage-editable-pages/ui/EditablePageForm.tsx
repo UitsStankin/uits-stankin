@@ -1,8 +1,7 @@
 import type { FormEventHandler } from 'react';
-import { LoaderCircle } from 'lucide-react';
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 
-import { cn } from '@shared/lib';
+import { FormButtons } from '@shared/ui/FormButtons';
 import { TextField } from '@shared/ui/FormFields';
 import { MarkdownEditor } from '@shared/ui/MarkdownEditor';
 
@@ -43,14 +42,9 @@ export function EditablePageForm({
 }: EditablePageFormProps) {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      {formError && (
-        <p role="alert" className="rounded bg-danger/10 px-3 py-2 text-base text-danger">
-          {formError}
-        </p>
-      )}
-
       <TextField
         id="editable-page-title"
+        isRequired
         label="Подпись раздела"
         error={fieldErrors.title?.message}
         registration={register('title')}
@@ -72,33 +66,7 @@ export function EditablePageForm({
         )}
       />
 
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={isPending}
-          className={cn(
-            'flex items-center justify-center gap-2 rounded bg-primary px-4 py-2.5',
-            'text-base font-bold text-white transition',
-            'hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          {isPending && <LoaderCircle size={18} className="animate-spin" aria-hidden />}
-          {isPending ? 'Сохраняем…' : 'Сохранить'}
-        </button>
-
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isPending}
-          className={cn(
-            'rounded border border-default px-4 py-2.5 text-base font-bold text-text-heading',
-            'transition hover:border-primary hover:text-primary',
-            'disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          Отмена
-        </button>
-      </div>
+      <FormButtons error={formError} isPending={isPending} onCancel={onCancel} />
     </form>
   );
 }

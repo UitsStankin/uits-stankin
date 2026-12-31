@@ -29,7 +29,13 @@ export function useLogin() {
     onSuccess: ({ accessToken }) => setAccessToken(accessToken),
   });
 
-  return { ...mutation, redirectTo: resolveRedirect(location.state) };
+  return {
+    ...mutation,
+    redirectTo: resolveRedirect(location.state),
+    /** Сюда привела смена пароля: без объяснения это выглядит как сбой. */
+    isPasswordChanged:
+      (location.state as { passwordChanged?: unknown } | null)?.passwordChanged === true,
+  };
 }
 
 /**
