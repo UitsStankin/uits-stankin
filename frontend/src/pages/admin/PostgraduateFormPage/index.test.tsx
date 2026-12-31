@@ -12,6 +12,7 @@ import {
   teacherHandlers,
 } from '@shared/api/mocks';
 import { server } from '@shared/api/mocks/server';
+import { portalYear } from '@shared/lib/portalDate';
 import { useToastStore } from '@shared/store';
 import type { PostgraduateRequest } from '@shared/types';
 import ToastViewport from '@shared/ui/Toast';
@@ -305,7 +306,7 @@ describe('PostgraduateFormPage, новая запись', () => {
   it.each([
     ['24', 'Год — четыре цифры, например 2024'],
     ['1999', 'Не раньше 2000 года'],
-    [String(new Date().getFullYear() + 1), 'Год поступления не может быть в будущем'],
+    [String(portalYear() + 1), 'Год поступления не может быть в будущем'],
   ])('не пропускает год %s', async (year, message) => {
     renderForm('/admin/postgraduates/new');
 
