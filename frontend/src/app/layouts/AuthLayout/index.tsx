@@ -1,22 +1,23 @@
+import Header from '@widgets/Header';
 import { Outlet } from 'react-router';
 import { cn } from '@/shared/lib/cn';
 import type { AuthLayoutProps, AuthLayoutInnerProps } from './AuthLayout.types';
 
-export default function AuthLayout({ 
-  className, 
-  variant = 'centered' 
-}: AuthLayoutProps) {
-  if (variant === 'split') {
-    return <AuthLayoutSplit className={className} />;
-  }
-  
-  return <AuthLayoutCentered className={className} />;
+export default function AuthLayout({ className, variant = 'centered' }: AuthLayoutProps) {
+  return (
+    <div className="ym-hide-content">
+      <Header variant="auth" />
+      {variant === 'split'
+        ? <AuthLayoutSplit className={className} />
+        : <AuthLayoutCentered className={className} />}
+    </div>
+  );
 }
 
 function AuthLayoutCentered({ className }: AuthLayoutInnerProps) {
   return (
     <div className={cn(
-      'min-h-screen w-full',
+      'min-h-[calc(100dvh-var(--spacing-header))] w-full',
       'flex items-center justify-center',
       'bg-gradient-to-br from-blue via-indigo to-primary',
       'p-gutter-sm',
@@ -37,7 +38,7 @@ function AuthLayoutCentered({ className }: AuthLayoutInnerProps) {
 function AuthLayoutSplit({ className }: AuthLayoutInnerProps) {
   return (
     <div className={cn(
-      'min-h-screen w-full',
+      'min-h-[calc(100dvh-var(--spacing-header))] w-full',
       'flex flex-col md:flex-row',
       'bg-white',
       className

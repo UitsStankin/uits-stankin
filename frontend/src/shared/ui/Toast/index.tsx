@@ -30,7 +30,7 @@ export default function ToastViewport() {
       // для мыши — клики уходят на то, что под ним. Обратно события
       // включает сама плашка (`pointer-events-auto`), иначе крестик
       // перестал бы нажиматься.
-      className="pointer-events-none fixed inset-x-gutter-sm bottom-gutter-sm z-toast flex flex-col gap-2 sm:inset-x-auto sm:right-gutter sm:bottom-gutter sm:w-96"
+      className="ym-hide-content pointer-events-none fixed inset-x-gutter-sm bottom-gutter-sm z-toast flex flex-col gap-2 sm:inset-x-auto sm:right-gutter sm:bottom-gutter sm:w-96"
     >
       {toasts.map((message) => (
         <ToastCard

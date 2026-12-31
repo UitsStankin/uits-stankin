@@ -73,6 +73,8 @@ describe('вход в портал', () => {
   it('возвращает к защищённой странице с её параметрами и якорем', async () => {
     server.use(...authHandlers(), ...profileHandlers(makeProfile({ moderator: true })));
     const router = renderAt('/admin/postgraduates?q=Абрамов#results', null);
+    expect((await screen.findByLabelText('Логин')).closest('.ym-hide-content')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Версия для слабовидящих' })).toBeVisible();
     await submitLogin();
 
     await waitFor(() => expect(router.state.location).toMatchObject({
@@ -80,7 +82,8 @@ describe('вход в портал', () => {
       search: '?q=Абрамов',
       hash: '#results',
     }));
-    expect(await screen.findByRole('heading', { name: 'Аспирантура' })).toBeInTheDocument();
+    const heading = await screen.findByRole('heading', { name: 'Аспирантура' });
+    expect(heading.closest('.ym-hide-content')).not.toBeNull();
   });
 
   it('показывает отказ по паре логин и пароль', async () => {

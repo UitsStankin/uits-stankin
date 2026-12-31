@@ -3,6 +3,8 @@ import { Logo } from '@shared/ui/Logo';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
 import { useAppStore } from '@shared/store';
 import { useAuth, useLogout } from '@features/auth';
+import ReadingSettings from '@features/reading-settings';
+import { UniversityLogo } from './ui/UniversityLogo';
 import { BurgerButton } from './ui/BurgerButton';
 import { LoginLink } from './ui/LoginLink';
 import { SessionSkeleton } from './ui/SessionSkeleton';
@@ -11,16 +13,33 @@ import { useDropdownState } from './model/useDropdownState';
 import { buildProfileMenu } from './lib/profileMenu';
 import type { HeaderProps } from './Header.types';
 
-/**
- * Верхняя полоса — логотип слева, вход или профиль справа.
- * Соответствует header-nav из горизонтального лейаута портала.
- */
-export default function Header({ className }: HeaderProps) {
+export default function Header({ className, variant = 'portal' }: HeaderProps) {
+  const isMobileNavOpen = useAppStore((s) => s.isMobileNavOpen);
+  const openMobileNav = useAppStore((s) => s.openMobileNav);
+
+  return (
+    <header
+      className={cn(
+        'sticky top-0 z-sticky flex h-header items-center gap-[6px] border-b border-default bg-white px-[8px]',
+        'sm:gap-[16px] sm:px-[25px]',
+        className,
+      )}
+    >
+      {variant === 'portal' && (
+        <BurgerButton isNavOpen={isMobileNavOpen} onClick={openMobileNav} />
+      )}
+      <UniversityLogo />
+      <Logo className="shrink-0 border-l border-gray-300 pl-[7px] text-[18px] sm:pl-4 sm:text-2xl" />
+      <ReadingSettings />
+      {variant === 'portal' && <AccountMenu />}
+    </header>
+  );
+}
+
+function AccountMenu() {
   const { profile, canEdit, isLoading } = useAuth();
   const logout = useLogout();
   const menu = useDropdownState();
-  const isMobileNavOpen = useAppStore((s) => s.isMobileNavOpen);
-  const openMobileNav = useAppStore((s) => s.openMobileNav);
 
   const items = buildProfileMenu({ canManage: canEdit });
 
@@ -32,19 +51,7 @@ export default function Header({ className }: HeaderProps) {
     : '';
 
   return (
-    <header
-      className={cn(
-        'h-header',
-        'border-b border-default bg-white',
-        'flex items-center justify-between',
-        'px-gutter',
-        'sticky top-0 z-sticky',
-        className
-      )}
-    >
-      <BurgerButton isNavOpen={isMobileNavOpen} onClick={openMobileNav} />
-      <Logo />
-
+    <>
       {/* Три состояния, а не два: «вошёл», «ещё не знаем» и «не вошёл».
           Среднее — это первые миллисекунды после перезагрузки страницы
           с сохранённым токеном. */}
@@ -74,6 +81,6 @@ export default function Header({ className }: HeaderProps) {
           onCancel={logout.cancelLogout}
         />
       )}
-    </header>
+    </>
   );
 }

@@ -1,0 +1,85 @@
+html[data-font-size="110"] { font-size: 110%; }
+html[data-font-size="125"] { font-size: 125%; }
+html[data-font-size="150"] { font-size: 150%; }
+
+html[data-contrast] {
+  --paper: #fff;
+  --ink: #000;
+  color-scheme: light;
+  scroll-padding-top: var(--spacing-header);
+}
+
+html[data-contrast="dark"] {
+  --paper: #000;
+  --ink: #fff;
+  color-scheme: dark;
+}
+
+/* Сохраняем прозрачность вложенных элементов и контуры иконок lucide. */
+html[data-contrast] body,
+html[data-contrast] :is([class^="bg-"], [class*=" bg-"], input, select, textarea, option, button, [role="dialog"]) {
+  background-color: var(--paper) !important;
+  background-image: none !important;
+}
+
+html[data-contrast] body,
+html[data-contrast] body :where(*:not(svg *)) {
+  color: var(--ink) !important;
+  border-color: var(--ink) !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+  transition: none !important;
+  animation: none !important;
+}
+
+html[data-contrast] :is(input, textarea)::placeholder {
+  color: var(--ink);
+  opacity: 1;
+}
+
+html[data-contrast] [role="dialog"] > div {
+  padding-inline: min(var(--spacing-gutter), 5vw);
+}
+
+html[data-contrast] :is(input, select, textarea) {
+  appearance: auto;
+  accent-color: var(--ink);
+}
+
+html[data-contrast] :is(a, button:hover, [aria-current="page"]) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+html[data-contrast] :is(button, [role="dialog"], [aria-haspopup="true"] + div, nav ul ul) {
+  outline: 1px solid var(--ink);
+  outline-offset: -1px;
+}
+
+html[data-contrast] button[aria-pressed="true"] {
+  background-color: var(--ink) !important;
+  color: var(--paper) !important;
+  font-weight: bold;
+}
+
+html[data-contrast] :focus-visible {
+  outline: 3px dashed var(--ink) !important;
+  outline-offset: 2px;
+}
+
+html[data-contrast] :is(p, h1, h2, h3, a, button) {
+  overflow-wrap: anywhere;
+}
+
+html[data-hide-images] img {
+  display: none !important;
+}
+
+/* Ссылки, состоящие из одной картинки, остаются видимыми и доступными. */
+html[data-hide-images] a[aria-label]:has(> img:only-child)::after {
+  content: attr(aria-label);
+}
+
+html[data-hide-images] [aria-controls="profile-menu"] svg {
+  display: block;
+}
