@@ -2,6 +2,7 @@ import { ExamDayCard } from '@entities/schedule';
 import { EXAM_SCHEDULE_ROUTE } from '@shared/config/routes';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useExamSchedule } from './model/useExamSchedule';
 import { ExamDaysSkeleton } from './ui/ExamDaysSkeleton';
@@ -16,8 +17,6 @@ import { GroupSelect } from './ui/GroupSelect';
  * Здесь сверху — экзамены, разобранные из PDF рассылки (T-48), по дням
  * и с выбором группы, а PDF из карточек — ссылками ниже: это разные
  * данные, и ни один источник другого не заменяет.
- *
- * Ширина `max-w-6xl`, как у списков: дни идут сеткой по три.
  */
 export default function ExamSchedulePage() {
   const state = useExamSchedule();
@@ -41,8 +40,8 @@ export default function ExamSchedulePage() {
   const hasFiles = files.nonGraduation.length > 0 || files.graduation.length > 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-gutter">
-      <h1 className="text-h4 text-text-heading">Расписание экзаменов</h1>
+    <div className="flex w-full flex-col gap-gutter">
+      <PageHeading>Расписание экзаменов</PageHeading>
 
       {/* Выбора нет, только когда выбирать не из чего: групп нет и ни одна
           не выбрана. При сбое он остаётся — выбранное переживёт «Повторить». */}

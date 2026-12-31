@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import FullCalendar, { useCalendarController } from '@fullcalendar/react';
 import dayGridPlugin from '@fullcalendar/react/daygrid';
+import interactionPlugin from '@fullcalendar/react/interaction';
 import listPlugin from '@fullcalendar/react/list';
 import ruLocale from '@fullcalendar/react/locales/ru';
 import classicThemePlugin from '@fullcalendar/react/themes/classic';
@@ -12,6 +13,7 @@ import './palette.css';
 
 import { PORTAL_TIME_ZONE } from '@shared/config/time';
 
+import { dayHours } from '../../lib/calendarItems';
 import type { EventCalendarProps } from './props';
 
 /** Наши виды — в виды FullCalendar. */
@@ -22,7 +24,9 @@ const FC_VIEWS = {
   list: 'listMonth',
 } as const;
 
-const PLUGINS = [dayGridPlugin, timeGridPlugin, listPlugin, classicThemePlugin];
+const PLUGINS = [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin, classicThemePlugin];
+
+const PHONE = '(max-width: 575px)';
 
 const TIME_FORMAT = { hour: '2-digit', minute: '2-digit', hour12: false } as const;
 
@@ -36,8 +40,16 @@ const TIME_FORMAT = { hour: '2-digit', minute: '2-digit', hour12: false } as con
  * Контроллер — единственное, чем v7 позволяет управлять календарём
  * снаружи, и он живёт здесь, чтобы библиотека не попала в основной кусок.
  */
-export default function FullCalendarView({ view, anchor, items, onItemClick }: EventCalendarProps) {
+export default function FullCalendarView({
+  view,
+  anchor,
+  items,
+  onItemClick,
+  onSlotClick,
+  onDayOpen,
+}: EventCalendarProps) {
   const controller = useCalendarController();
+  const hours = dayHours(items);
 
   // Эффект, а не обработчик: команда должна уйти после того, как календарь
   // смонтирован и привязал к контроллеру своё API. Дочерние эффекты
@@ -60,10 +72,11 @@ export default function FullCalendarView({ view, anchor, items, onItemClick }: E
         initialView={FC_VIEWS[view]}
         initialDate={anchor}
         headerToolbar={false}
-        // Во всю высоту, без прокрутки внутри: сутки в неделе и дне —
-        // 48 получасов по 17 px, чуть больше экрана ноутбука, и вторая
-        // полоса прокрутки внутри страницы мешала бы больше, чем помогала.
+        // Во всю высоту, без прокрутки внутри: вторая полоса прокрутки
+        // на странице мешала бы больше, чем помогала.
         height="auto"
+        slotMinTime={hours.from}
+        slotMaxTime={hours.to}
         events={items.map((item) => ({ ...item }))}
         // Событие — кнопка: фокус с клавиатуры, Enter открывает его,
         // как клик. Без этого события без адреса достижимы только мышью.
@@ -71,6 +84,27 @@ export default function FullCalendarView({ view, anchor, items, onItemClick }: E
         eventClick={(info) => {
           info.jsEvent.preventDefault();
           onItemClick(Number(info.event.id));
+        }}
+        dateClick={({ dateStr, allDay }) =>
+          onSlotClick(dateStr.slice(0, 10), allDay ? undefined : dateStr.slice(11, 16))
+        }
+        moreLinkClick={({ date }) => {
+          if (!window.matchMedia(PHONE).matches) return 'popover';
+
+          onDayOpen(date);
+          return 'day';
+        }}
+        views={{
+          // Без явного вида узкая колонка показывает только день недели.
+          timeGridWeek: {
+            dayHeaderFormat: { weekday: 'short', day: 'numeric' },
+            dayHeaderContent: ({ weekdayText, dayNumberText }) => (
+              <span className="flex flex-wrap justify-center gap-x-1">
+                <span>{weekdayText}</span>
+                <span>{dayNumberText}</span>
+              </span>
+            ),
+          },
         }}
         eventTimeFormat={TIME_FORMAT}
         slotHeaderFormat={TIME_FORMAT}

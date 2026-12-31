@@ -1,3 +1,4 @@
+import { PageHeading } from '@shared/ui/PageHeading';
 import { NearestWeekNotice, WeekNavigation } from "@entities/schedule";
 import StatusBlock from "@shared/ui/StatusBlock";
 import { RetryButton } from "@shared/ui/StatusAction";
@@ -17,8 +18,6 @@ import { TeacherFilter } from "./ui/TeacherFilter";
  * сетка по часам с сотней событий в шести узких колонках нечитаема
  * на компьютере и не помещается в телефон, а пара в расписании и так
  * привязана к номеру, а не к минуте.
- *
- * Ширина `max-w-6xl`, как у расписания экзаменов.
  */
 export default function ScheduleSummaryPage() {
   const state = useScheduleSummary();
@@ -43,10 +42,8 @@ export default function ScheduleSummaryPage() {
   } = state;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-gutter">
-      <h1 className="text-h4 text-text-heading">
-        Сводное расписание преподавателей
-      </h1>
+    <div className="flex w-full flex-col gap-gutter">
+      <PageHeading>Сводное расписание преподавателей</PageHeading>
 
       {teachers.length > 0 && (
         <TeacherFilter

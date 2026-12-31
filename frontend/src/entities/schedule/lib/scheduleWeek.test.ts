@@ -5,6 +5,8 @@ import { makeLesson } from '@shared/api/mocks';
 import { calendarDay } from './calendarDay';
 import { lessonsOfWeek, lessonWeeks, nearestLessonWeek } from './scheduleWeek';
 
+const TODAY = calendarDay(2026, 3, 18);
+
 /** Понедельники весны 2026: 16, 23, 30 марта, 6 апреля. */
 const MAR_16 = calendarDay(2026, 3, 16);
 const MAR_23 = calendarDay(2026, 3, 23);
@@ -17,7 +19,7 @@ function idsOn(days: ReturnType<typeof lessonsOfWeek>, weekDay: number): number[
 
 describe('lessonsOfWeek', () => {
   it('отдаёт шесть дней с понедельника, пустые тоже', () => {
-    const days = lessonsOfWeek([], MAR_16, 2026);
+    const days = lessonsOfWeek([], MAR_16, TODAY);
 
     expect(days.map((day) => day.weekDay)).toEqual([1, 2, 3, 4, 5, 6]);
     expect(days[0].day).toBe(MAR_16);
@@ -30,11 +32,11 @@ describe('lessonsOfWeek', () => {
       dates: [{ id: 1, startDate: '16.03', endDate: '30.03', alternativelyPeriod: false }],
     });
 
-    expect(idsOn(lessonsOfWeek([lesson], MAR_16, 2026), 1)).toEqual([1]);
-    expect(idsOn(lessonsOfWeek([lesson], MAR_23, 2026), 1)).toEqual([1]);
-    expect(idsOn(lessonsOfWeek([lesson], MAR_30, 2026), 1)).toEqual([1]);
-    expect(idsOn(lessonsOfWeek([lesson], APR_06, 2026), 1)).toEqual([]);
-    expect(idsOn(lessonsOfWeek([lesson], MAR_16 - 7, 2026), 1)).toEqual([]);
+    expect(idsOn(lessonsOfWeek([lesson], MAR_16, TODAY), 1)).toEqual([1]);
+    expect(idsOn(lessonsOfWeek([lesson], MAR_23, TODAY), 1)).toEqual([1]);
+    expect(idsOn(lessonsOfWeek([lesson], MAR_30, TODAY), 1)).toEqual([1]);
+    expect(idsOn(lessonsOfWeek([lesson], APR_06, TODAY), 1)).toEqual([]);
+    expect(idsOn(lessonsOfWeek([lesson], MAR_16 - 7, TODAY), 1)).toEqual([]);
   });
 
   it('пару через неделю ставит с шагом в две недели от первой', () => {
@@ -42,9 +44,9 @@ describe('lessonsOfWeek', () => {
       dates: [{ id: 1, startDate: '16.03', endDate: '27.04', alternativelyPeriod: true }],
     });
 
-    expect(idsOn(lessonsOfWeek([lesson], MAR_16, 2026), 1)).toEqual([1]);
-    expect(idsOn(lessonsOfWeek([lesson], MAR_23, 2026), 1)).toEqual([]);
-    expect(idsOn(lessonsOfWeek([lesson], MAR_30, 2026), 1)).toEqual([1]);
+    expect(idsOn(lessonsOfWeek([lesson], MAR_16, TODAY), 1)).toEqual([1]);
+    expect(idsOn(lessonsOfWeek([lesson], MAR_23, TODAY), 1)).toEqual([]);
+    expect(idsOn(lessonsOfWeek([lesson], MAR_30, TODAY), 1)).toEqual([1]);
   });
 
   it('разовое занятие ставит только в его неделю', () => {
@@ -53,8 +55,8 @@ describe('lessonsOfWeek', () => {
       dates: [{ id: 1, startDate: '21.03', endDate: null, alternativelyPeriod: false }],
     });
 
-    expect(idsOn(lessonsOfWeek([lesson], MAR_16, 2026), 6)).toEqual([1]);
-    expect(idsOn(lessonsOfWeek([lesson], MAR_23, 2026), 6)).toEqual([]);
+    expect(idsOn(lessonsOfWeek([lesson], MAR_16, TODAY), 6)).toEqual([1]);
+    expect(idsOn(lessonsOfWeek([lesson], MAR_23, TODAY), 6)).toEqual([]);
   });
 
   /**
@@ -75,35 +77,31 @@ describe('lessonsOfWeek', () => {
       }),
     ];
 
-    expect(idsOn(lessonsOfWeek(lessons, MAR_16, 2026), 1)).toEqual([1]);
-    expect(idsOn(lessonsOfWeek(lessons, MAR_23, 2026), 1)).toEqual([2]);
-    expect(idsOn(lessonsOfWeek(lessons, MAR_30, 2026), 1)).toEqual([1]);
+    expect(idsOn(lessonsOfWeek(lessons, MAR_16, TODAY), 1)).toEqual([1]);
+    expect(idsOn(lessonsOfWeek(lessons, MAR_23, TODAY), 1)).toEqual([2]);
+    expect(idsOn(lessonsOfWeek(lessons, MAR_30, TODAY), 1)).toEqual([1]);
   });
 
-  /**
-   * Год угадан неверно — даты съехали по дням недели (16.03.2027 — вторник).
-   * Пара остаётся в понедельник, как в бумажном расписании, а не уезжает
-   * на день даты.
-   */
   it('ставит пару в день из weekNumber, а не в день даты', () => {
     const lesson = makeLesson({
       weekNumber: 1,
-      dates: [{ id: 1, startDate: '16.03', endDate: '30.03', alternativelyPeriod: false }],
+      dates: [{ id: 1, startDate: '18.03', endDate: '01.04', alternativelyPeriod: false }],
     });
 
-    const days = lessonsOfWeek([lesson], calendarDay(2027, 3, 15), 2027);
+    const days = lessonsOfWeek([lesson], MAR_16, TODAY);
     expect(idsOn(days, 1)).toEqual([1]);
-    expect(idsOn(days, 2)).toEqual([]);
+    expect(idsOn(days, 3)).toEqual([]);
   });
 
   it('держит порядок ответа внутри дня', () => {
+    const dates = [{ id: 1, startDate: '07.09', endDate: '28.12', alternativelyPeriod: false }];
     const lessons = [
-      makeLesson({ id: 3, classTime: 1 }),
-      makeLesson({ id: 1, classTime: 2 }),
-      makeLesson({ id: 2, classTime: 2 }),
+      makeLesson({ id: 3, classTime: 1, dates }),
+      makeLesson({ id: 1, classTime: 2, dates }),
+      makeLesson({ id: 2, classTime: 2, dates }),
     ];
 
-    expect(idsOn(lessonsOfWeek(lessons, calendarDay(2026, 9, 7), 2026), 1)).toEqual([3, 1, 2]);
+    expect(idsOn(lessonsOfWeek(lessons, calendarDay(2026, 9, 7), TODAY), 1)).toEqual([3, 1, 2]);
   });
 
   it('пропускает нечитаемый период, не роняя остальные', () => {
@@ -114,18 +112,18 @@ describe('lessonsOfWeek', () => {
       ],
     });
 
-    expect(idsOn(lessonsOfWeek([lesson], MAR_16, 2026), 1)).toEqual([1]);
-    expect(idsOn(lessonsOfWeek([lesson], MAR_23, 2026), 1)).toEqual([]);
+    expect(idsOn(lessonsOfWeek([lesson], MAR_16, TODAY), 1)).toEqual([1]);
+    expect(idsOn(lessonsOfWeek([lesson], MAR_23, TODAY), 1)).toEqual([]);
   });
 
   it('период, кончающийся раньше начала, переходит через Новый год', () => {
     const lesson = makeLesson({
-      dates: [{ id: 1, startDate: '22.12', endDate: '19.01', alternativelyPeriod: false }],
+      dates: [{ id: 1, startDate: '21.12', endDate: '18.01', alternativelyPeriod: false }],
     });
 
-    expect(idsOn(lessonsOfWeek([lesson], calendarDay(2026, 12, 28), 2026), 1)).toEqual([1]);
-    expect(idsOn(lessonsOfWeek([lesson], calendarDay(2027, 1, 18), 2026), 1)).toEqual([1]);
-    expect(idsOn(lessonsOfWeek([lesson], calendarDay(2027, 1, 25), 2026), 1)).toEqual([]);
+    expect(idsOn(lessonsOfWeek([lesson], calendarDay(2026, 12, 28), TODAY), 1)).toEqual([1]);
+    expect(idsOn(lessonsOfWeek([lesson], calendarDay(2027, 1, 18), TODAY), 1)).toEqual([1]);
+    expect(idsOn(lessonsOfWeek([lesson], calendarDay(2027, 1, 25), TODAY), 1)).toEqual([]);
   });
 });
 
@@ -141,11 +139,11 @@ describe('lessonWeeks и nearestLessonWeek', () => {
   ];
 
   it('собирает понедельники недель с парами без повторов', () => {
-    expect(lessonWeeks(lessons, 2026)).toEqual([MAR_16, MAR_30, calendarDay(2026, 4, 13)]);
+    expect(lessonWeeks(lessons, TODAY)).toEqual([MAR_16, MAR_30, calendarDay(2026, 4, 13)]);
   });
 
   it('ближайшая — первая не раньше заданной', () => {
-    const weeks = lessonWeeks(lessons, 2026);
+    const weeks = lessonWeeks(lessons, TODAY);
 
     expect(nearestLessonWeek(weeks, MAR_23)).toBe(MAR_30);
     expect(nearestLessonWeek(weeks, MAR_23 + 3)).toBe(MAR_30);
@@ -153,12 +151,56 @@ describe('lessonWeeks и nearestLessonWeek', () => {
   });
 
   it('после конца семестра ближайшая — последняя', () => {
-    const weeks = lessonWeeks(lessons, 2026);
+    const weeks = lessonWeeks(lessons, TODAY);
 
     expect(nearestLessonWeek(weeks, calendarDay(2026, 11, 16))).toBe(calendarDay(2026, 4, 13));
   });
 
   it('без пар ближайшей нет', () => {
     expect(nearestLessonWeek([], MAR_16)).toBeNull();
+  });
+});
+
+describe('год расписания', () => {
+  const autumn = makeLesson({
+    weekNumber: 1,
+    dates: [{ id: 1, startDate: '07.09', endDate: '28.12', alternativelyPeriod: false }],
+  });
+  const spring = makeLesson({
+    weekNumber: 1,
+    dates: [{ id: 1, startDate: '16.03', endDate: '30.03', alternativelyPeriod: false }],
+  });
+  const winter = makeLesson({
+    weekNumber: 3,
+    dates: [{ id: 1, startDate: '09.12', endDate: '20.01', alternativelyPeriod: false }],
+  });
+  const NOV_16 = calendarDay(2026, 11, 16);
+
+  it.each([
+    ['31 декабря', calendarDay(2026, 12, 31)],
+    ['1 января', calendarDay(2027, 1, 1)],
+    ['в феврале', calendarDay(2027, 2, 15)],
+  ])('осенние пары остаются в 2026 году: %s', (_, today) => {
+    expect(idsOn(lessonsOfWeek([autumn], NOV_16, today), 1)).toEqual([1]);
+    expect(lessonWeeks([autumn], today).at(-1)).toBe(calendarDay(2026, 12, 28));
+  });
+
+  it('пара до 20 января видна и после Нового года', () => {
+    const today = calendarDay(2027, 1, 11);
+
+    expect(idsOn(lessonsOfWeek([winter], today, today), 3)).toEqual([1]);
+  });
+
+  it('весеннее расписание в декабре остаётся в прошедшей весне', () => {
+    expect(lessonWeeks([spring], calendarDay(2026, 12, 20))).toEqual([MAR_16, MAR_23, MAR_30]);
+  });
+
+  it('весеннее расписание, загруженное в декабре, ложится на будущую весну', () => {
+    const next = makeLesson({
+      weekNumber: 1,
+      dates: [{ id: 1, startDate: '15.03', endDate: null, alternativelyPeriod: false }],
+    });
+
+    expect(lessonWeeks([next], calendarDay(2026, 12, 20))).toEqual([calendarDay(2027, 3, 15)]);
   });
 });

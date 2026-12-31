@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { makeEvent } from '@shared/api/mocks';
 
-import { calendarItems } from './calendarItems';
+import { calendarItems, dayHours } from './calendarItems';
 
 /** Московское время → ISO. В 2026 году смещение Москвы равно +03:00. */
 const at = (month: number, day: number, hour = 0, minute = 0) =>
@@ -20,6 +20,7 @@ describe('calendarItems', () => {
         end: event.endedAt,
         allDay: false,
         color: '#3F51B5',
+        contrastColor: '#ffffff',
       },
     ]);
   });
@@ -50,5 +51,16 @@ describe('calendarItems', () => {
     ]);
 
     expect(item).toMatchObject({ start: '2026-12-30', end: '2027-01-01' });
+  });
+});
+
+describe('dayHours', () => {
+  const hours = (startedAt: string, endedAt: string) =>
+    dayHours(calendarItems([makeEvent({ startedAt, endedAt, allDay: false })]));
+
+  it('показывает рабочий день, а сутки — только ради ночного события', () => {
+    expect(dayHours([])).toEqual({ from: '07:00', to: '22:00' });
+    expect(hours(at(11, 3, 6, 30), at(11, 3, 22, 15))).toEqual({ from: '06:00', to: '23:00' });
+    expect(hours(at(11, 3, 23), at(11, 4, 1))).toEqual({ from: '00:00', to: '24:00' });
   });
 });

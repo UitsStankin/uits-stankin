@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 
@@ -9,12 +8,16 @@ import {
   scheduleSummaryQuery,
   summaryLessons,
   summaryTeachers,
+  WEEK_PARAM,
   useScheduleWeek,
 } from "@entities/schedule";
 import { teacherRoute } from "@shared/config/routes";
 
 /** Имя query-параметра — контрактное, как у самой ручки. */
 export const TEACHER_PARAM = "teacherId";
+
+/** Отбор «Только с аудиторией». */
+export const CABINET_PARAM = "cabinet";
 
 /** Что странице сводного расписания нужно знать о запросе, адресе и неделе. */
 export type ScheduleSummaryState = {
@@ -57,15 +60,15 @@ function parseTeacherIds(values: readonly string[]): number[] {
  *
  * **Отбор по преподавателям — в адресе** (`?teacherId=`, имя параметра
  * контрактное): «расписание Чеканина и Ступивцева» — ссылка, которой
- * делятся, в отличие от недели. Но отбирает клиент, а не бэкенд —
+ * делятся. Но отбирает клиент, а не бэкенд —
  * разбор в `entities/schedule/api/scheduleApi.ts`. Переключение выбора
  * поэтому мгновенное и запросов не порождает.
  *
  * **«Только с аудиторией»** — галочка оригинала «Только очные занятия»,
  * переименованная под данные: контракт говорит лишь, что аудитория
- * «не указана», а очное это занятие или нет — не говорит. Галочка —
- * состояние страницы, а не адреса: это способ смотреть, а не то, на что
- * смотрят.
+ * «не указана», а очное это занятие или нет — не говорит. Галочка лежит
+ * в адресе рядом с неделей и отбором, чтобы пережить «назад»
+ * и перезагрузку.
  *
  * Год, неделя, листание и подсказка под пустой неделей — общие
  * с карточкой преподавателя (`useScheduleWeek`).
@@ -74,7 +77,7 @@ export function useScheduleSummary(): ScheduleSummaryState {
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedIds = parseTeacherIds(searchParams.getAll(TEACHER_PARAM));
 
-  const [onlyWithCabinet, setOnlyWithCabinet] = useState(false);
+  const onlyWithCabinet = searchParams.get(CABINET_PARAM) === "1";
 
   const query = useQuery(scheduleSummaryQuery());
   const schedules = query.data ?? [];
@@ -87,6 +90,24 @@ export function useScheduleSummary(): ScheduleSummaryState {
     (lesson) => !onlyWithCabinet || lesson.cabinet !== null,
   );
   const week = useScheduleWeek(lessons);
+
+  const setOnlyWithCabinet = (value: boolean) => {
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set(CABINET_PARAM, "1");
+        else next.delete(CABINET_PARAM);
+        return next;
+      },
+      { replace: true, preventScrollReset: true },
+    );
+  };
+
+  const shownWeek = searchParams.get(WEEK_PARAM);
+  const teacherHref = (teacherId: number) =>
+    shownWeek === null
+      ? teacherRoute(teacherId)
+      : `${teacherRoute(teacherId)}?${WEEK_PARAM}=${encodeURIComponent(shownWeek)}`;
 
   const setTeacherIds = (ids: readonly number[]) => {
     // Прочие параметры адреса сохраняются: страница ими не пользуется,
@@ -126,7 +147,7 @@ export function useScheduleSummary(): ScheduleSummaryState {
     },
     onlyWithCabinet,
     setOnlyWithCabinet,
-    teacherHref: teacherRoute,
+    teacherHref,
     isLoading: query.isLoading,
     /** Запрос приостановлен: нет сети либо вкладка в фоне, показать нечего. */
     isOffline: query.isPaused && query.data === undefined,

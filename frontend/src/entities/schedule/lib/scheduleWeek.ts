@@ -1,6 +1,13 @@
 import type { ScheduleLesson, ScheduleLessonDate, WeekDay } from '@shared/types';
 
-import { type CalendarDay, formatDayMonth, parseDayMonth, weekStart } from './calendarDay';
+import {
+  type CalendarDay,
+  formatDayMonth,
+  isoWeekDay,
+  parseDayMonth,
+  weekStart,
+  yearOf,
+} from './calendarDay';
 
 /**
  * Разворачивание расписания в конкретную неделю.
@@ -10,21 +17,17 @@ import { type CalendarDay, formatDayMonth, parseDayMonth, weekStart } from './ca
  * в неделю, которую смотрит посетитель, — работа клиента (docs/API.md,
  * «Сводное расписание», последний абзац).
  *
- * **Год.** В PDF его нет, восстановить нечем — берётся год, который
- * передал вызывающий, а страница передаёт текущий. Это правило старого
- * портала (`Schedule.toCalendarEvents`), и у него есть известный край:
- * расписание весеннего семестра, открытое в декабре, ляжет на весну
- * будущего года, а не прошедшего. Период, чей конец раньше начала
- * (`15.12`–`20.01`), считается перешедшим через Новый год.
+ * **Год.** В PDF его нет, но он восстанавливается: из трёх соседних
+ * годов дата попадает на день недели пары ровно в одном. Если не попадает
+ * ни в одном, берётся год, период которого ближе к сегодняшнему дню.
+ * Период, чей конец раньше начала (`15.12`–`20.01`), считается перешедшим
+ * через Новый год.
  *
  * **День недели берётся из `weekNumber`, а не из даты.** Период
  * определяет только, *в какие недели* идёт пара: от недели первой даты
  * до недели последней, с шагом в одну или две недели, считая от первой.
- * В правильный год день недели даты и `weekNumber` совпадают, и разницы
- * нет. В неправильный (см. выше) даты съезжают по дням недели — пара,
- * поставленная по дате, уехала бы с понедельника на вторник, а по
- * `weekNumber` остаётся там, где она есть в бумажном расписании.
- * Старый портал ставил по дате и в таком случае рисовал сдвинутую сетку.
+ * Если дата в PDF с днём недели разошлась, пара остаётся там, где она
+ * стоит в бумажном расписании.
  */
 
 /**
@@ -45,6 +48,8 @@ type Period = {
   step: 7 | 14;
 };
 
+type DatedPeriod = Period & { start: CalendarDay; end: CalendarDay };
+
 const WEEK_DAYS: readonly WeekDay[] = [1, 2, 3, 4, 5, 6];
 
 /**
@@ -52,13 +57,13 @@ const WEEK_DAYS: readonly WeekDay[] = [1, 2, 3, 4, 5, 6];
  * пропускается, а не роняет всю сетку — одна битая строка из PDF
  * не должна стоить посетителю расписания целиком.
  */
-function periodOf(date: ScheduleLessonDate, year: number): Period | null {
+function periodInYear(date: ScheduleLessonDate, year: number): DatedPeriod | null {
   const start = parseDayMonth(date.startDate, year);
   if (start === null) return null;
 
   if (date.endDate === null) {
     // Разовое занятие: одна неделя, шаг неважен.
-    return { firstWeek: weekStart(start), lastWeek: weekStart(start), step: 7 };
+    return { start, end: start, firstWeek: weekStart(start), lastWeek: weekStart(start), step: 7 };
   }
 
   let end = parseDayMonth(date.endDate, year);
@@ -66,10 +71,35 @@ function periodOf(date: ScheduleLessonDate, year: number): Period | null {
   if (end === null) return null;
 
   return {
+    start,
+    end,
     firstWeek: weekStart(start),
     lastWeek: weekStart(end),
     step: date.alternativelyPeriod ? 14 : 7,
   };
+}
+
+function distanceTo(day: CalendarDay, { start, end }: DatedPeriod): number {
+  return Math.max(start - day, day - end, 0);
+}
+
+function periodOf(
+  date: ScheduleLessonDate,
+  weekDay: WeekDay,
+  today: CalendarDay,
+): Period | null {
+  const year = yearOf(today);
+  const candidates = [year - 1, year, year + 1].flatMap(
+    (candidate) => periodInYear(date, candidate) ?? [],
+  );
+  const datesOnWeekDay = ({ start, end }: DatedPeriod) =>
+    Number(isoWeekDay(start) === weekDay) + Number(isoWeekDay(end) === weekDay);
+
+  const [best = null] = candidates.sort(
+    (a, b) =>
+      datesOnWeekDay(b) - datesOnWeekDay(a) || distanceTo(today, a) - distanceTo(today, b),
+  );
+  return best;
 }
 
 function occursInWeek(period: Period, monday: CalendarDay): boolean {
@@ -90,7 +120,7 @@ function occursInWeek(period: Period, monday: CalendarDay): boolean {
 export function lessonsOfWeek<L extends ScheduleLesson>(
   lessons: readonly L[],
   monday: CalendarDay,
-  year: number,
+  today: CalendarDay,
 ): ScheduleDay<L>[] {
   const week = weekStart(monday);
 
@@ -101,7 +131,7 @@ export function lessonsOfWeek<L extends ScheduleLesson>(
       (lesson) =>
         lesson.weekNumber === weekDay &&
         lesson.dates.some((date) => {
-          const period = periodOf(date, year);
+          const period = periodOf(date, lesson.weekNumber, today);
           return period !== null && occursInWeek(period, week);
         }),
     ),
@@ -109,12 +139,15 @@ export function lessonsOfWeek<L extends ScheduleLesson>(
 }
 
 /** Понедельники всех недель, в которые есть хоть одна пара, по возрастанию. */
-export function lessonWeeks(lessons: readonly ScheduleLesson[], year: number): CalendarDay[] {
+export function lessonWeeks(
+  lessons: readonly ScheduleLesson[],
+  today: CalendarDay,
+): CalendarDay[] {
   const weeks = new Set<CalendarDay>();
 
   for (const lesson of lessons) {
     for (const date of lesson.dates) {
-      const period = periodOf(date, year);
+      const period = periodOf(date, lesson.weekNumber, today);
       if (period === null) continue;
       for (let week = period.firstWeek; week <= period.lastWeek; week += period.step) {
         weeks.add(week);

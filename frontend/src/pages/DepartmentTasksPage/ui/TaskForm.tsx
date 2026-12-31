@@ -1,6 +1,11 @@
+import type { FormEvent } from 'react';
+import { flushSync } from 'react-dom';
+
+import { accountName, errorId } from '@shared/lib';
 import { Input, Select, Textarea } from '@shared/ui/Controls';
 import { DateInput } from '@shared/ui/DateInput';
-import { accountName } from '@shared/lib';
+import { FormButtons } from '@shared/ui/FormButtons';
+import { FieldShell } from '@shared/ui/FormFields';
 import type { UserDirectoryEntry } from '@shared/types';
 import type { DepartmentTask, TaskInput, TaskPriority, TaskScope } from '@shared/types/departmentTask.types';
 
@@ -17,10 +22,11 @@ type Props = {
   busy: boolean;
   onRetryDirectory: () => void;
   onSave: (input: TaskInput) => void;
+  onCancel: () => void;
 };
 
 export function TaskForm({
-  task, state, staff, directoryIssue, loadingDirectory, error, fieldErrors, busy, onRetryDirectory, onSave,
+  task, state, staff, directoryIssue, loadingDirectory, error, fieldErrors, busy, onRetryDirectory, onSave, onCancel,
 }: Props) {
   const { draft, change } = state;
   const staffIds = new Set(staff.map(({ id }) => id));
@@ -33,80 +39,96 @@ export function TaskForm({
     change('assigneeIds', selected ? [...draft.assigneeIds, id] : draft.assigneeIds.filter((value) => value !== id));
   }
 
+  const errorOf = (field: keyof TaskInput) => state.errors[field] ?? fieldErrors?.[field]?.join(' ');
+
+  /** Подпись, ошибка и связь с ней — одинаковые у всех полей формы. */
+  function field(name: keyof TaskInput, id: string) {
+    const message = errorOf(name);
+    return {
+      shell: { id, error: message },
+      input: { id, 'aria-invalid': message !== undefined, 'aria-describedby': message && errorId(id) },
+    };
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+
+    const form = event.currentTarget;
+    let isReady = false;
+    flushSync(() => { isReady = state.check(); });
+    if (isReady) onSave(state.payload);
+    else form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+  }
+
+  const title = field('title', 'task-title');
+  const description = field('description', 'task-description');
+  const start = field('startDate', 'task-start');
+  const due = field('dueDate', 'task-due');
+  const audience = field('audienceLabel', 'task-audience');
+  const assigneesError = errorOf('assigneeIds');
+
   return (
-    <form onSubmit={(event) => {
-      event.preventDefault();
-      if (state.canSave && !busy) onSave(state.payload);
-    }}>
-      {error && <p role="alert" className="mb-3 text-danger">{error}</p>}
-      <fieldset disabled={busy} className="grid gap-4">
-        <label className="grid gap-1">Название
-          <Input required maxLength={255} value={draft.title} onChange={(event) => change('title', event.target.value)} />
-          <FieldError messages={fieldErrors?.title} />
-        </label>
-        <label className="grid gap-1">Описание
-          <Textarea rows={4} value={draft.description ?? ''} onChange={(event) => change('description', event.target.value)} />
-        </label>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="grid gap-1"><label htmlFor="task-start">Дата начала</label>
-            <DateInput id="task-start" required value={draft.startDate} onValueChange={(value) => change('startDate', value)} />
-            <FieldError messages={fieldErrors?.startDate} />
-          </div>
-          <div className="grid gap-1"><label htmlFor="task-due">Срок</label>
-            <DateInput id="task-due" required value={draft.dueDate} onValueChange={(value) => change('dueDate', value)} />
-            <FieldError messages={fieldErrors?.dueDate ?? (state.dateError ? [state.dateError] : undefined)} />
-          </div>
+    <form noValidate onSubmit={submit} className="flex flex-col gap-5">
+      <fieldset disabled={busy} className="flex min-w-0 flex-col gap-5">
+        <FieldShell {...title.shell} label="Название" isRequired>
+          <Input {...title.input} aria-required maxLength={255} value={draft.title} onChange={(event) => change('title', event.target.value)} />
+        </FieldShell>
+        <FieldShell {...description.shell} label="Описание">
+          <Textarea {...description.input} rows={4} value={draft.description ?? ''} onChange={(event) => change('description', event.target.value)} />
+        </FieldShell>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <FieldShell {...start.shell} label="Дата начала" isRequired>
+            <DateInput {...start.input} aria-required value={draft.startDate} onValueChange={(value) => change('startDate', value)} />
+          </FieldShell>
+          <FieldShell {...due.shell} label="Срок" isRequired>
+            <DateInput {...due.input} aria-required value={draft.dueDate} onValueChange={(value) => change('dueDate', value)} />
+          </FieldShell>
         </div>
-        <label className="grid gap-1">Приоритет
-          <Select value={draft.priority} onChange={(event) => change('priority', event.target.value as TaskPriority)}>
+        <FieldShell id="task-priority" label="Приоритет">
+          <Select id="task-priority" value={draft.priority} onChange={(event) => change('priority', event.target.value as TaskPriority)}>
             <option value="LOW">Низкий</option>
             <option value="NORMAL">Обычный</option>
             <option value="HIGH">Высокий</option>
           </Select>
-        </label>
-        <label className="grid gap-1">Кому назначить
-          <Select value={draft.targetScope} onChange={(event) => change('targetScope', event.target.value as TaskScope)}>
+        </FieldShell>
+        <FieldShell id="task-scope" label="Кому назначить">
+          <Select id="task-scope" value={draft.targetScope} onChange={(event) => change('targetScope', event.target.value as TaskScope)}>
             <option value="CUSTOM">Выбрать сотрудников</option>
             <option value="ALL_STAFF">Все сотрудники</option>
             <option value="ALL_TEACHERS">Все преподаватели</option>
           </Select>
-        </label>
-        <label className="grid gap-1">Название группы исполнителей
-          <Input maxLength={150} value={draft.audienceLabel ?? ''} onChange={(event) => change('audienceLabel', event.target.value)} />
-          <FieldError messages={fieldErrors?.audienceLabel} />
-        </label>
+        </FieldShell>
+        <FieldShell {...audience.shell} label="Название группы исполнителей">
+          <Input {...audience.input} maxLength={150} value={draft.audienceLabel ?? ''} onChange={(event) => change('audienceLabel', event.target.value)} />
+        </FieldShell>
         {draft.targetScope === 'CUSTOM' && (
-          <fieldset className="grid gap-2">
-            <legend className="font-semibold">Исполнители</legend>
-            {loadingDirectory && <p role="status">Загружаем справочник сотрудников…</p>}
+          <fieldset className="flex min-w-0 flex-col gap-1.5">
+            <legend className="mb-1.5 text-base font-bold text-text-heading">Исполнители</legend>
+            {loadingDirectory && <p role="status" className="text-sm text-text-muted">Загружаем справочник сотрудников…</p>}
             {directoryIssue && (
-              <div role="alert">
+              <div role="alert" className="text-sm text-danger">
                 <p>{directoryIssue}</p>
                 <button type="button" className="underline" onClick={onRetryDirectory}>Повторить загрузку</button>
               </div>
             )}
             {choices.length > 0 && (
-              <div className="grid max-h-48 gap-1 overflow-y-auto rounded border border-default p-2">
+              <div className="flex max-h-60 flex-col gap-2 overflow-y-auto rounded border border-gray-300 p-3">
                 {choices.map((person) => (
-                  <label key={person.id} className="flex items-center gap-2">
-                    <input type="checkbox" checked={draft.assigneeIds.includes(person.id)}
+                  <label key={person.id} className="flex items-center gap-2 text-base text-text-default">
+                    <input type="checkbox" className="size-4 rounded border-gray-300 text-primary focus:ring-primary"
+                      checked={draft.assigneeIds.includes(person.id)}
                       onChange={(event) => selectPerson(person.id, event.target.checked)} />
                     {accountName(person)}
                   </label>
                 ))}
               </div>
             )}
-            <FieldError messages={fieldErrors?.assigneeIds} />
+            {assigneesError && <p role="alert" className="text-sm text-danger">{assigneesError}</p>}
           </fieldset>
         )}
-        <button type="submit" disabled={!state.canSave} className="justify-self-start rounded bg-primary px-4 py-2 font-bold text-white disabled:opacity-50">
-          {busy ? 'Сохраняем…' : 'Сохранить задачу'}
-        </button>
       </fieldset>
+      <FormButtons submitLabel="Сохранить задачу" error={error} isPending={busy} onCancel={onCancel} />
     </form>
   );
-}
-
-function FieldError({ messages }: { messages?: readonly string[] }) {
-  return messages?.length ? <span role="alert" className="text-sm text-danger">{messages.join(' ')}</span> : null;
 }
