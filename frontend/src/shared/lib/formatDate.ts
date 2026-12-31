@@ -50,6 +50,32 @@ export function formatDateTime(iso: string): string | null {
   return dateTime === null ? null : `${dateTime}\u00a0мск`;
 }
 
+const shortDateFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: PORTAL_TIME_ZONE,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
+const shortDateTimeFormatter = new Intl.DateTimeFormat('ru-RU', {
+  timeZone: PORTAL_TIME_ZONE,
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+});
+
+/** «24.07.2026» — для таблиц, где словами дата не помещается. */
+export function formatShortDate(iso: string): string | null {
+  return format(iso, shortDateFormatter);
+}
+
+/** «24.07.2026, 09:15» по Москве — для таблиц. */
+export function formatShortDateTime(iso: string): string | null {
+  return format(iso, shortDateTimeFormatter);
+}
+
 function format(iso: string, formatter: Intl.DateTimeFormat): string | null {
   const date = new Date(iso);
   return Number.isNaN(date.getTime()) ? null : formatter.format(date);

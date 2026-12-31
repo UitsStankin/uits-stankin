@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "@fontsource-variable/golos-text";
 
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
@@ -27,7 +28,7 @@
 
   --color-primary: var(--color-blue);
   --color-secondary: #e4eef5;
-  --color-success: var(--color-green);
+  --color-success: #0b7a43;
   --color-info: var(--color-indigo);
   --color-warning: var(--color-orange);
   --color-danger: var(--color-red);
@@ -39,20 +40,21 @@
   --color-text-heading: var(--color-gray-900);
   --color-text-muted: var(--color-gray-600);
 
-  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Golos Text Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-weight-bold: 600;
   --font-weight-bolder: 700;
 
-  --text-sm: 0.765rem;
+  --text-sm: 0.8125rem;
   --text-sm--line-height: 1.25;
   --text-base: 0.875rem;
   --text-base--line-height: 1.5;
   --text-lg: 1.094rem;
   --text-lg--line-height: 2;
-  --text-h1: 2.188rem;
-  --text-h2: 1.75rem;
-  --text-h3: 1.531rem;
-  --text-h4: 1.313rem;
+  /* `vw` — для крупного шрифта на телефоне: длинное слово помещается в строку. */
+  --text-h1: min(2.188rem, 8.5vw);
+  --text-h2: min(1.75rem, 8.5vw);
+  --text-h3: min(1.531rem, 8.5vw);
+  --text-h4: min(1.313rem, 8.5vw);
   --text-h5: 1.05rem;
   --text-h6: 0.875rem;
   --text-h1--line-height: 1.2;

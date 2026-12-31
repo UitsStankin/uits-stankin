@@ -1,5 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
 
+import { safeStorage } from '@shared/lib/safeStorage';
+
 const key = 'uits.reading-settings.v1';
 export const sizes = [110, 125, 150] as const;
 export type Settings = {
@@ -10,7 +12,7 @@ export type Settings = {
 
 function loadSettings(): Settings | null {
   try {
-    const saved = JSON.parse(localStorage.getItem(key) ?? 'null');
+    const saved = JSON.parse(safeStorage.get(key) ?? 'null');
     if (
       saved && sizes.includes(saved.size) &&
       (saved.contrast === 'light' || saved.contrast === 'dark') &&
@@ -19,7 +21,7 @@ function loadSettings(): Settings | null {
       return saved;
     }
   } catch {
-    // Повреждённые или недоступные настройки не мешают открыть сайт.
+    // Повреждённые настройки не мешают открыть сайт.
   }
   return null;
 }
@@ -44,12 +46,8 @@ export function useReadingSettings() {
 
   function update(next: Settings | null) {
     setSettings(next);
-    try {
-      if (next) localStorage.setItem(key, JSON.stringify(next));
-      else localStorage.removeItem(key);
-    } catch {
-      // Настройки по-прежнему действуют на текущей странице.
-    }
+    if (next) safeStorage.set(key, JSON.stringify(next));
+    else safeStorage.remove(key);
   }
 
   function show() {

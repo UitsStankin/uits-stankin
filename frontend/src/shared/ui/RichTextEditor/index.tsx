@@ -64,7 +64,7 @@ const Editor = lazy(() => import('./Editor'));
  */
 export function RichTextEditor(props: RichTextEditorProps) {
   return (
-    <FieldShell id={props.id} label={props.label} error={props.error} labelAsText>
+    <FieldShell id={props.id} label={props.label} error={props.error} isRequired={props.isRequired} labelAsText>
       <Suspense fallback={<EditorPlaceholder />}>
         <Editor {...props} />
       </Suspense>

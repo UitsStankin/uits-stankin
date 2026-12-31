@@ -1,13 +1,11 @@
 import { useState } from 'react';
 
+import { safeStorage } from '@shared/lib/safeStorage';
+
 const key = 'uits.cookie-consent.v1';
 
 function shouldShowBanner() {
-  try {
-    return localStorage.getItem(key) !== 'accepted';
-  } catch {
-    return true;
-  }
+  return safeStorage.get(key) !== 'accepted';
 }
 
 export function useCookieBanner() {
@@ -16,11 +14,7 @@ export function useCookieBanner() {
 
   function accept() {
     setVisible(false);
-    try {
-      localStorage.setItem(key, 'accepted');
-    } catch {
-      // Если запись запрещена, закрываем до перезагрузки.
-    }
+    safeStorage.set(key, 'accepted');
   }
 
   return { visible, accept, detailsOpen, setDetailsOpen };

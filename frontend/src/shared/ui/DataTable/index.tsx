@@ -28,6 +28,13 @@ interface DataTableProps<TData extends RowData> {
 }
 
 /**
+ * Колонка действий прибита к правому краю: широкая таблица прокручивается
+ * под ней, и кнопки видны всегда. Линия слева — тенью, а не рамкой:
+ * рамка у прибитой ячейки не едет вместе с ней.
+ */
+const PINNED = 'sticky right-0 w-px bg-white shadow-[inset_1px_0_0_var(--color-default)]';
+
+/**
  * Таблица админки: заголовки, строки, сортировка по клику.
  *
  * Общая на все разделы (ARCHITECTURE §5.5): пятнадцать сущностей,
@@ -124,7 +131,7 @@ export default function DataTable<TData extends RowData>({
                     <th
                       key={header.id}
                       scope="col"
-                      className="px-3 py-2.5 font-bold"
+                      className={cn('px-3 py-2.5 font-bold', header.column.id === 'actions' && PINNED)}
                       // Диктор объявляет направление сортировки колонки
                       // только по этому атрибуту — стрелка ему не видна.
                       aria-sort={
@@ -159,8 +166,12 @@ export default function DataTable<TData extends RowData>({
             {table.getRowModel().rows.map((row) => (
               <tr key={row.id} className="border-b border-default align-top last:border-b-0">
                 {row.getAllCells().map((cell) => (
-                  <td key={cell.id} className="px-3 py-3">
-                    <table.FlexRender cell={cell} />
+                  <td key={cell.id} className={cn('px-3 py-3', cell.column.id === 'actions' && PINNED)}>
+                    {/* Потолок ширины — на содержимом: у самой ячейки браузер его
+                        не учитывает, и длинная ссылка растянула бы таблицу. */}
+                    <div className="max-w-md break-words">
+                      <table.FlexRender cell={cell} />
+                    </div>
                   </td>
                 ))}
               </tr>

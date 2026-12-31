@@ -40,6 +40,7 @@ interface RichTextEditorParams {
   describedBy: string | undefined;
   /** Поле не прошло проверку: диктор говорит об этом до чтения текста. */
   invalid: boolean;
+  required: boolean;
   /**
    * Картинка пришла файлом — из буфера обмена или перетаскиванием.
    * Не задан — картинок в поле нет, и такие события идут своим чередом.
@@ -77,6 +78,7 @@ export function useRichTextEditor({
   labelledBy,
   describedBy,
   invalid,
+  required,
   onImageFile,
 }: RichTextEditorParams) {
   /**
@@ -119,9 +121,12 @@ export function useRichTextEditor({
         'aria-multiline': 'true',
         'aria-labelledby': labelledBy,
         'aria-invalid': String(invalid),
+        'aria-required': String(required),
         ...(describedBy ? { 'aria-describedby': describedBy } : {}),
       },
-      handlePaste: (_view, event) => takeImageFile(event.clipboardData),
+      // Word и Excel кладут рядом с текстом его снимок: нужен текст.
+      handlePaste: (_view, event) =>
+        !event.clipboardData?.getData('text/plain').trim() && takeImageFile(event.clipboardData),
       handleDrop: (_view, event) => takeImageFile(event.dataTransfer),
     },
     onUpdate: ({ editor }) => onChange(editorHtml(editor)),

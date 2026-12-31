@@ -19,6 +19,8 @@ export interface RichTextEditorProps {
   onChange: (html: string) => void;
   /** Текст ошибки под полем; `undefined` — ошибки нет. */
   error?: string;
+  /** Поле обязательно: звёздочка у подписи и `aria-required`. */
+  isRequired?: boolean;
   /** Идёт сохранение: править нельзя, панель погашена. */
   disabled?: boolean;
   /**
