@@ -1,4 +1,4 @@
-import { api } from '@shared/api';
+import { api, UPLOAD_TIMEOUT } from '@shared/api';
 import type { TeacherExamSchedule, TeacherSchedule } from '@shared/types';
 
 /**
@@ -20,6 +20,7 @@ export async function importTeacherSchedule(
   const { data } = await api.post<TeacherSchedule>(
     `/api/teachers/${String(teacherId)}/schedule/import`,
     fileBody(file),
+    { timeout: UPLOAD_TIMEOUT },
   );
   return data;
 }
@@ -32,6 +33,7 @@ export async function importTeacherExams(
   const { data } = await api.post<TeacherExamSchedule>(
     `/api/teachers/${String(teacherId)}/exams/import`,
     fileBody(file),
+    { timeout: UPLOAD_TIMEOUT },
   );
   return data;
 }

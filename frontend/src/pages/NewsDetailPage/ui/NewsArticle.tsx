@@ -2,6 +2,7 @@ import { authorLabel, postTypeLabel } from '@entities/news';
 import { formatDateTime } from '@shared/lib';
 import { RichText } from '@shared/ui/RichText';
 import type { News } from '@shared/types';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 interface NewsArticleProps {
   news: News;
@@ -31,7 +32,7 @@ export function NewsArticle({ news }: NewsArticleProps) {
           {author && <span>{author}</span>}
         </div>
 
-        <h1 className="text-h3 text-text-heading">{news.title}</h1>
+        <PageHeading className="text-h3">{news.title}</PageHeading>
 
         {news.shortDescription && (
           <p className="text-lg leading-normal text-text-default">{news.shortDescription}</p>

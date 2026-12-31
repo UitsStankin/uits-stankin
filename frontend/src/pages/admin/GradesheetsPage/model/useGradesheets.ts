@@ -18,6 +18,7 @@ export function useGradesheets() {
   const query = useQuery(gradesheetsQuery(page - 1, filters));
   const client = useQueryClient();
   const [fileError, setFileError] = useState('');
+  const [resetCount, setResetCount] = useState(0);
   const [file, setFile] = useState<File | null>(null);
   const upload = useMutation({
     mutationFn: importGradesheets,
@@ -53,6 +54,9 @@ export function useGradesheets() {
 
   return {
     query, page, filters, applyFilters,
+    // Набранное, но не применённое в адресе не лежит — поля пересоздаются.
+    formKey: JSON.stringify([filters, resetCount]),
+    resetFilters: () => setResetCount(resetCount + 1),
     hrefForPage: (number: number) => pageHref(ADMIN_GRADESHEETS_ROUTE, number, filters),
     upload, file, uploadError: fileError || importErrorMessage(upload.error), selectFile,
     confirmUpload: () => { if (file) upload.mutate(file); },

@@ -2,7 +2,10 @@ import { Input, Select, Textarea } from '@shared/ui/Controls';
 import type { ComponentProps } from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 
-import { errorId, hintId, labelId } from '@shared/lib';
+import { cn, errorId, hintId, labelId } from '@shared/lib';
+
+/** Звёздочка обязательного поля. Диктору о нём говорит `aria-required`. */
+export const REQUIRED_MARK = "after:ml-0.5 after:text-danger after:content-['*'_/_'']";
 
 /**
  * Поля формы: текст, селект, многострочное, флажок. Чистые: значение ведёт
@@ -29,6 +32,8 @@ interface FieldBaseProps {
   error?: string;
   /** Результат `register(...)` из react-hook-form. */
   registration: UseFormRegisterReturn;
+  /** Поле обязательно: звёздочка у подписи и `aria-required`. */
+  isRequired?: boolean;
 }
 
 /**
@@ -42,9 +47,10 @@ export function FieldShell({
   id,
   label,
   error,
+  isRequired = false,
   labelAsText = false,
   children,
-}: Pick<FieldBaseProps, 'id' | 'label' | 'error'> & {
+}: Pick<FieldBaseProps, 'id' | 'label' | 'error' | 'isRequired'> & {
   /**
    * Подпись обычным текстом с идентификатором вместо `<label for>`.
    *
@@ -55,7 +61,7 @@ export function FieldShell({
   labelAsText?: boolean;
   children: React.ReactNode;
 }) {
-  const labelClass = 'text-base font-bold text-text-heading';
+  const labelClass = cn('text-base font-bold text-text-heading', isRequired && REQUIRED_MARK);
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -79,8 +85,9 @@ export function FieldShell({
 }
 
 /** Атрибуты доступности, одинаковые у всех трёх полей. */
-function ariaProps(id: string, error: string | undefined) {
+function ariaProps(id: string, error: string | undefined, isRequired: boolean | undefined) {
   return {
+    'aria-required': isRequired,
     'aria-invalid': error !== undefined,
     'aria-describedby': error && errorId(id),
   };
@@ -91,14 +98,15 @@ export function TextField({
   label,
   error,
   registration,
+  isRequired,
   type = 'text',
   ...inputProps
 }: FieldBaseProps & {
   type?: 'text' | 'email' | 'tel' | 'password';
 } & Pick<ComponentProps<'input'>, 'autoComplete' | 'inputMode' | 'placeholder' | 'disabled'>) {
   return (
-    <FieldShell id={id} label={label} error={error}>
-      <Input id={id} type={type} {...ariaProps(id, error)} {...inputProps} {...registration} />
+    <FieldShell id={id} label={label} error={error} isRequired={isRequired}>
+      <Input id={id} type={type} {...ariaProps(id, error, isRequired)} {...inputProps} {...registration} />
     </FieldShell>
   );
 }
@@ -108,6 +116,7 @@ export function SelectField({
   label,
   error,
   registration,
+  isRequired,
   emptyLabel,
   options,
 }: FieldBaseProps & {
@@ -121,10 +130,10 @@ export function SelectField({
   options: readonly { value: string; label: string }[];
 }) {
   return (
-    <FieldShell id={id} label={label} error={error}>
+    <FieldShell id={id} label={label} error={error} isRequired={isRequired}>
       {/* Родной select: опций меньше десятка, поиск не нужен, а клавиатура,
           мобильные списки и диктор достаются бесплатно. */}
-      <Select id={id} {...ariaProps(id, error)} {...registration}>
+      <Select id={id} {...ariaProps(id, error, isRequired)} {...registration}>
         {emptyLabel !== undefined && <option value="">{emptyLabel}</option>}
         {options.map((option) => (
           <option key={option.value} value={option.value}>
@@ -141,11 +150,12 @@ export function TextAreaField({
   label,
   error,
   registration,
+  isRequired,
   rows = 4,
 }: FieldBaseProps & { rows?: number }) {
   return (
-    <FieldShell id={id} label={label} error={error}>
-      <Textarea id={id} rows={rows} {...ariaProps(id, error)} {...registration} />
+    <FieldShell id={id} label={label} error={error} isRequired={isRequired}>
+      <Textarea id={id} rows={rows} {...ariaProps(id, error, isRequired)} {...registration} />
     </FieldShell>
   );
 }

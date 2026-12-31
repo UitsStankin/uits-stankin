@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import { cn } from '@shared/lib/cn';
 import type { NavItem } from '@shared/types';
 
+import { navIndent } from '../lib/navTree';
+
 interface NavbarLinkProps {
   item: NavItem;
   /**
@@ -14,10 +16,12 @@ interface NavbarLinkProps {
   isActive: boolean;
   /** 0 — верхняя строка навбара, больше — внутри выпадающей панели. */
   depth: number;
+  /** Уровень в мобильной панели: отступ тот же, что у разделов рядом. */
+  indent?: number;
   onNavigate?: () => void;
 }
 
-export function NavbarLink({ item, isActive, depth, onNavigate }: NavbarLinkProps) {
+export function NavbarLink({ item, isActive, depth, indent, onNavigate }: NavbarLinkProps) {
   const Icon = item.icon;
   const isTopLevel = depth === 0;
 
@@ -34,8 +38,13 @@ export function NavbarLink({ item, isActive, depth, onNavigate }: NavbarLinkProp
             // $nav-menu-height: 3rem. Активный помечается подчёркиванием
             // border-bottom: 2px solid $primary, а не заливкой.
             ? ['h-12 border-b-2 px-3', isActive ? 'border-primary' : 'border-transparent']
-            : ['px-2.5 py-2', isActive && 'text-primary']
+            : [
+                'px-2.5 py-2',
+                isActive &&
+                  'bg-secondary font-bold text-primary shadow-[inset_3px_0_0_var(--color-primary)]',
+              ]
         )}
+        style={indent === undefined ? undefined : { paddingLeft: navIndent(indent) }}
       >
         {Icon && <Icon size={18} className="shrink-0" aria-hidden />}
         {/* Внутри панели перенос разрешён: её ширину задаёт w-max с потолком,

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { conferenceDatesLabel } from '@entities/conference';
 import { formatDate } from '@shared/lib';
 import type { Conference } from '@shared/types';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 interface ConferenceArticleProps {
   conference: Conference;
@@ -56,7 +57,7 @@ export function ConferenceArticle({ conference }: ConferenceArticleProps) {
           </p>
         )}
 
-        <h1 className="text-h3 text-text-heading">{conference.title}</h1>
+        <PageHeading className="text-h3">{conference.title}</PageHeading>
 
         {conference.description && (
           <p className="text-lg leading-normal text-text-default">{conference.description}</p>

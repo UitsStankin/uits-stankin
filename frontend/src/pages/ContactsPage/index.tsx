@@ -1,4 +1,5 @@
 import EditableSection from '@widgets/EditableSection';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { ContactsMap } from './ui/ContactsMap';
 import { DepartmentChat } from './ui/DepartmentChat';
@@ -18,10 +19,6 @@ import { DepartmentChat } from './ui/DepartmentChat';
  * текстом) колонка рядом с картой иначе выглядела бы обрывом вёрстки.
  * Решение живёт в виджете и общее у всех трёх мест.
  *
- * Ширина `max-w-5xl`, как у главной, а не `max-w-4xl` разделов: здесь две
- * колонки рядом, и в комфортной для одного текста ширине карта ужимается
- * до полоски.
- *
  * Пропорции 60/35 и перелом раскладки — из SCSS оригинала (`flex: 1 1 60%`
  * против `1 1 35%`). Перелом там стоял на 768px, здесь на 992px (`lg`,
  * брейкпоинт каркаса портала): на планшете в книжной ориентации колонка
@@ -29,8 +26,8 @@ import { DepartmentChat } from './ui/DepartmentChat';
  */
 export default function ContactsPage() {
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-gutter">
-      <h1 className="text-h4 text-text-heading">Контакты</h1>
+    <div className="flex w-full flex-col gap-gutter">
+      <PageHeading>Контакты</PageHeading>
 
       {/* items-start обязателен: без него колонка растягивается по высоте
           карты, и карточка текста тянется пустым белым полем до её низа. */}

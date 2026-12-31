@@ -22,11 +22,11 @@ import { useAccessToken, useHasSession } from './useSession';
  * Возвращает признак ожидания: пока обмен идёт, про пользователя
  * не известно ничего, и показывать «Вход для персонала» ещё рано.
  */
-export function useRestoreSession(): boolean {
+export function useRestoreSession() {
   const token = useAccessToken();
   const hasSession = useHasSession();
 
-  const { isLoading } = useQuery({
+  const { isFetching, isError, isPaused, refetch } = useQuery({
     queryKey: authKeys.session,
     queryFn: async () => {
       const result = await refreshAccessToken();
@@ -40,6 +40,9 @@ export function useRestoreSession(): boolean {
       // которого не будет.
       if (result.status === 'expired') clearSession();
 
+      // Сервер не ответил — это не «вы не вошли»: сессия может быть жива.
+      if (result.status === 'failed') throw new Error('Не удалось проверить вход');
+
       // Токен запрос кладёт в сессию сам; здесь он нужен лишь как значение
       // кэша — `queryFn` обязана что-то вернуть, а `undefined` в TanStack
       // Query запрещён. `null` читается как «сессии не оказалось».
@@ -52,19 +55,22 @@ export function useRestoreSession(): boolean {
      */
     enabled: hasSession && token === null,
     /**
-     * Разовое действие на запуск вкладки: дальше токен обновляет
-     * интерцептор в ответ на 401. Устаревать и перезапрашиваться
-     * этому запросу незачем — каждый лишний обмен ротирует refresh-токен.
+     * Прошлый обмен ничего не говорит о новом входе: вышли и снова вошли
+     * в соседней вкладке — нужен новый. Лишних обменов не будет, их держит
+     * `enabled`: с токеном на руках запрос выключен.
      */
-    staleTime: Infinity,
-    /**
-     * Повторять нечего: 401 означает «сессии нет» и второй раз ответит
-     * так же, а обрыв связи попробует ещё раз первый же запрос, который
-     * налетит на 401. Общее правило клиента (`app/providers/queryClient.ts`)
-     * повторило бы сетевую ошибку дважды и задержало бы шапку.
-     */
-    retry: false,
+    staleTime: 0,
+    /** Один повтор: короткий сбой сервера посетитель не заметит. */
+    retry: 1,
+    retryDelay: 1000,
   });
 
-  return isLoading;
+  const isWaiting = hasSession && token === null;
+
+  return {
+    isRestoring: isWaiting && isFetching,
+    /** Сервер не ответил или нет сети: вошёл ли человек, неизвестно. */
+    isUnavailable: isWaiting && (isError || isPaused) && !isFetching,
+    retry: () => void refetch(),
+  };
 }

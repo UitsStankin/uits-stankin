@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { profileQuery } from '../api/profileQuery';
 import { useRestoreSession } from './useRestoreSession';
-import { useAccessToken } from './useSession';
+import { useAccessToken, useIsSessionSuspended } from './useSession';
 
 /**
  * Текущая сессия: кто вошёл и что ему можно.
@@ -19,13 +19,14 @@ import { useAccessToken } from './useSession';
  */
 export function useAuth() {
   const token = useAccessToken();
-  const isRestoring = useRestoreSession();
-  const { data, isLoading } = useQuery({ ...profileQuery, enabled: token !== null });
+  const isSuspended = useIsSessionSuspended();
+  const restore = useRestoreSession();
+  const query = useQuery({ ...profileQuery, enabled: token !== null });
 
   // Профиль признаётся только вместе с токеном. Между `clearSession()`
   // и очисткой кэша есть короткий промежуток, и без этой связки шапка
   // успела бы показать имя пользователя, который только что вышел.
-  const profile = token !== null ? (data ?? null) : null;
+  const profile = token !== null || isSuspended ? (query.data ?? null) : null;
 
   return {
     profile,
@@ -41,7 +42,17 @@ export function useAuth() {
      * у выключенного запроса `fetchStatus` — `idle`, и именно этим
      * `isLoading` отличается от `isPending`, который был бы true всегда.
      */
-    isLoading: isRestoring || isLoading,
+    isLoading: !isSuspended && (restore.isRestoring || query.isLoading),
+    /**
+     * Сессия, возможно, жива, но сервер не ответил. Это не «не вошёл»:
+     * форма входа здесь сбила бы с толку, нужен повтор.
+     */
+    isUnavailable:
+      (profile === null || isSuspended) &&
+      (restore.isUnavailable || (token !== null && (query.isError || query.isPaused))),
+    retry: () => (token === null ? restore.retry() : void query.refetch()),
+    /** Сессия закончилась, а экран удержан ради несохранённой формы. */
+    isSuspended,
     /** Модератор или суперпользователь: управление новостями и файлами. */
     canEdit: profile !== null && (profile.moderator || profile.superuser),
     /**

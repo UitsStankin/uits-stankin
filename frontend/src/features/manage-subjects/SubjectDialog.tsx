@@ -1,5 +1,5 @@
 import type { Subject } from '@shared/types';
-import Modal from '@shared/ui/Modal';
+import FormModal from '@shared/ui/FormModal';
 
 import { useSubjectForm } from './model/useSubjectForm';
 import { SubjectForm } from './ui/SubjectForm';
@@ -33,19 +33,21 @@ export function SubjectDialog({ subject, onClose }: SubjectDialogProps) {
   const form = useSubjectForm(subject, onClose);
 
   return (
-    <Modal
+    <FormModal
       title={subject ? 'Правка дисциплины' : 'Новая дисциплина'}
       onClose={onClose}
       isBusy={form.isPending}
     >
-      <SubjectForm
-        register={form.register}
-        onSubmit={form.onSubmit}
-        onCancel={onClose}
-        fieldErrors={form.fieldErrors}
-        formError={form.formError}
-        isPending={form.isPending}
-      />
-    </Modal>
+      {(requestClose) => (
+        <SubjectForm
+          register={form.register}
+          onSubmit={form.onSubmit}
+          onCancel={requestClose}
+          fieldErrors={form.fieldErrors}
+          formError={form.formError}
+          isPending={form.isPending}
+        />
+      )}
+    </FormModal>
   );
 }

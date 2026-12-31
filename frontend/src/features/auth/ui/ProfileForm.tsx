@@ -1,8 +1,8 @@
 import type { FormEventHandler } from 'react';
-import { LoaderCircle } from 'lucide-react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
 import { cn } from '@shared/lib';
+import { FormButtons } from '@shared/ui/FormButtons';
 import { ImagePicker } from '@shared/ui/ImagePicker';
 import { TextField } from '@shared/ui/FormFields';
 
@@ -56,12 +56,6 @@ export function ProfileForm({
     <form onSubmit={onSubmit} noValidate className="mt-5 flex flex-col gap-5">
       {/* role="alert" — диктор прочитает сообщение сразу, не дожидаясь,
           пока пользователь доберётся до него табом. */}
-      {formError && (
-        <p role="alert" className="rounded bg-danger/10 px-3 py-2 text-base text-danger">
-          {formError}
-        </p>
-      )}
-
       <ImagePicker
         variant="avatar"
         previewUrl={avatarPreviewUrl}
@@ -101,32 +95,7 @@ export function ProfileForm({
         Логин и почту в личном кабинете изменить нельзя — с этим к администратору.
       </p>
 
-      <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={isPending}
-          className={cn(
-            'flex items-center justify-center gap-2 rounded bg-primary px-4 py-2.5',
-            'text-base font-bold text-white transition',
-            'hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          {isPending && <LoaderCircle size={18} className="animate-spin" aria-hidden />}
-          {isPending ? 'Сохраняем…' : 'Сохранить'}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isPending}
-          className={cn(
-            'rounded border border-default px-4 py-2.5 text-base font-bold text-text-heading',
-            'transition hover:border-primary hover:text-primary',
-            'disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          Отмена
-        </button>
-      </div>
+      <FormButtons error={formError} isPending={isPending} onCancel={onCancel} />
     </form>
   );
 }

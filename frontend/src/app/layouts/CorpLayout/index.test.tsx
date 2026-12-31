@@ -32,7 +32,8 @@ describe('CorpLayout', () => {
 
     const nav = screen.getByRole('navigation', { name: 'Разделы личного кабинета' });
 
-    expect(nav).toBeInTheDocument();
+    expect(nav.closest('.ym-hide-content')).not.toBeNull();
+    expect(screen.getByText('Профиль').closest('.ym-hide-content')).not.toBeNull();
     expect(screen.getByRole('link', { name: 'Календарь событий' })).toHaveAttribute(
       'href',
       CALENDAR_ROUTE,

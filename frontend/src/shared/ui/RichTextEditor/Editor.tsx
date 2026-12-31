@@ -33,6 +33,7 @@ export default function Editor({
   value,
   onChange,
   error,
+  isRequired = false,
   disabled = false,
   imageCategory,
 }: RichTextEditorProps) {
@@ -53,6 +54,7 @@ export default function Editor({
     labelledBy: labelId(id),
     describedBy: error ? errorId(id) : undefined,
     invalid: error !== undefined,
+    required: isRequired,
     onImageFile: imageForm.enabled ? imageForm.receive : undefined,
   });
 

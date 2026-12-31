@@ -1,4 +1,7 @@
-import { Input, Select } from '@shared/ui/Controls';
+import { primaryButton, secondaryButton } from '@shared/ui/buttonClass';
+import { Select } from '@shared/ui/Controls';
+import { FilePicker } from '@shared/ui/FilePicker';
+import { FieldShell } from '@shared/ui/FormFields';
 import type { TeacherImportReport, TeacherImportStrategy } from '@shared/types/teacherImport.types';
 import type { useTeacherImport } from '../model/useTeacherImport';
 
@@ -13,24 +16,22 @@ export function ImportTeachersForm({ state }: { state: ReturnType<typeof useTeac
   return (
     <form onSubmit={(event) => { event.preventDefault(); state.preview(); }} className="grid gap-4">
       <fieldset disabled={state.isPending} className="grid gap-3">
-        <label className="grid gap-1">
-          Файл с карточками преподавателей
-          <Input type="file" accept=".xlsx,.csv" onChange={(event) => state.selectFile(event.target.files?.[0] ?? null)} />
-        </label>
+        <FieldShell id="teachers-file" label="Файл с карточками преподавателей">
+          <FilePicker id="teachers-file" accept=".xlsx,.csv" disabled={state.isPending} onSelect={state.selectFile} />
+        </FieldShell>
         <p className="text-sm text-text-muted">XLSX или CSV, до 5&nbsp;МБ.</p>
-        <label className="grid gap-1">
-          Если карточка уже есть
-          <Select value={state.strategy} onChange={(event) => state.selectStrategy(event.target.value as TeacherImportStrategy)}>
+        <FieldShell id="teachers-duplicates" label="Если карточка уже есть">
+          <Select id="teachers-duplicates" value={state.strategy} onChange={(event) => state.selectStrategy(event.target.value as TeacherImportStrategy)}>
             <option value="SKIP">Пропустить</option>
             <option value="UPDATE">Обновить непустые поля</option>
           </Select>
-        </label>
+        </FieldShell>
         <div className="flex flex-wrap gap-2">
-          <button type="submit" disabled={!state.canPreview} className="rounded border px-3 py-2 disabled:opacity-50">
+          <button type="submit" disabled={!state.canPreview} className={secondaryButton}>
             Проверить файл
           </button>
           {state.canCommit && (
-            <button type="button" onClick={state.commit} className="rounded bg-primary px-3 py-2 font-bold text-white">
+            <button type="button" onClick={state.commit} className={primaryButton}>
               Подтвердить импорт
             </button>
           )}

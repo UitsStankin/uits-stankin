@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { portalDateTime, portalMoment } from '@shared/lib/calendarTime';
+import { isIsoDate, isTime } from '@shared/lib/typedDate';
 import type { NotificationFrequency, UserEvent, UserEventRequest } from '@shared/types';
 
 /** Цвет нового события — `primary` портала, он же умолчание оригинала. */
@@ -51,7 +52,7 @@ export const eventSchema = z
       }
     }
 
-    if (values.startDate === '' || values.endDate === '') return;
+    if (!isIsoDate(values.startDate) || !isIsoDate(values.endDate)) return;
 
     if (values.endDate < values.startDate) {
       context.addIssue({
@@ -62,8 +63,8 @@ export const eventSchema = z
     } else if (
       !values.allDay &&
       values.endDate === values.startDate &&
-      values.startTime !== '' &&
-      values.endTime !== '' &&
+      isTime(values.startTime) &&
+      isTime(values.endTime) &&
       values.endTime < values.startTime
     ) {
       context.addIssue({
@@ -100,7 +101,7 @@ export const SERVER_FIELD_ALIASES: Readonly<Record<string, (typeof EVENT_FIELDS)
 
 /**
  * Начальные значения: правка существующего события или новое (`null`)
- * в день `day`.
+ * в день `day`, при клике по сетке — с часа `time`.
  *
  * Форма использует московские даты и время, как календарь.
  * У «весь день» время в событии — полночь, и показывать её незачем:
@@ -112,7 +113,7 @@ export const SERVER_FIELD_ALIASES: Readonly<Record<string, (typeof EVENT_FIELDS)
  * его не примет — форма не сохранилась бы, пока цвет не тронут.
  * Замену форма называет вслух (`isColorReplaced`).
  */
-export function eventToFormValues(event: UserEvent | null, day: Date): EventFormValues {
+export function eventToFormValues(event: UserEvent | null, day: Date, time?: string): EventFormValues {
   if (!event) {
     const date = portalDateTime(day).toPlainDate().toString();
     return {
@@ -120,8 +121,8 @@ export function eventToFormValues(event: UserEvent | null, day: Date): EventForm
       description: '',
       startDate: date,
       endDate: date,
-      startTime: DEFAULT_START_TIME,
-      endTime: DEFAULT_END_TIME,
+      startTime: time ?? DEFAULT_START_TIME,
+      endTime: time ? hourLater(time) : DEFAULT_END_TIME,
       allDay: false,
       color: DEFAULT_EVENT_COLOR,
       status: 'NOT_STARTED',
@@ -144,6 +145,11 @@ export function eventToFormValues(event: UserEvent | null, day: Date): EventForm
     status: event.status,
     assignedUserIds: event.assignedUsers.map(({ id }) => id),
   };
+}
+
+function hourLater(time: string): string {
+  const [hour, minute] = time.split(':');
+  return hour === '23' ? '23:59' : `${String(Number(hour) + 1).padStart(2, '0')}:${minute}`;
 }
 
 /** Цвет события в том виде, который примет сервер и покажет `<input type="color">`. */

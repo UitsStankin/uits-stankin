@@ -19,14 +19,14 @@ interface CorpSectionNavProps {
 export function CorpSectionNav({ sections }: CorpSectionNavProps) {
   return (
     <nav aria-label="Разделы личного кабинета" className="border-b border-default">
-      <ul className="flex flex-wrap justify-center gap-x-1">
+      <ul className="flex flex-wrap gap-x-1 *:first:-ml-2 sm:*:first:-ml-3">
         {sections.map(({ key, title, path, icon: Icon }) => (
           <li key={key}>
             <NavLink
               to={path}
               className={({ isActive }) =>
                 cn(
-                  '-mb-px flex h-12 items-center gap-2 border-b-2 px-3 text-base transition-colors',
+                  '-mb-px flex h-12 items-center gap-2 border-b-2 px-2 text-base transition-colors sm:px-3',
                   isActive
                     ? 'border-primary font-bold text-text-heading'
                     : 'border-transparent text-text-default hover:text-primary',

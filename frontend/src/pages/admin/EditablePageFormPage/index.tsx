@@ -7,6 +7,7 @@ import type { EditablePage } from '@shared/types';
 import Loader from '@shared/ui/Loader';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useEditablePageFormPage } from './model/useEditablePageFormPage';
 
@@ -42,7 +43,7 @@ export default function EditablePageFormPage() {
         {returnTo ? 'Вернуться на страницу' : 'К списку разделов'}
       </Link>
 
-      <h1 className="text-h4 text-text-heading">Правка раздела</h1>
+      <PageHeading>Правка раздела</PageHeading>
 
       {isLoading && <Loader />}
 

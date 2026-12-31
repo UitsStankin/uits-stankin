@@ -1,9 +1,10 @@
 import EditableSection from '@widgets/EditableSection';
 import Pagination from '@shared/ui/Pagination';
 import StatusBlock from '@shared/ui/StatusBlock';
-import { useUrlSearch } from '@shared/lib';
+import { useHiddenSearch } from '@shared/lib';
 import { SearchField } from '@shared/ui/SearchField';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { usePostgraduateList } from './model/usePostgraduateList';
 import { PostgraduateTable } from './ui/PostgraduateTable';
@@ -23,17 +24,13 @@ import { PostgraduateTableSkeleton } from './ui/PostgraduateTableSkeleton';
  * таблица — про текст. Поэтому и состояния у них раздельные — сбой одного
  * запроса не гасит то, что успешно приехало вторым. Общий скелет
  * на страницу выглядел бы честнее ровно до первой пятисотки.
- *
- * Ширина `max-w-6xl`, как у списков ППС и УВП, а не `max-w-4xl` разделов:
- * шесть колонок таблицы в комфортной для чтения текста ширине уезжают
- * в прокрутку уже на ноутбуке.
  */
 export default function PostgraduatePage() {
+  const { text, setText, clear, search, linkState } = useHiddenSearch();
   const {
     postgraduates,
     page,
     totalPages,
-    search,
     foundCount,
     firstRowNumber,
     isLoading,
@@ -47,15 +44,11 @@ export default function PostgraduatePage() {
     isOutOfRange,
     hrefForPage,
     hrefForAll,
-  } = usePostgraduateList();
-
-  // Поле и список читают один и тот же `?q=`, но с разной скоростью:
-  // список — то, что уже в адресе, поле — то, что набирают прямо сейчас.
-  const { text, setText, clear } = useUrlSearch();
+  } = usePostgraduateList(search);
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-gutter">
-      <h1 className="text-h4 text-text-heading">Аспирантура</h1>
+    <div className="flex w-full flex-col gap-gutter">
+      <PageHeading>Аспирантура</PageHeading>
 
       <EditableSection slug="scientific-activity-postgraduate" />
 
@@ -138,7 +131,7 @@ export default function PostgraduatePage() {
               firstRowNumber={firstRowNumber}
               isSwitching={isSwitching}
             />
-            <Pagination page={page} totalPages={totalPages} buildHref={hrefForPage} />
+            <Pagination page={page} totalPages={totalPages} buildHref={hrefForPage} linkState={linkState} />
           </>
         )}
       </section>

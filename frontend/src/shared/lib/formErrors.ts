@@ -23,19 +23,26 @@ export function applyFieldErrors<TFieldValues extends FieldValues>(
   setError: UseFormSetError<TFieldValues>,
 ): string[] {
   const homeless: string[] = [];
+  let shouldFocus = true;
 
   for (const [field, messages] of Object.entries(errors)) {
     if (messages.length === 0) continue;
 
     if ((knownFields as readonly string[]).includes(field)) {
-      setError(field as Path<TFieldValues>, {
-        // Тип `server` отличает серверную ошибку от результата zod-проверки:
-        // react-hook-form снимет её при следующей правке поля, как и свою.
-        type: 'server',
-        // Все сообщения, а не первое: порядок не гарантирован, и «первое»
-        // ничем не лучше остальных.
-        message: messages.join(' '),
-      });
+      setError(
+        field as Path<TFieldValues>,
+        {
+          // Тип `server` отличает серверную ошибку от результата zod-проверки:
+          // react-hook-form снимет её при следующей правке поля, как и свою.
+          type: 'server',
+          // Все сообщения, а не первое: порядок не гарантирован, и «первое»
+          // ничем не лучше остальных.
+          message: messages.join(' '),
+        },
+        // Поле с ошибкой может быть далеко за краем экрана.
+        { shouldFocus },
+      );
+      shouldFocus = false;
     } else {
       homeless.push(...messages);
     }

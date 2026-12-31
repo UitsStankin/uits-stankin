@@ -1,10 +1,10 @@
 import type { FormEventHandler } from 'react';
-import { LoaderCircle } from 'lucide-react';
+import { FormButtons } from '@shared/ui/FormButtons';
 import { DateInput, TimeInput } from '@shared/ui/DateInput';
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 
 import { EVENT_STATUS_LABELS } from '@entities/event';
-import { cn, errorId, hintId } from '@shared/lib';
+import { errorId, hintId } from '@shared/lib';
 import { CheckboxField, FieldShell, SelectField, TextAreaField, TextField } from '@shared/ui/FormFields';
 import type { EventPerson, EventStatus, UserDirectoryEntry } from '@shared/types';
 
@@ -70,14 +70,9 @@ export function EventForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      {formError && (
-        <p role="alert" className="rounded bg-danger/10 px-3 py-2 text-base text-danger">
-          {formError}
-        </p>
-      )}
-
       <TextField
         id="event-name"
+        isRequired
         label="Название"
         error={fieldErrors.name?.message}
         registration={register('name')}
@@ -94,32 +89,32 @@ export function EventForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Controller control={control} name="startDate" render={({ field }) => (
-          <FieldShell id="event-start-date" label="Дата начала" error={fieldErrors.startDate?.message}>
-            <DateInput id="event-start-date" {...field} onValueChange={field.onChange}
+          <FieldShell id="event-start-date" isRequired label="Дата начала" error={fieldErrors.startDate?.message}>
+            <DateInput id="event-start-date" aria-required {...field} onValueChange={field.onChange}
               aria-invalid={Boolean(fieldErrors.startDate)} aria-describedby={fieldErrors.startDate ? 'event-start-date-error' : undefined} />
           </FieldShell>
         )} />
 
         {!allDay && (
           <Controller control={control} name="startTime" render={({ field }) => (
-            <FieldShell id="event-start-time" label="Время начала" error={fieldErrors.startTime?.message}>
-              <TimeInput id="event-start-time" {...field} onValueChange={field.onChange}
+            <FieldShell id="event-start-time" isRequired label="Время начала" error={fieldErrors.startTime?.message}>
+              <TimeInput id="event-start-time" aria-required {...field} onValueChange={field.onChange}
                 aria-invalid={Boolean(fieldErrors.startTime)} aria-describedby={fieldErrors.startTime ? 'event-start-time-error' : undefined} />
             </FieldShell>
           )} />
         )}
 
         <Controller control={control} name="endDate" render={({ field }) => (
-          <FieldShell id="event-end-date" label="Дата окончания" error={fieldErrors.endDate?.message}>
-            <DateInput id="event-end-date" {...field} onValueChange={field.onChange}
+          <FieldShell id="event-end-date" isRequired label="Дата окончания" error={fieldErrors.endDate?.message}>
+            <DateInput id="event-end-date" aria-required {...field} onValueChange={field.onChange}
               aria-invalid={Boolean(fieldErrors.endDate)} aria-describedby={fieldErrors.endDate ? 'event-end-date-error' : undefined} />
           </FieldShell>
         )} />
 
         {!allDay && (
           <Controller control={control} name="endTime" render={({ field }) => (
-            <FieldShell id="event-end-time" label="Время окончания" error={fieldErrors.endTime?.message}>
-              <TimeInput id="event-end-time" {...field} onValueChange={field.onChange}
+            <FieldShell id="event-end-time" isRequired label="Время окончания" error={fieldErrors.endTime?.message}>
+              <TimeInput id="event-end-time" aria-required {...field} onValueChange={field.onChange}
                 aria-invalid={Boolean(fieldErrors.endTime)} aria-describedby={fieldErrors.endTime ? 'event-end-time-error' : undefined} />
             </FieldShell>
           )} />
@@ -177,33 +172,7 @@ export function EventForm({
         )}
       />
 
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={isPending}
-          className={cn(
-            'flex items-center justify-center gap-2 rounded bg-primary px-4 py-2.5',
-            'text-base font-bold text-white transition',
-            'hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          {isPending && <LoaderCircle size={18} className="animate-spin" aria-hidden />}
-          {isPending ? 'Сохраняем…' : submitLabel}
-        </button>
-
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isPending}
-          className={cn(
-            'rounded border border-default px-4 py-2.5 text-base font-bold text-text-heading',
-            'transition hover:border-primary hover:text-primary',
-            'disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          Отмена
-        </button>
-      </div>
+      <FormButtons submitLabel={submitLabel} error={formError} isPending={isPending} onCancel={onCancel} />
     </form>
   );
 }

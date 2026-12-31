@@ -1,29 +1,24 @@
 import { Link } from 'react-router';
 import { cn } from '@shared/lib/cn';
 
+import { DepartmentEmblem } from './DepartmentEmblem';
+
 interface LogoProps {
   className?: string;
+  /** Высота эмблемы; ширина считается сама. */
+  emblemClassName?: string;
 }
 
-/**
- * Логотип в шапке — текстовое «УИТС», как на действующем сайте.
- *
- * Эмблема кафедры (shared/assets/UITS.png) сюда не годится:
- * 3177x2160, а высота шапки 70px — подпись «Управление и информатика
- * в технических системах» в две строки капслоком там нечитаема.
- * На портале по той же причине стоит текст. Эмблема — в favicon (D-F1).
- */
-export function Logo({ className }: LogoProps) {
+/** Логотип кафедры — ссылка на главную. При скрытых изображениях остаётся слово. */
+export function Logo({ className, emblemClassName = 'h-12' }: LogoProps) {
   return (
     <Link
       to="/"
       aria-label="УИТС — на главную"
-      className={cn(
-        'text-2xl font-bold tracking-tight text-primary transition-colors hover:text-indigo',
-        className
-      )}
+      className={cn('flex items-center text-primary transition-opacity hover:opacity-80', className)}
     >
-      УИТС
+      <DepartmentEmblem className={cn('[html[data-hide-images]_&]:hidden', emblemClassName)} />
+      <span className="hidden text-[18px] font-bold sm:text-2xl [html[data-hide-images]_&]:inline">УИТС</span>
     </Link>
   );
 }

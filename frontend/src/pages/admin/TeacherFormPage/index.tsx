@@ -15,6 +15,7 @@ import ConfirmDialog from '@shared/ui/ConfirmDialog';
 import Loader from '@shared/ui/Loader';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useTeacherFormPage } from './model/useTeacherFormPage';
 import { ArchiveBar } from './ui/ArchiveBar';
@@ -59,9 +60,7 @@ export default function TeacherFormPage() {
         <ChevronLeft size={16} aria-hidden />К списку преподавателей
       </Link>
 
-      <h1 className="text-h4 text-text-heading">
-        {isNew ? 'Новая карточка преподавателя' : 'Правка карточки преподавателя'}
-      </h1>
+      <PageHeading>{isNew ? 'Новая карточка преподавателя' : 'Правка карточки преподавателя'}</PageHeading>
 
       {isLoading && <Loader />}
 

@@ -3,9 +3,9 @@ import { useQuery } from '@tanstack/react-query';
 import {
   type CalendarDay,
   type ExamDay,
-  calendarDayOf,
   examDays,
   teacherExamsQuery,
+  useToday,
 } from '@entities/schedule';
 import { isApiError } from '@shared/api';
 
@@ -33,6 +33,7 @@ export type TeacherExamsState = {
  * пересдачу, аудиторию, дату. Следующий импорт заменит её целиком.
  */
 export function useTeacherExams(teacherId: number | null): TeacherExamsState {
+  const today = useToday();
   const query = useQuery({
     ...teacherExamsQuery(teacherId ?? 0),
     enabled: teacherId !== null,
@@ -42,7 +43,7 @@ export function useTeacherExams(teacherId: number | null): TeacherExamsState {
 
   return {
     days: query.data ? examDays([query.data]) : [],
-    today: calendarDayOf(new Date()),
+    today,
     /** Запрос приостановлен: нет сети либо вкладка в фоне, показать нечего. */
     isOffline: query.isPaused && query.data === undefined,
     isError: query.isError && !isNotFound,

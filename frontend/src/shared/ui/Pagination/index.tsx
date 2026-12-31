@@ -16,6 +16,8 @@ interface PaginationProps {
    * и у ленты новостей оно одно, а у списка с фильтрами будет другое.
    */
   buildHref: (page: number) => string;
+  /** Состояние истории для ссылок — см. `useHiddenSearch`. */
+  linkState?: unknown;
   className?: string;
 }
 
@@ -30,7 +32,7 @@ interface PaginationProps {
  * со спринговой пагинацией приходят преподаватели, конференции, достижения
  * и публикации (FRONTEND_BACKLOG, блок 2).
  */
-export default function Pagination({ page, totalPages, buildHref, className }: PaginationProps) {
+export default function Pagination({ page, totalPages, buildHref, linkState, className }: PaginationProps) {
   // Одна страница — это не «пагинатор из одной кнопки», а его отсутствие.
   if (totalPages <= 1) return null;
 
@@ -40,6 +42,7 @@ export default function Pagination({ page, totalPages, buildHref, className }: P
         <li>
           <Arrow
             href={buildHref(page - 1)}
+            state={linkState}
             disabled={page <= 1}
             label="Предыдущая страница"
             icon={<ChevronLeft size={16} aria-hidden />}
@@ -64,6 +67,7 @@ export default function Pagination({ page, totalPages, buildHref, className }: P
               ) : (
                 <Link
                   to={buildHref(slot)}
+                  state={linkState}
                   aria-label={`Страница ${slot}`}
                   className={cn(slotClass, 'bg-white text-text-default hover:bg-secondary')}
                 >
@@ -77,6 +81,7 @@ export default function Pagination({ page, totalPages, buildHref, className }: P
         <li>
           <Arrow
             href={buildHref(page + 1)}
+            state={linkState}
             disabled={page >= totalPages}
             label="Следующая страница"
             icon={<ChevronRight size={16} aria-hidden />}
@@ -97,11 +102,13 @@ const slotClass =
  */
 function Arrow({
   href,
+  state,
   disabled,
   label,
   icon,
 }: {
   href: string;
+  state: unknown;
   disabled: boolean;
   label: string;
   icon: ReactNode;
@@ -117,6 +124,7 @@ function Arrow({
   return (
     <Link
       to={href}
+      state={state}
       aria-label={label}
       className={cn(slotClass, 'bg-white text-text-default hover:bg-secondary')}
     >

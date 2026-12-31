@@ -95,7 +95,14 @@ const LESSONS = {
       name: "Компьютерные сети",
       subgroup: "А",
       cabinet: "302",
-      dates: SPRING,
+      dates: [
+        {
+          id: 2,
+          startDate: "18.03",
+          endDate: "29.04",
+          alternativelyPeriod: false,
+        },
+      ],
     }),
   ],
   3: [
@@ -304,24 +311,54 @@ describe("ScheduleSummaryPage (F-57)", () => {
   });
 
   it("на пустой неделе называет ближайшую неделю с парами", async () => {
-    setToday(2025, 11, 12);
+    setToday(2026, 11, 12);
     renderPage();
 
-    // Год — текущий (2025), правило оригинала: весна ложится на 2025-й
-    // и в ноябре уже позади.
     expect(
       await screen.findByText(
-        /На этой неделе пар нет\. Последние были — 21–26 апреля 2025 г\./,
+        /На этой неделе пар нет\. Последние были — 27 апреля – 2 мая 2026 г\./,
       ),
     ).toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole("button", { name: "Показать эту неделю" }),
+      screen.getByRole("button", { name: "Перейти к 27 апреля – 2 мая 2026" }),
     );
 
-    expect(screen.getByText("21–26 апреля 2025 г.")).toBeInTheDocument();
+    expect(screen.getByText("27 апреля – 2 мая 2026 г.")).toBeInTheDocument();
     expect(
-      screen.getByRole("region", { name: "Понедельник, 21 апреля" }),
+      screen.getByRole("region", { name: "Понедельник, 27 апреля" }),
     ).toBeInTheDocument();
+  });
+
+  it("держит неделю и галочку в адресе и передаёт неделю карточке", async () => {
+    setToday(2026, 3, 18);
+    renderPage();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Следующая" }));
+    fireEvent.click(screen.getByRole("button", { name: "Следующая" }));
+    fireEvent.click(
+      screen.getByRole("checkbox", { name: "Только с аудиторией" }),
+    );
+
+    expect(screen.getByText("30 марта – 4 апреля 2026 г.")).toBeInTheDocument();
+    expect(locationSearch()).toBe("?week=2026-03-30&cabinet=1");
+    expect(
+      screen.getAllByRole("link", { name: /Абрамов/ })[0],
+    ).toHaveAttribute("href", "/about/employee/teachers/1?week=2026-03-30");
+
+    fireEvent.click(screen.getByRole("button", { name: "Текущая неделя" }));
+    expect(locationSearch()).toBe("?cabinet=1");
+  });
+
+  it("открывает неделю из адреса, а мусор в нём считает текущей", async () => {
+    setToday(2026, 3, 18);
+    const { unmount } = renderPage(`${ROUTE}?week=2026-04-01`);
+    expect(
+      await screen.findByText("30 марта – 4 апреля 2026 г."),
+    ).toBeInTheDocument();
+    unmount();
+
+    renderPage(`${ROUTE}?week=апрель`);
+    expect(await screen.findByText("16–21 марта 2026 г.")).toBeInTheDocument();
   });
 
   it("без загруженных расписаний говорит об этом и не рисует выбор", async () => {

@@ -3,6 +3,7 @@ import { LOGIN_ROUTE } from '@shared/config/routes';
 
 import { router } from '../routes';
 import { queryClient } from './queryClient';
+import { bindSessionToCache } from './sessionCache';
 
 /**
  * Связывает api-клиент с приложением: объясняет ему, что делать,
@@ -29,6 +30,8 @@ import { queryClient } from './queryClient';
  * на самом первом запросе.
  */
 export function setupApi(): void {
+  bindSessionToCache(queryClient);
+
   setUnauthorizedHandler(() => {
     queryClient.clear();
 

@@ -2,6 +2,7 @@ import DataTable from '@shared/ui/DataTable';
 import Pagination from '@shared/ui/Pagination';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useEditablePagesAdmin } from './model/useEditablePagesAdmin';
 import { editablePageColumns } from './ui/editablePageColumns';
@@ -33,7 +34,7 @@ export default function AdminEditablePagesPage() {
 
   return (
     <div className="flex flex-col gap-gutter">
-      <h1 className="text-h4 text-text-heading">Разделы сайта</h1>
+      <PageHeading>Разделы сайта</PageHeading>
 
       <p className="max-w-prose text-base text-text-muted">
         Здесь можно редактировать или очищать текст разделов, в том числе контакты

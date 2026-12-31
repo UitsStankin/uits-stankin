@@ -8,6 +8,7 @@ import Pagination from '@shared/ui/Pagination';
 import { SearchField } from '@shared/ui/SearchField';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { usePostgraduatesAdmin } from './model/usePostgraduatesAdmin';
 import { postgraduateColumns } from './ui/postgraduateColumns';
@@ -26,7 +27,7 @@ export default function PostgraduatesPage() {
   return (
     <div className="flex flex-col gap-gutter">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h4 text-text-heading">Аспирантура</h1>
+        <PageHeading>Аспирантура</PageHeading>
 
         {/* Ссылка, а не кнопка: заведение новой записи — это переход
             на свой адрес, и открыть его в новой вкладке должно быть можно. */}

@@ -1,4 +1,4 @@
-import ConfirmDialog from '@shared/ui/ConfirmDialog';
+import LeaveDialog from '@shared/ui/LeaveDialog';
 
 import { useLeaveGuard } from './model/useLeaveGuard';
 
@@ -17,13 +17,5 @@ export default function UnsavedChangesGuard() {
 
   if (!isAsking) return null;
 
-  return (
-    <ConfirmDialog
-      title="Уйти без сохранения?"
-      description="Несохранённые изменения в форме пропадут."
-      confirmLabel="Уйти"
-      onConfirm={leave}
-      onCancel={stay}
-    />
-  );
+  return <LeaveDialog onStay={stay} onLeave={leave} />;
 }

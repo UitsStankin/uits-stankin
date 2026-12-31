@@ -11,4 +11,8 @@ export interface EventCalendarProps {
   anchor: Date;
   items: readonly CalendarItem[];
   onItemClick: (id: number) => void;
+  /** Клик по дню или часу сетки: московские `ГГГГ-ММ-ДД` и `ЧЧ:ММ`. */
+  onSlotClick: (date: string, time?: string) => void;
+  /** «Ещё N» на телефоне: список дня вместо окошка, которое шире экрана. */
+  onDayOpen: (date: Date) => void;
 }

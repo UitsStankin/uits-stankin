@@ -17,6 +17,30 @@ export const publicationsQuery = (params: Filters) => queryOptions({
     (await api.get<Page<Publication>>(publicPath, { params, signal })).data,
 });
 
+const MAX_PAGE_SIZE = 100;
+/** Поиск ждёт внешнюю службу, обычных пятнадцати секунд ей не хватает. */
+const SCHOLAR_TIMEOUT = 60_000;
+
+/**
+ * Все публикации, где среди авторов встречается фамилия. Чьи они на самом
+ * деле, решает `isAuthor`: сервер ищет подстроку, а авторы записаны
+ * с инициалами.
+ */
+export const publicationsBySurnameQuery = (surname: string) => queryOptions({
+  queryKey: [...publicationsKey, 'by-surname', surname],
+  queryFn: async ({ signal }) => {
+    const found: Publication[] = [];
+    for (let page = 0, totalPages = 1; page < totalPages; page += 1) {
+      const { data } = await api.get<Page<Publication>>(publicPath, {
+        params: { page, size: MAX_PAGE_SIZE, author: surname }, signal,
+      });
+      found.push(...data.content);
+      totalPages = data.totalPages;
+    }
+    return found;
+  },
+});
+
 export const publicationQuery = (id: number) => queryOptions({
   queryKey: [...publicationsKey, 'detail', id],
   queryFn: async ({ signal }) =>
@@ -40,7 +64,9 @@ export const scholarQuery = (q: string, page: number) => queryOptions({
   refetchOnReconnect: false,
   staleTime: 60_000,
   queryFn: async ({ signal }) =>
-    (await api.get<ScholarResult[]>(`${writePath}/scholar`, { params: { q, page }, signal })).data,
+    (await api.get<ScholarResult[]>(`${writePath}/scholar`, {
+      params: { q, page }, signal, timeout: SCHOLAR_TIMEOUT,
+    })).data,
 });
 
 export async function savePublication(id: number | null, body: PublicationInput) {
@@ -62,6 +88,8 @@ export async function saveTag(id: number | null, name: string) {
 export async function deleteTag(id: number) {
   await api.delete(`/api/tags/${id}`);
 }
+
+export { isAuthor } from './lib/isAuthor';
 
 export function publicationSource(value: string | null) {
   const source = value?.trim();

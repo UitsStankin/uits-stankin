@@ -304,6 +304,28 @@ describe('CalendarPage, правка', () => {
     expect(form.getByLabelText('Дата начала')).toHaveValue('01.12.2026');
   });
 
+  it('оставляет сетку на экране, пока едет соседний месяц', async () => {
+    renderEditable();
+    await screen.findByText('Заседание кафедры');
+    fireEvent.click(screen.getByRole('button', { name: 'Следующий месяц' }));
+
+    expect(screen.getByText('Загружаем события…')).toBeInTheDocument();
+    expect(document.querySelector('[data-date="2026-12-10"]')).toBeInTheDocument();
+  });
+
+  it('называет только неверную дату, без ложного «раньше начала»', async () => {
+    renderEditable();
+    await screen.findByText('Заседание кафедры');
+    fireEvent.click(screen.getByRole('button', { name: 'Создать событие' }));
+    const form = within(await screen.findByRole('dialog', { name: 'Новое событие' }));
+    fireEvent.change(form.getByLabelText('Название'), { target: { value: 'Совет' } });
+    fireEvent.change(form.getByLabelText('Дата начала'), { target: { value: '31.02.2027' } });
+    fireEvent.click(form.getByRole('button', { name: 'Создать' }));
+
+    expect(await form.findByText('Введите дату в формате ДД.ММ.ГГГГ')).toBeInTheDocument();
+    expect(form.queryByText('Дата окончания раньше даты начала')).not.toBeInTheDocument();
+  });
+
   it('«весь день» прячет время и уходит двумя полуночами, конец включительно', async () => {
     const bodies = captureBodies('post', EVENTS);
     renderEditable();

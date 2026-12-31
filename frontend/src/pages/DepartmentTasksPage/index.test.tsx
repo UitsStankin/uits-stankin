@@ -1,23 +1,29 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { http } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { clearSession } from '@shared/api';
-import { makeProfile } from '@shared/api/mocks';
+import { makeProfile, problemResponse } from '@shared/api/mocks';
 import { departmentTaskHandlers, makeDepartmentTask } from '@shared/api/mocks/departmentTasks';
 import { server } from '@shared/api/mocks/server';
+import { useToastStore } from '@shared/store';
+import ToastViewport from '@shared/ui/Toast';
 import { renderWithProviders } from '@/test/render';
 import { signInAs } from '@/test/session';
 
 import DepartmentTasksPage from './index';
 
 function renderTasks(profile = makeProfile({ id: 2 })) {
-  return renderWithProviders(<DepartmentTasksPage />, {
+  return renderWithProviders(<><DepartmentTasksPage /><ToastViewport /></>, {
     route: '/corp/tasks',
     queryClient: signInAs(profile),
   });
 }
 
-afterEach(() => clearSession());
+afterEach(() => {
+  clearSession();
+  useToastStore.setState({ toasts: [] });
+});
 
 describe('Задачи кафедры', () => {
   it('сотрудник берёт чужую задачу в работу и завершает своё назначение', async () => {
@@ -99,4 +105,71 @@ describe('Задачи кафедры', () => {
     expect(within(row).getByText('Просрочена')).toBeVisible();
   });
 
+  it('показывает ошибку у того поля, где она допущена, и ничего не отправляет', async () => {
+    server.use(...departmentTaskHandlers([]));
+    renderTasks(makeProfile({ id: 1, moderator: true }));
+    fireEvent.click(screen.getByRole('button', { name: 'Создать задачу' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Новая задача' }));
+    fireEvent.change(dialog.getByLabelText('Название'), { target: { value: 'Отчёт' } });
+    fireEvent.change(dialog.getByLabelText('Дата начала'), { target: { value: '31.02.2027' } });
+    fireEvent.click(dialog.getByRole('button', { name: 'Сохранить задачу' }));
+
+    expect(dialog.getByLabelText('Дата начала')).toHaveAccessibleDescription('Введите дату в формате ДД.ММ.ГГГГ');
+    expect(dialog.getByLabelText('Дата начала')).toHaveFocus();
+    expect(dialog.getByLabelText('Срок')).toBeValid();
+
+    fireEvent.click(dialog.getByRole('button', { name: 'Отмена' }));
+    expect(screen.getByRole('dialog', { name: 'Уйти без сохранения?' })).toBeInTheDocument();
+  });
+
+  it('у просроченной задачи виден и её статус', async () => {
+    server.use(...departmentTaskHandlers([
+      makeDepartmentTask({ startDate: '2020-01-10', dueDate: '2020-01-12', status: 'IN_PROGRESS' }),
+    ]));
+    renderTasks();
+
+    const card = within(await screen.findByRole('article'));
+    expect(card.getByText('Просрочена')).toBeVisible();
+    expect(card.getByText('В работе')).toBeVisible();
+  });
+
+  it('стрелки в списке статусов отправляют только итоговый выбор', async () => {
+    server.use(...departmentTaskHandlers([makeDepartmentTask()]));
+    const sent: unknown[] = [];
+    server.use(http.patch('*/api/tasks/:id/status', async ({ request }) => {
+      sent.push(await request.clone().json());
+    }));
+    renderTasks(makeProfile({ id: 1, moderator: true }));
+    const status = await screen.findByLabelText('Общий статус');
+    status.focus();
+
+    for (const value of ['IN_PROGRESS', 'DONE']) {
+      fireEvent.keyDown(status, { key: 'ArrowDown' });
+      fireEvent.change(status, { target: { value } });
+    }
+    expect(status).toHaveValue('DONE');
+    fireEvent.keyDown(status, { key: 'Enter' });
+
+    await waitFor(() => expect(sent).toEqual([{ status: 'DONE' }]));
+    expect(status).toHaveFocus();
+  });
+
+  it('сообщает исход уведомлением', async () => {
+    server.use(...departmentTaskHandlers([makeDepartmentTask()]));
+    renderTasks(makeProfile({ id: 1, moderator: true }));
+    fireEvent.change(await screen.findByLabelText('Общий статус'), { target: { value: 'ARCHIVED' } });
+    expect(await screen.findByText('Задача «Проверить список учебных групп» перенесена в архив')).toBeInTheDocument();
+  });
+
+  it('отказ статуса — тоже уведомлением', async () => {
+    server.use(...departmentTaskHandlers([makeDepartmentTask()]));
+    server.use(http.patch('*/api/tasks/:id/status', () =>
+      problemResponse(403, { title: 'Forbidden', detail: 'Менять статус может автор задачи.', instance: '/api/tasks/1' })));
+    renderTasks(makeProfile({ id: 1, moderator: true }));
+    fireEvent.change(await screen.findByLabelText('Общий статус'), { target: { value: 'DONE' } });
+
+    const alert = await screen.findByText(/Менять статус может автор|Недостаточно прав/);
+    expect(alert).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText('Общий статус')).toHaveValue('OPEN'));
+  });
 });

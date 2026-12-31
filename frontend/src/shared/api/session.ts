@@ -1,3 +1,5 @@
+import { safeStorage } from '@shared/lib/safeStorage';
+
 /**
  * Сессия вкладки — единственное место, которое знает, где лежит access-токен
  * и откуда известно, что вход вообще был.
@@ -38,10 +40,17 @@ const SESSION_KEY = 'session';
 let accessToken: string | null = null;
 
 /**
+ * Сессия закончилась, пока в форме лежит несохранённое. Экран остаётся
+ * на месте до повторного входа: уйти на форму входа значило бы потерять
+ * введённое.
+ */
+let isSuspended = false;
+
+/**
  * Копия признака в памяти. `useSyncExternalStore` дёргает снимок на каждый
  * рендер, и поход в `localStorage` за одним и тем же значением там лишний.
  */
-let hasSessionHint = localStorage.getItem(SESSION_KEY) !== null;
+let hasSessionHint = safeStorage.get(SESSION_KEY) !== null;
 
 export function getAccessToken(): string | null {
   return accessToken;
@@ -57,14 +66,19 @@ export function hasSession(): boolean {
   return accessToken !== null || hasSessionHint;
 }
 
+export function isSessionSuspended(): boolean {
+  return isSuspended;
+}
+
 /** Запомнить свежий токен: и после входа, и после каждого обмена. */
 export function setAccessToken(token: string): void {
   accessToken = token;
+  isSuspended = false;
 
   // Признак поднимается один раз за сессию: перезапись тем же значением
   // ничего не меняет, но будит соседние вкладки событием `storage`.
   if (!hasSessionHint) {
-    localStorage.setItem(SESSION_KEY, '1');
+    safeStorage.set(SESSION_KEY, '1');
     hasSessionHint = true;
   }
 
@@ -73,9 +87,19 @@ export function setAccessToken(token: string): void {
 
 /** Забыть сессию целиком: выход, протухший refresh, отказ в правах. */
 export function clearSession(): void {
+  forget(false);
+}
+
+/** Сессии больше нет, но экран с несохранённой формой надо удержать. */
+export function suspendSession(): void {
+  forget(true);
+}
+
+function forget(keepScreen: boolean): void {
   accessToken = null;
   hasSessionHint = false;
-  localStorage.removeItem(SESSION_KEY);
+  isSuspended = keepScreen;
+  safeStorage.remove(SESSION_KEY);
   notify();
 }
 
@@ -105,7 +129,7 @@ function handleStorageEvent(event: StorageEvent): void {
   // `key === null` — в соседней вкладке позвали `localStorage.clear()`.
   if (event.key !== SESSION_KEY && event.key !== null) return;
 
-  const hint = localStorage.getItem(SESSION_KEY) !== null;
+  const hint = safeStorage.get(SESSION_KEY) !== null;
   if (hint === hasSessionHint) return;
 
   hasSessionHint = hint;

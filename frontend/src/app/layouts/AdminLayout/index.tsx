@@ -20,7 +20,7 @@ export default function AdminLayout() {
   const sections = useAdminSections();
 
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-gutter lg:flex-row">
+    <div className="ym-hide-content flex w-full flex-col gap-gutter lg:flex-row">
       <AdminSectionNav sections={sections} />
 
       {/* `min-w-0` — не украшение: без него широкая таблица растягивает

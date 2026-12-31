@@ -22,7 +22,6 @@ export {
 export {
   type CalendarDay,
   calendarDay,
-  calendarDayOf,
   formatDayMonth,
   formatDayMonthYear,
   formatWeekRange,
@@ -48,7 +47,9 @@ export {
 export {
   type NearestWeekHint,
   type ScheduleWeekState,
+  WEEK_PARAM,
   useScheduleWeek,
 } from './model/useScheduleWeek';
+export { useToday } from './model/useToday';
 export { ExamDayCard } from './ui/ExamDayCard';
 export { NearestWeekNotice, WeekNavigation } from './ui/WeekNavigation';

@@ -38,6 +38,9 @@ export default function Navbar({ items = NAVIGATION, className }: NavbarProps) {
 
   // Десктоп: цепочка раскрытых разделов + задержки наведения.
   const { openPath, isOpen, setOpenAt, closeAll, containerRef } = useNavMenu();
+  // Раздел, который открыла мышь. Клик по нему закрепляет меню, а не
+  // закрывает: человек навёл, увидел список и нажал, чтобы открыть.
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const { schedule, cancel } = useHoverIntent();
 
   // Мобильное: множество раскрытых групп + сама выдвижная панель.
@@ -79,9 +82,15 @@ export default function Navbar({ items = NAVIGATION, className }: NavbarProps) {
         isActive={containsActivePath(node.children, pathname)}
         onToggle={() => {
           cancel();
-          setOpenAt(depth, opened ? null : node.key);
+          setOpenAt(depth, opened && hoveredKey !== node.key ? null : node.key);
+          setHoveredKey(null);
         }}
-        onPointerEnter={() => schedule(() => setOpenAt(depth, node.key))}
+        onPointerEnter={() =>
+          schedule(() => {
+            if (!opened) setHoveredKey(node.key);
+            setOpenAt(depth, node.key);
+          })
+        }
         onPointerLeave={() => schedule(() => setOpenAt(depth, null))}
         onEscape={() => {
           cancel();
@@ -103,6 +112,7 @@ export default function Navbar({ items = NAVIGATION, className }: NavbarProps) {
           // depth+1: в мобильной панели даже верхний уровень — это список,
           // а не строка навбара, поэтому стиль всегда «внутри панели».
           depth={depth + 1}
+          indent={depth}
           onNavigate={drawer.close}
         />
       );
@@ -127,7 +137,7 @@ export default function Navbar({ items = NAVIGATION, className }: NavbarProps) {
   // как и в оригинале.
   if (!isDesktop) {
     return (
-      <MobileNavPanel isOpen={drawer.isOpen} onClose={drawer.close}>
+      <MobileNavPanel isOpen={drawer.isOpen} onClose={drawer.close} panelRef={drawer.panelRef}>
         {items.map((item) => renderMobileNode(item, 0))}
       </MobileNavPanel>
     );
@@ -139,11 +149,12 @@ export default function Navbar({ items = NAVIGATION, className }: NavbarProps) {
       aria-label="Основная навигация"
       className={cn(
         // $header-navbar-height: 4.375rem — те же 70px, что и у шапки
-        'h-header bg-white',
+        'min-h-header bg-white px-gutter',
         className
       )}
     >
-      <ul className="mx-auto flex h-full max-w-screen-xxl items-center px-gutter">
+      {/* Отступ первого пункта вынесен за край: его значок встаёт под логотип. */}
+      <ul className="mx-auto flex min-h-header max-w-7xl flex-wrap items-center *:first:-ml-3">
         {items.map((item) => renderDesktopNode(item, 0))}
       </ul>
     </nav>

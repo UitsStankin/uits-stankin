@@ -39,8 +39,16 @@ export function useNavMenu() {
     const handlePointerDown = (event: PointerEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) closeAll();
     };
+    // Меню, открытое мышью, фокуса не держит, и своей клавиши у него нет.
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !containerRef.current?.contains(document.activeElement)) closeAll();
+    };
     document.addEventListener('pointerdown', handlePointerDown);
-    return () => document.removeEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, [openPath.length, closeAll]);
 
   return { openPath, isOpen, setOpenAt, closeAll, containerRef };

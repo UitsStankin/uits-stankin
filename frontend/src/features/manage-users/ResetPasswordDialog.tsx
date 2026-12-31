@@ -1,5 +1,5 @@
 import type { AdminUser } from '@shared/types';
-import Modal from '@shared/ui/Modal';
+import FormModal from '@shared/ui/FormModal';
 
 import { useResetPasswordForm } from './model/useResetPasswordForm';
 import { ResetPasswordForm } from './ui/ResetPasswordForm';
@@ -14,15 +14,17 @@ export function ResetPasswordDialog({ user, onClose }: ResetPasswordDialogProps)
   const form = useResetPasswordForm(user, onClose);
 
   return (
-    <Modal title={`Новый пароль для «${user.username}»`} onClose={onClose} isBusy={form.isPending}>
-      <ResetPasswordForm
-        register={form.register}
-        onSubmit={form.onSubmit}
-        onCancel={onClose}
-        fieldErrors={form.fieldErrors}
-        formError={form.formError}
-        isPending={form.isPending}
-      />
-    </Modal>
+    <FormModal title={`Новый пароль для «${user.username}»`} onClose={onClose} isBusy={form.isPending}>
+      {(requestClose) => (
+        <ResetPasswordForm
+          register={form.register}
+          onSubmit={form.onSubmit}
+          onCancel={requestClose}
+          fieldErrors={form.fieldErrors}
+          formError={form.formError}
+          isPending={form.isPending}
+        />
+      )}
+    </FormModal>
   );
 }

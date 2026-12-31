@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { isIsoDate } from '@shared/lib/typedDate';
 import type { Conference, ConferenceRequest } from '@shared/types';
 
 /**
@@ -72,7 +73,11 @@ export const conferenceSchema = z
           message: 'Время начала указано без даты начала',
         });
       }
-    } else if (values.endDate !== '' && values.endDate < values.startDate) {
+    } else if (
+      isIsoDate(values.startDate) &&
+      isIsoDate(values.endDate) &&
+      values.endDate < values.startDate
+    ) {
       context.addIssue({
         code: 'custom',
         path: ['endDate'],

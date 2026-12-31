@@ -1,10 +1,11 @@
-import { Select } from '@shared/ui/Controls';
 import type { TaskChange } from '@entities/department-task';
 import { accountName } from '@shared/lib';
+import { dangerButton, primaryButton, secondaryButton } from '@shared/ui/buttonClass';
 import Markdown from '@shared/ui/Markdown';
-import type { DepartmentTask, PersonalTaskStatus, TaskStatus } from '@shared/types/departmentTask.types';
+import type { DepartmentTask } from '@shared/types/departmentTask.types';
 
-import { allStatuses, statusLabels, taskAppearance, taskPermissions, workStatuses } from '../lib/tasks';
+import { allStatuses, isOverdue, statusLabels, taskPermissions, taskTones, workStatuses } from '../lib/tasks';
+import { StatusSelect } from './StatusSelect';
 
 type Props = {
   task: DepartmentTask;
@@ -12,7 +13,7 @@ type Props = {
   today: string;
   canManage: boolean;
   busy: boolean;
-  onChange: (change: TaskChange) => void;
+  onChange: (change: TaskChange) => Promise<void>;
   onEdit: (task: DepartmentTask) => void;
   onDelete: (task: DepartmentTask) => void;
 };
@@ -20,15 +21,17 @@ type Props = {
 const priorityLabels = { LOW: 'Низкий', NORMAL: 'Обычный', HIGH: 'Высокий' } as const;
 
 export function TaskCard({ task, today, userId, canManage, busy, onChange, onEdit, onDelete }: Props) {
-  const tone = taskAppearance(task, today);
   const permissions = taskPermissions(task, userId, canManage);
   const done = task.assignees.filter(({ status }) => status === 'DONE').length;
 
   return (
-    <article className="grid gap-3 rounded bg-white p-4 shadow-sm">
+    <article className="grid grid-cols-[minmax(0,1fr)] gap-3 break-words rounded bg-white p-4 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h2 className="text-lg font-bold text-text-heading">{task.title}</h2>
-        <span className={`rounded-full px-2 py-1 text-sm ${tone.badge}`}>{tone.label}</span>
+        <h2 className="min-w-0 text-h5 text-text-heading">{task.title}</h2>
+        <span className="flex flex-wrap gap-1">
+          {isOverdue(task, today) && <Badge {...taskTones.overdue} />}
+          <Badge {...taskTones[task.status]} />
+        </span>
       </div>
       <p className="text-sm">
         <time dateTime={task.startDate}>{task.startDate.split('-').reverse().join('.')}</time>
@@ -50,35 +53,28 @@ export function TaskCard({ task, today, userId, canManage, busy, onChange, onEdi
       </details>}
       <div className="flex flex-wrap items-end gap-3">
         {permissions.canClaim && (
-          <button type="button" disabled={busy} className="rounded bg-primary px-3 py-2 text-white disabled:opacity-50"
-            onClick={() => onChange({ type: 'claim', id: task.id })}>Взять в работу</button>
+          <button type="button" disabled={busy} className={primaryButton}
+            onClick={() => void onChange({ type: 'claim', id: task.id })}>Взять в работу</button>
         )}
         {permissions.personalStatus && (
-          <label className="grid gap-1 text-sm">
-            Мой статус
-            <Select disabled={busy} value={permissions.personalStatus}
-              onChange={(event) => onChange({ type: 'my-status', id: task.id, status: event.target.value as PersonalTaskStatus })}>
-              {workStatuses.map((status) => <option key={status} value={status}>{statusLabels[status]}</option>)}
-            </Select>
-          </label>
+          <StatusSelect label="Мой статус" value={permissions.personalStatus} options={workStatuses} isBusy={busy}
+            onCommit={(status) => onChange({ type: 'my-status', id: task.id, status })} />
         )}
         {permissions.canChangeStatus && (
-          <label className="grid gap-1 text-sm">
-            Общий статус
-            <Select disabled={busy} value={task.status}
-              onChange={(event) => onChange({ type: 'status', id: task.id, status: event.target.value as TaskStatus })}>
-              {(permissions.canEdit ? allStatuses : workStatuses).map((status) =>
-                <option key={status} value={status}>{statusLabels[status]}</option>)}
-            </Select>
-          </label>
+          <StatusSelect label="Общий статус" value={task.status} options={permissions.canEdit ? allStatuses : workStatuses}
+            isBusy={busy} onCommit={(status) => onChange({ type: 'status', id: task.id, status })} />
         )}
         {permissions.canEdit && (
           <>
-            <button type="button" disabled={busy} className="rounded border px-3 py-2" onClick={() => onEdit(task)}>Изменить</button>
-            <button type="button" disabled={busy} className="rounded border px-3 py-2 text-danger" onClick={() => onDelete(task)}>Удалить</button>
+            <button type="button" disabled={busy} className={secondaryButton} onClick={() => onEdit(task)}>Изменить</button>
+            <button type="button" disabled={busy} className={dangerButton} onClick={() => onDelete(task)}>Удалить</button>
           </>
         )}
       </div>
     </article>
   );
+}
+
+function Badge({ label, badge }: { label: string; badge: string }) {
+  return <span className={`rounded-full px-2 py-1 text-sm ${badge}`}>{label}</span>;
 }

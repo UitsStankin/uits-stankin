@@ -52,8 +52,9 @@
 **Админка:** не отдельное приложение, а CRUD-экраны в том же React под ролями ADMIN/MODERATOR.
 Это замена Django Admin, которого в новом стеке нет вообще — самый большой недооценённый кусок работы.
 
-**Технически:** модульный монолит на Spring Boot (11 модулей) + один Python-микросервис,
-который разбирает PDF расписаний и Excel-ведомости. Один VPS, docker compose, CI в GitHub Actions.
+**Технически:** модульный монолит на Spring Boot (12 модулей) + один Python-микросервис,
+который разбирает PDF расписаний, Excel-ведомости и списки сотрудников. Один сервер,
+docker compose, CI в GitHub Actions. Обзор системы без погружения в код — [SYSTEM.md](SYSTEM.md).
 
 ### Где мы сейчас
 
@@ -78,10 +79,9 @@ rich-text, владение объектом против роли, состав
 
 Фронтенд ходит на этот API; что из публичных страниц и админки уже перенесено —
 в [FRONTEND_BACKLOG.md](FRONTEND_BACKLOG.md), устройство фронта — §9.
-Старый продовый VPS умер 2026-07-21. С 2026-10-16 работает новый стенд —
-`https://168-113-168-29.sslip.io`: деплой из `main`, TLS, ночные бэкапы с зашифрованной копией
-в облаке; реальных пользователей и данных нет. Как он устроен и что на нём не сделано —
-[DEPLOY.md](DEPLOY.md).
+С 2026-12-21 портал работает на сервере СТАНКИНа по адресу `https://uits.stankin.ru`: деплой
+из `main`, TLS, ночные бэкапы. Как сервер устроен и чего на нём не хватает —
+[SERVER.md](SERVER.md), порядок работ с ним — [DEPLOY.md](DEPLOY.md).
 
 ---
 
@@ -91,9 +91,10 @@ rich-text, владение объектом против роли, состав
 uits-stankin/
 ├── backend/           Spring Boot, Java 21, Gradle (Kotlin DSL) — основной модульный монолит
 ├── schedule-service/  Python 3.13 + FastAPI + pdfplumber и openpyxl: разбор PDF расписаний
-│                      и .xlsx-ведомостей, POST /parse, /parse-exams и /parse-gradesheet
+│                      и таблиц, POST /parse, /parse-exams, /parse-gradesheet и /parse-staff
 ├── frontend/          React 19 + Vite 8 + Tailwind 4, раскладка FSD, см. §9
-├── docs/              этот файл + ARCHITECTURE / MIGRATION / IMPLEMENTATION / BACKLOG / API
+├── docs/              этот файл + SYSTEM / SERVER / DEPLOY / ADMIN_GUIDE / ARCHITECTURE /
+│                      MIGRATION / IMPLEMENTATION / BACKLOG / API
 └── .github/           workflows: тесты бэкенда, микросервиса и фронтенда, сборка
                        образа, деплой, отправка дерева зависимостей в граф GitHub;
                        dependabot.yml — еженедельные обновления и алерты (T-54f)
@@ -119,7 +120,8 @@ backend/src/main/java/ru/stankin/uits/
     ├── schedule/      расписание пар и экзаменов, импорт из PDF
     ├── students/      аспирантура (и Student как справочник)
     ├── publications/  научные публикации, теги, поиск в Google Scholar
-    ├── events/        календарь событий: владелец, назначенные, напоминания
+    ├── events/        календарь событий: владелец, назначенные
+    ├── tasks/         задачи кафедры: исполнители, личные и общий статусы
     └── gradesheets/   ведомости: импорт Excel-книги, чтение для админки
 ```
 

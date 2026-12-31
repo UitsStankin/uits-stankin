@@ -1,21 +1,23 @@
-import { useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
+import { PUBLICATION_MANAGE_ROUTE, publicationRoute } from '@shared/config/routes';
 import { portalYear } from '@shared/lib/portalDate';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import type { Publication } from '@entities/publication';
-import { usePublication, usePublicationEditor } from './model/usePublication';
+import { usePublicationEditor, usePublicationToEdit } from './model/usePublication';
 import { useScholar } from './model/useScholar';
 import { useTags } from './model/useTags';
-import { CatalogLink, QueryStatus } from './ui/common';
+import { CatalogLink, NotFound, PublicationsLayout, QueryStatus } from './ui/common';
 import { PublicationForm, type Draft } from './ui/PublicationForm';
 import { Scholar } from './ui/Scholar';
 import { Tags } from './ui/Tags';
 
 export function PublicationEditorPage() {
-  const { id, invalid, query } = usePublication();
+  const { id, invalid, query, item, pending } = usePublicationToEdit();
   const { search } = useLocation();
-  if (invalid) return <div><CatalogLink /><p>Публикация не найдена.</p></div>;
-  if (id !== null && !query.data) {
-    return <QueryStatus pending={query.isPending} error={query.error} retry={query.refetch} />;
+  if (invalid) return <NotFound />;
+  if (id !== null && !item) {
+    return <QueryStatus pending={pending} error={query.error} retry={query.refetch} />;
   }
   const params = new URLSearchParams(search);
   const year = Number(params.get('year'));
@@ -24,17 +26,19 @@ export function PublicationEditorPage() {
     url: params.get('url') ?? undefined,
     year: Number.isInteger(year) && year >= 1900 && year <= portalYear() + 1 ? year : undefined,
   };
-  return <PublicationEditor key={id ?? search} item={query.data} draft={draft} />;
+  return <PublicationEditor key={id ?? search} item={item ?? undefined} draft={draft} />;
 }
 
 function PublicationEditor({ item, draft }: { item?: Publication; draft: Draft }) {
   const state = usePublicationEditor(item?.id ?? null, item?.file ?? null);
+  const navigate = useNavigate();
   return (
-    <div className="mx-auto grid w-full max-w-4xl gap-4">
+    <PublicationsLayout>
       <CatalogLink />
-      <h1 className="text-3xl font-bold">{item ? 'Редактирование публикации' : 'Новая публикация'}</h1>
-      <PublicationForm item={item} draft={draft} state={state} />
-    </div>
+      <PageHeading>{item ? 'Редактирование публикации' : 'Новая публикация'}</PageHeading>
+      <PublicationForm item={item} draft={draft} state={state}
+        onCancel={() => navigate(item ? publicationRoute(item.id) : PUBLICATION_MANAGE_ROUTE)} />
+    </PublicationsLayout>
   );
 }
 

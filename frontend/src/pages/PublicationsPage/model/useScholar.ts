@@ -13,7 +13,7 @@ export function useScholar() {
     const name = String(new FormData(event.currentTarget).get('q') ?? '');
     const normalized = name.trim().replace(/\s+/g, ' ');
     if (!normalized || /\p{Cc}/u.test(name)) {
-      setInputError('Введите имя автора без управляющих символов.');
+      setInputError('Введите имя автора');
       return;
     }
     setInputError('');

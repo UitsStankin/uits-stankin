@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-import { getAccessToken, hasSession, subscribeSession } from '@shared/api';
+import { getAccessToken, hasSession, isSessionSuspended, subscribeSession } from '@shared/api';
 
 /**
  * Сессия как реактивное значение: компонент, который её читает,
@@ -33,4 +33,9 @@ export function useAccessToken(): string | null {
  */
 export function useHasSession(): boolean {
   return useSyncExternalStore(subscribeSession, hasSession);
+}
+
+/** Сессия закончилась, а экран удержан ради несохранённой формы. */
+export function useIsSessionSuspended(): boolean {
+  return useSyncExternalStore(subscribeSession, isSessionSuspended);
 }

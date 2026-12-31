@@ -9,6 +9,7 @@ import DataTable from '@shared/ui/DataTable';
 import Pagination from '@shared/ui/Pagination';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { type ArchiveView, useTeachersAdmin } from './model/useTeachersAdmin';
 import { ArchiveFilter } from './ui/ArchiveFilter';
@@ -86,7 +87,7 @@ export default function TeachersPage() {
   return (
     <div className="flex flex-col gap-gutter">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h4 text-text-heading">Преподаватели</h1>
+        <PageHeading>Преподаватели</PageHeading>
 
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={openImport} className="rounded border px-4 py-2 font-bold">

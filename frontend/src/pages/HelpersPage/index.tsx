@@ -1,6 +1,7 @@
 import Pagination from '@shared/ui/Pagination';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useHelperList } from './model/useHelperList';
 import { HelperGrid } from './ui/HelperGrid';
@@ -35,8 +36,8 @@ export default function HelpersPage() {
   } = useHelperList();
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-gutter">
-      <h1 className="text-h4 text-text-heading">Учебно-вспомогательный персонал</h1>
+    <div className="flex w-full flex-col gap-gutter">
+      <PageHeading>Учебно-вспомогательный персонал</PageHeading>
 
       {isLoading && <HelperGridSkeleton />}
 

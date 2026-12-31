@@ -1,5 +1,3 @@
-import { portalDateParts } from '@shared/lib/portalDate';
-
 /**
  * Календарный день без часов и пояса — целое число дней от 1 января 1970.
  *
@@ -18,10 +16,9 @@ export function calendarDay(year: number, month: number, day: number): CalendarD
   return Date.UTC(year, month - 1, day) / MS_PER_DAY;
 }
 
-/** Календарный день учебного расписания по московскому времени. */
-export function calendarDayOf(date: Date): CalendarDay {
-  const { year, month, day } = portalDateParts(date);
-  return calendarDay(year, month, day);
+/** Год, в который попадает день. */
+export function yearOf(day: CalendarDay): number {
+  return new Date(day * MS_PER_DAY).getUTCFullYear();
 }
 
 /** День недели: 1 — понедельник … 7 — воскресенье. */
@@ -61,6 +58,11 @@ export function parseIsoDate(value: string): CalendarDay | null {
   if (!match) return null;
 
   return parseDayMonth(`${match[3]}.${match[2]}`, Number(match[1]));
+}
+
+/** День в дату ISO, `ГГГГ-ММ-ДД`. */
+export function toIsoDate(day: CalendarDay): string {
+  return new Date(day * MS_PER_DAY).toISOString().slice(0, 10);
 }
 
 /** Форматтеры создаются раз на модуль: конструктор `Intl` дорогой. */

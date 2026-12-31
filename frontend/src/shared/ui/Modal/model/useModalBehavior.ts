@@ -1,6 +1,6 @@
 import { useEffect, type RefObject } from 'react';
 
-import { focusPageContent } from '@shared/lib';
+import { focusPageContent, keepTabInside, useScrollLock } from '@shared/lib';
 
 /**
  * Что умеет получать фокус внутри панели.
@@ -57,6 +57,8 @@ export function useModalBehavior(
   onClose: () => void,
   isBusy: boolean,
 ) {
+  useScrollLock(true);
+
   // Фокус: внутрь при открытии, обратно при закрытии.
   useEffect(() => {
     const returnTo = document.activeElement;
@@ -103,31 +105,17 @@ export function useModalBehavior(
       // и панель формы под ним, унося ровно то, ради чего спросили (D-F17).
       if (!panel || !isTopmost(panel)) return;
 
+      // Клавишу уже обработали внутри окна: строка ссылки в редакторе
+      // закрывается по Escape сама, и форма под ней остаться обязана.
+      if (event.defaultPrevented) return;
+
       if (event.key === 'Escape') {
         if ('showPopover' in HTMLElement.prototype && panel.querySelector(':popover-open')) return;
         if (!isBusy) onClose();
         return;
       }
 
-      if (event.key !== 'Tab') return;
-
-      const focusable = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (focusable.length === 0) return;
-
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      const active = document.activeElement;
-
-      // Кольцо: с последнего элемента вперёд — на первый, с первого
-      // назад — на последний. Браузер сам этого не делает, для него
-      // за панелью продолжается обычная страница.
-      if (!event.shiftKey && active === last) {
-        event.preventDefault();
-        first.focus();
-      } else if (event.shiftKey && (active === first || active === panel)) {
-        event.preventDefault();
-        last.focus();
-      }
+      keepTabInside(panel, event);
     }
 
     document.addEventListener('keydown', onKeyDown);

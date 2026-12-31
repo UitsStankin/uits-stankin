@@ -59,3 +59,8 @@ export function collectOpenKeys(
   walk(items);
   return open;
 }
+
+/** Отступ пункта мобильной панели: общий у разделов и ссылок. */
+export function navIndent(depth: number): string {
+  return `${String(0.75 + depth * 0.75)}rem`;
+}

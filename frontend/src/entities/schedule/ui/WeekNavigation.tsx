@@ -60,10 +60,10 @@ interface NearestWeekNoticeProps {
   onShow: () => void;
 }
 
-/** «На этой неделе пар нет. Ближайшие — …» и переход к той неделе. */
+/** «На этой неделе пар нет» и переход к ближайшей неделе с парами. */
 export function NearestWeekNotice({ hint, onShow }: NearestWeekNoticeProps) {
   return (
-    <div className="flex flex-col gap-2 rounded bg-gray-100 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2 rounded border border-default bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-base text-text-default">
         На этой неделе пар нет. {hint.isAhead ? 'Ближайшие — ' : 'Последние были — '}
         {hint.label}
@@ -73,7 +73,7 @@ export function NearestWeekNotice({ hint, onShow }: NearestWeekNoticeProps) {
         onClick={onShow}
         className="w-fit shrink-0 text-base font-bold text-primary hover:underline"
       >
-        Показать эту неделю
+        Перейти к {hint.label.replace(/ г\.$/, '')}
       </button>
     </div>
   );

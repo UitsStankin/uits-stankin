@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { postgraduatesListQuery } from '@entities/postgraduate';
 import { POSTGRADUATE_ROUTE } from '@shared/config/routes';
-import { PAGE_PARAM, SEARCH_PARAM, pageHref, parsePage, parseSearch } from '@shared/lib';
+import { PAGE_PARAM, pageHref, parsePage } from '@shared/lib';
 
 /**
  * Список аспирантов: какая страница открыта и что на ней. Разметка
@@ -20,10 +20,9 @@ import { PAGE_PARAM, SEARCH_PARAM, pageHref, parsePage, parseSearch } from '@sha
  * ссылкой и возвращаются в него кнопкой «назад»; состояние в памяти
  * компонента всё это теряет.
  */
-export function usePostgraduateList() {
+export function usePostgraduateList(search: string) {
   const [searchParams] = useSearchParams();
   const page = parsePage(searchParams.get(PAGE_PARAM));
-  const search = parseSearch(searchParams.get(SEARCH_PARAM));
 
   // В адресе счёт с единицы, в запросе — с нуля. Пересчёт ровно здесь.
   //
@@ -44,8 +43,6 @@ export function usePostgraduateList() {
     page,
     totalPages,
 
-    /** Поисковый запрос из адреса; пустая строка — поиска нет. */
-    search,
     /**
      * Сколько записей нашлось — с учётом запроса, а не всего в разделе.
      * Показывается только при поиске: над полным списком число дублирует
@@ -97,13 +94,8 @@ export function usePostgraduateList() {
     /** Страница за пределами данных: контракт отвечает `200` с пустым `content`. */
     isOutOfRange: query.isSuccess && totalPages > 0 && page > totalPages,
 
-    /**
-     * Адрес страницы списка. Запрос переживает перелистывание — иначе
-     * «страница 2» показывала бы вторую страницу полного списка, и человек
-     * терял бы поиск, не нажав ничего похожего на «сбросить».
-     */
-    hrefForPage: (target: number) =>
-      pageHref(POSTGRADUATE_ROUTE, target, { [SEARCH_PARAM]: search || null }),
+    /** Адрес страницы списка. Запрос едет рядом, в состоянии ссылки. */
+    hrefForPage: (target: number) => pageHref(POSTGRADUATE_ROUTE, target),
 
     /** Адрес полного списка: выход из «ничего не найдено» и сброс поиска. */
     hrefForAll: pageHref(POSTGRADUATE_ROUTE, 1),
