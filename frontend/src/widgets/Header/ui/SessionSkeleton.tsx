@@ -7,9 +7,9 @@
  */
 export function SessionSkeleton() {
   return (
-    <div className="flex items-center gap-2 p-1" aria-hidden>
-      <div className="h-9 w-9 animate-pulse rounded-full bg-gray-200" />
-      <div className="hidden h-3 w-24 animate-pulse rounded bg-gray-200 sm:block" />
+    <div className="flex shrink-0 items-center gap-2 p-[4px]" aria-hidden>
+      <div className="h-[36px] w-[36px] animate-pulse rounded-full bg-gray-200" />
+      <div className="hidden h-3 w-24 animate-pulse rounded bg-gray-200 md:block" />
     </div>
   );
 }

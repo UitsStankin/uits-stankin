@@ -53,7 +53,7 @@ export default function Modal({
   useModalBehavior(panelRef, onClose, isBusy);
 
   return createPortal(
-    <div className="fixed inset-0 z-modal flex">
+    <div className="ym-hide-content fixed inset-0 z-modal flex">
       {/*
         Подложка — `div`, а не `button` во всю страницу: кнопка размером
         с экран попадает в обход табом и читается диктором как «кнопка»

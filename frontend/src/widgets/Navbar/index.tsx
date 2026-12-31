@@ -139,11 +139,11 @@ export default function Navbar({ items = NAVIGATION, className }: NavbarProps) {
       aria-label="Основная навигация"
       className={cn(
         // $header-navbar-height: 4.375rem — те же 70px, что и у шапки
-        'h-header bg-white',
+        'min-h-header bg-white',
         className
       )}
     >
-      <ul className="mx-auto flex h-full max-w-screen-xxl items-center px-gutter">
+      <ul className="mx-auto flex min-h-header max-w-screen-xxl flex-wrap items-center px-gutter">
         {items.map((item) => renderDesktopNode(item, 0))}
       </ul>
     </nav>

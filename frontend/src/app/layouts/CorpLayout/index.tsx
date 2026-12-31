@@ -15,7 +15,7 @@ export default function CorpLayout() {
   const sections = useCorpSections();
 
   return (
-    <div className="flex w-full flex-col gap-gutter">
+    <div className="ym-hide-content flex w-full flex-col gap-gutter">
       <CorpSectionNav sections={sections} />
       <Outlet />
     </div>

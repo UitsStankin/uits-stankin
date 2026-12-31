@@ -1,0 +1,8 @@
+html:not([data-contrast="dark"]) .university-logo img:nth-child(2),
+html[data-contrast="dark"] .university-logo img:first-child {
+  display: none;
+}
+
+html[data-hide-images] .university-logo span {
+  display: block;
+}

@@ -17,7 +17,7 @@ interface MobileNavPanelProps {
  * в left: 0 за 0.3s ease, затемнение фона rgba(black, .5).
  *
  * Кнопка-бургер здесь не рендерится: в оригинале nav-toggle стоит в шапке
- * слева, а логотип на узком экране скрывается. Открывается панель из Header
+ * слева. Открывается панель из Header
  * через общий стор.
  *
  * Чистый: состоянием панели управляет вызывающий.
@@ -39,7 +39,7 @@ export function MobileNavPanel({ isOpen, onClose, children }: MobileNavPanelProp
           Скрытая убрана из дерева доступности и не ловит фокус. */}
       <div
         className={cn(
-          'fixed top-0 left-0 z-modal h-full w-[17.5rem] bg-white',
+          'fixed top-0 left-0 z-modal h-full w-[17.5rem] max-w-full bg-white',
           'transition-transform duration-300 ease-in-out',
           isOpen ? 'translate-x-0' : '-translate-x-full'
         )}

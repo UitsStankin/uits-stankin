@@ -1,6 +1,7 @@
 import { RouterProvider } from 'react-router/dom';
 import { QueryProvider } from './providers/QueryProvider';
 import { router } from './routes';
+import CookieBanner from '@widgets/CookieBanner';
 import ToastViewport from '@shared/ui/Toast';
 
 function App() {
@@ -14,6 +15,7 @@ function App() {
         исчезал бы вместе со страницей, которая его подняла.
       */}
       <ToastViewport />
+      <CookieBanner />
     </QueryProvider>
   );
 }

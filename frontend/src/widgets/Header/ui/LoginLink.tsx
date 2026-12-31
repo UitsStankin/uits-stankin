@@ -1,3 +1,4 @@
+import { LogIn } from 'lucide-react';
 import { Link } from 'react-router';
 
 import { LOGIN_ROUTE } from '@shared/config/routes';
@@ -10,9 +11,11 @@ export function LoginLink() {
   return (
     <Link
       to={LOGIN_ROUTE}
-      className="text-sm text-gray-900 transition-colors hover:text-primary"
+      aria-label="Вход для персонала"
+      className="flex min-h-[44px] min-w-[40px] shrink-0 items-center justify-center rounded text-sm text-gray-900 hover:text-primary"
     >
-      Вход для персонала
+      <LogIn size={22} aria-hidden className="sm:hidden" />
+      <span className="hidden sm:inline">Вход для персонала</span>
     </Link>
   );
 }

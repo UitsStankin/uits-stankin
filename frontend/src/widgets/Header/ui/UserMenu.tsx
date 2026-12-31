@@ -45,7 +45,7 @@ export function UserMenu({
   const avatarSrc = avatarUrl ?? DEFAULT_AVATAR_URL;
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="ym-hide-content relative shrink-0">
       <button
         type="button"
         onClick={onToggle}
@@ -53,22 +53,22 @@ export function UserMenu({
         aria-expanded={isOpen}
         aria-haspopup="true"
         aria-controls="profile-menu"
-        className="flex items-center gap-2 rounded p-1 transition-colors hover:bg-gray-100"
+        className="flex min-h-[44px] min-w-[44px] items-center justify-center gap-2 rounded p-[4px] transition-colors hover:bg-gray-100"
       >
         <img
           src={avatarSrc}
           alt=""
-          className="h-9 w-9 rounded-full object-cover"
+          className="h-[36px] w-[36px] rounded-full object-cover"
           // Аватар декоративный: имя рядом уже озвучено, дублировать незачем.
           aria-hidden
         />
-        <span className="hidden text-sm font-bold text-gray-900 sm:inline">
+        <span className="hidden max-w-[18vw] truncate text-sm font-bold text-gray-900 md:inline">
           {displayName}
         </span>
         <ChevronDown
           size={16}
           aria-hidden
-          className={cn('shrink-0 text-gray-900 transition-transform', isOpen && 'rotate-180')}
+          className={cn('hidden shrink-0 text-gray-900 transition-transform sm:block', isOpen && 'rotate-180')}
         />
       </button>
 
@@ -78,7 +78,7 @@ export function UserMenu({
           className={cn(
             // Те же параметры панели, что у выпадающих навбара:
             // белая, тень 0 2px 12px rgba(0,0,0,.1), радиус $border-radius.
-            'absolute top-full right-0 z-dropdown mt-2 w-64 rounded bg-white py-1.25',
+            'absolute top-full right-0 z-dropdown mt-2 w-64 max-w-[calc(100vw-24px)] rounded bg-white py-1.25',
             'shadow-[0_2px_12px_0_rgba(0,0,0,0.1)]'
           )}
         >

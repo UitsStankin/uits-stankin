@@ -55,10 +55,15 @@ export default function PartnersPage() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-gutter">
       <h1 className="text-h4 text-text-heading">Партнёры кафедры</h1>
 
-      <ul className="grid grid-cols-2 gap-gutter-sm sm:grid-cols-3 lg:grid-cols-5">
+      <ul className="grid grid-cols-2 gap-gutter-sm sm:grid-cols-3 lg:grid-cols-5 [html[data-hide-images]_&]:block">
         {partners.map(({ src, name }) => (
-          <li key={name} className="flex h-28 items-center justify-center rounded bg-white p-4 shadow-sm">
-            <img src={src} alt={name} loading="lazy" decoding="async" className="aspect-[2/1] h-full w-full object-contain" />
+          <li key={name}>
+            <div className="flex h-28 items-center justify-center rounded bg-white p-4 shadow-sm [html[data-hide-images]_&]:hidden">
+              <img src={src} alt={name} loading="lazy" decoding="async" className="aspect-[2/1] h-full w-full object-contain" />
+            </div>
+            <span className="hidden border-b py-3 [overflow-wrap:anywhere] [html[data-hide-images]_&]:block">
+              {name}
+            </span>
           </li>
         ))}
       </ul>
