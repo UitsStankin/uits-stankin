@@ -1,3 +1,4 @@
+import { PageHeading } from '@shared/ui/PageHeading';
 import { CONTRIBUTORS } from './lib/contributors';
 import { ContributorGrid } from './ui/ContributorGrid';
 
@@ -27,9 +28,9 @@ import { ContributorGrid } from './ui/ContributorGrid';
  */
 export default function ContributorsPage() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-gutter">
+    <div className="flex w-full flex-col gap-gutter">
       <header className="flex flex-col gap-2">
-        <h1 className="text-h4 text-text-heading">Благодарности</h1>
+        <PageHeading>Благодарности</PageHeading>
 
         <p className="text-base text-text-muted">
           Спасибо всем, кто помог создать портал кафедры.
