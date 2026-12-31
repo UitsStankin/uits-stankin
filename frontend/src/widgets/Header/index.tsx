@@ -20,18 +20,19 @@ export default function Header({ className, variant = 'portal' }: HeaderProps) {
   return (
     <header
       className={cn(
-        'sticky top-0 z-sticky flex h-header items-center gap-[6px] border-b border-default bg-white px-[8px]',
-        'sm:gap-[16px] sm:px-[25px]',
+        'sticky top-0 z-sticky h-header border-b border-default bg-white px-[8px] sm:px-gutter-sm md:px-gutter',
         className,
       )}
     >
-      {variant === 'portal' && (
-        <BurgerButton isNavOpen={isMobileNavOpen} onClick={openMobileNav} />
-      )}
-      <UniversityLogo />
-      <Logo className="shrink-0 border-l border-gray-300 pl-[7px] text-[18px] sm:pl-4 sm:text-2xl" />
-      <ReadingSettings />
-      {variant === 'portal' && <AccountMenu />}
+      <div className="mx-auto flex h-full max-w-7xl items-center gap-[6px] sm:gap-[16px]">
+        {variant === 'portal' && (
+          <BurgerButton isNavOpen={isMobileNavOpen} onClick={openMobileNav} />
+        )}
+        <UniversityLogo />
+        <Logo className="shrink-0 border-l border-gray-300 pl-[7px] sm:pl-4" emblemClassName="h-[40px] sm:h-[52px]" />
+        <ReadingSettings />
+        {variant === 'portal' && <AccountMenu />}
+      </div>
     </header>
   );
 }
