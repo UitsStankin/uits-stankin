@@ -1,8 +1,7 @@
 import type { FormEventHandler } from 'react';
-import { LoaderCircle } from 'lucide-react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
-import { cn } from '@shared/lib';
+import { FormButtons } from '@shared/ui/FormButtons';
 import { TextField } from '@shared/ui/FormFields';
 import { ImagePicker } from '@shared/ui/ImagePicker';
 
@@ -55,12 +54,6 @@ export function HelperForm({
 }: HelperFormProps) {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      {formError && (
-        <p role="alert" className="rounded bg-danger/10 px-3 py-2 text-base text-danger">
-          {formError}
-        </p>
-      )}
-
       <div className="flex flex-col gap-1.5">
         <span className="text-base font-bold text-text-heading">Фото</span>
 
@@ -80,6 +73,7 @@ export function HelperForm({
 
       <TextField
         id="helper-last-name"
+        isRequired
         label="Фамилия"
         autoComplete="family-name"
         error={fieldErrors.lastName?.message}
@@ -88,6 +82,7 @@ export function HelperForm({
 
       <TextField
         id="helper-first-name"
+        isRequired
         label="Имя"
         autoComplete="given-name"
         error={fieldErrors.firstName?.message}
@@ -104,39 +99,14 @@ export function HelperForm({
 
       <TextField
         id="helper-position"
+        isRequired
         label="Должность"
         placeholder="инженер кафедры"
         error={fieldErrors.position?.message}
         registration={register('position')}
       />
 
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={isPending}
-          className={cn(
-            'flex items-center justify-center gap-2 rounded bg-primary px-4 py-2.5',
-            'text-base font-bold text-white transition',
-            'hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          {isPending && <LoaderCircle size={18} className="animate-spin" aria-hidden />}
-          {isPending ? 'Сохраняем…' : submitLabel}
-        </button>
-
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isPending}
-          className={cn(
-            'rounded border border-default px-4 py-2.5 text-base font-bold text-text-heading',
-            'transition hover:border-primary hover:text-primary',
-            'disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          Отмена
-        </button>
-      </div>
+      <FormButtons submitLabel={submitLabel} error={formError} isPending={isPending} onCancel={onCancel} />
     </form>
   );
 }

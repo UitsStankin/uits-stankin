@@ -1,6 +1,7 @@
-import { NavLink } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 
 import type { AdminSection } from '@shared/config/adminNavigation';
+import { PUBLICATIONS_BASE } from '@shared/config/routes';
 import { cn } from '@shared/lib';
 
 interface AdminSectionNavProps {
@@ -18,6 +19,9 @@ interface AdminSectionNavProps {
  * вдвое больше, чем помещается в строку.
  */
 export function AdminSectionNav({ sections }: AdminSectionNavProps) {
+  // Публикации правятся по своим адресам, вне `/admin`.
+  const isPublications = useLocation().pathname.startsWith(PUBLICATIONS_BASE);
+
   return (
     <nav
       aria-label="Разделы админки"
@@ -31,12 +35,9 @@ export function AdminSectionNav({ sections }: AdminSectionNavProps) {
               className={({ isActive }) =>
                 cn(
                   'flex items-center gap-2 whitespace-nowrap rounded px-3 py-2 text-base transition-colors lg:whitespace-normal',
-                  isActive
+                  isActive || (key === 'publications' && isPublications)
                     ? 'bg-primary font-bold text-white'
-                    : 'text-text-default hover:bg-background-default',
-                  // Раздел, которого ещё нет, приглушён: ссылка живая
-                  // и ведёт к объяснению, но обещать по ней рабочий экран
-                  // нельзя.
+                    : 'text-text-default hover:bg-white',
                 )
               }
             >

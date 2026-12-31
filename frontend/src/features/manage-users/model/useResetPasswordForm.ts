@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { isApiError } from '@shared/api';
+import { useUnsavedChanges } from '@shared/lib';
 import { toast } from '@shared/store';
 import type { AdminUser } from '@shared/types';
 
@@ -37,11 +38,13 @@ export function useResetPasswordForm(user: AdminUser, onDone: () => void) {
     register,
     handleSubmit,
     setError,
-    formState: { errors },
+    formState: { errors, isDirty },
   } = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { newPassword: '', confirmPassword: '' },
   });
+
+  const unsaved = useUnsavedChanges(isDirty);
 
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -56,6 +59,7 @@ export function useResetPasswordForm(user: AdminUser, onDone: () => void) {
     mutation.mutate(values, {
       onSuccess: () => {
         toast.success(`Пароль учётной записи «${user.username}» изменён`);
+        unsaved.release();
         onDone();
       },
       onError: (error) => {

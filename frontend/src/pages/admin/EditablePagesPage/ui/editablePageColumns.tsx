@@ -48,7 +48,7 @@ export function editablePageColumns() {
       enableSorting: false,
       cell: ({ getValue }) =>
         getValue().trim() === '' ? (
-          <span className="whitespace-nowrap rounded bg-gray-300 px-2 py-1 text-sm text-text-default">
+          <span className="whitespace-nowrap rounded bg-gray-300 px-2 py-1 text-sm text-text-heading">
             Пуст
           </span>
         ) : (

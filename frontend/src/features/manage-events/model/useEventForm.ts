@@ -37,7 +37,12 @@ import {
  * состоянии хука, как связь карточки ППС: отказ по ним приходит
  * словарём под тем же именем `assignedUserIds`, и встать ему есть куда.
  */
-export function useEventForm(event: UserEvent | null, day: Date, onSaved: () => void) {
+export function useEventForm(
+  event: UserEvent | null,
+  day: Date,
+  time: string | undefined,
+  onSaved: () => void,
+) {
   const queryClient = useQueryClient();
 
   const {
@@ -48,7 +53,7 @@ export function useEventForm(event: UserEvent | null, day: Date, onSaved: () => 
     formState: { errors, isDirty },
   } = useForm<EventFormValues>({
     resolver: zodResolver(eventSchema),
-    defaultValues: eventToFormValues(event, day),
+    defaultValues: eventToFormValues(event, day, time),
   });
 
   // Поля времени прячутся у «весь день» — форма должна знать флажок

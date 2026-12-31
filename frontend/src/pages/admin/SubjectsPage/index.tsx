@@ -6,6 +6,7 @@ import DataTable from '@shared/ui/DataTable';
 import Pagination from '@shared/ui/Pagination';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useSubjectsAdmin } from './model/useSubjectsAdmin';
 import { subjectColumns } from './ui/subjectColumns';
@@ -56,7 +57,7 @@ export default function SubjectsPage() {
   return (
     <div className="flex flex-col gap-gutter">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h4 text-text-heading">Дисциплины</h1>
+        <PageHeading>Дисциплины</PageHeading>
 
         <button
           type="button"

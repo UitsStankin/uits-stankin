@@ -1,13 +1,14 @@
 import { z } from 'zod';
 
 import { DEGREE_CODES, RANK_CODES } from '@shared/config/teacherDictionaries';
+import { toWebUrl } from '@shared/lib/webUrl';
 import type { Teacher, TeacherAdminRequest, TeacherUpsertRequest } from '@shared/types';
 
 /**
  * Проверки формы карточки ППС — ровно те, что на бэкенде
  * (`TeacherRequestDto`): обязательны фамилия, имя и должность, у строк —
- * предельные длины, стаж неотрицателен. Правил сверх серверных нет
- * намеренно: форма не должна запрещать то, что сервер разрешает.
+ * предельные длины, стаж неотрицателен. Сверх серверных — только верхняя
+ * граница стажа и вид ссылок: там сервер молча сохранял бы опечатку.
  *
  * Все поля — строки, включая стаж и селекты: `''` означает «не заполнено»
  * и превращается в `null` только на границе запроса
@@ -17,6 +18,22 @@ import type { Teacher, TeacherAdminRequest, TeacherUpsertRequest } from '@shared
 
 /** Почта проверяется целым валидатором zod, а не самодельным регэкспом. */
 const emailFormat = z.email();
+
+const MAX_YEARS = 80;
+
+/** Граница — от опечатки: «200» вместо «20» сервер сохранил бы молча. */
+const yearsOfWork = z
+  .string()
+  .trim()
+  .regex(/^\d*$/, 'Стаж — целое число лет')
+  .refine((value) => Number(value) <= MAX_YEARS, `Стаж — не больше ${MAX_YEARS} лет`);
+
+/** Без `https://` ссылка вела бы на страницу самого портала. */
+const linkToFile = z
+  .string()
+  .overwrite((value) => toWebUrl(value) ?? value.trim())
+  .refine((value) => toWebUrl(value) !== null, 'Нужна ссылка вида https://example.ru/file.pdf')
+  .max(200, 'Не длиннее 200 символов');
 
 export const teacherCardSchema = z.object({
   lastName: z.string().trim().min(1, 'Укажите фамилию').max(150, 'Не длиннее 150 символов'),
@@ -33,15 +50,13 @@ export const teacherCardSchema = z.object({
     .max(254, 'Не длиннее 254 символов')
     .refine((value) => value === '' || emailFormat.safeParse(value).success, 'Некорректный адрес почты'),
   messenger: z.string().trim().max(50, 'Не длиннее 50 символов'),
-  // Целое и неотрицательное одним правилом: другим символам в поле
-  // взяться неоткуда. Верхней границы нет и на сервере.
-  experience: z.string().trim().regex(/^\d*$/, 'Стаж — целое число лет'),
-  professionalExperience: z.string().trim().regex(/^\d*$/, 'Стаж — целое число лет'),
+  experience: yearsOfWork,
+  professionalExperience: yearsOfWork,
   education: z.string().trim(),
   qualification: z.string().trim(),
   bio: z.string().trim(),
-  examScheduleGraduation: z.string().trim().max(200, 'Не длиннее 200 символов'),
-  examScheduleNonGraduation: z.string().trim().max(200, 'Не длиннее 200 символов'),
+  examScheduleGraduation: linkToFile,
+  examScheduleNonGraduation: linkToFile,
 });
 
 export type TeacherCardFormValues = z.infer<typeof teacherCardSchema>;

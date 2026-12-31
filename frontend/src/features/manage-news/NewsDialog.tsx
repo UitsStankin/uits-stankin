@@ -1,5 +1,5 @@
 import type { News } from '@shared/types';
-import Modal from '@shared/ui/Modal';
+import FormModal from '@shared/ui/FormModal';
 
 import { useNewsForm } from './model/useNewsForm';
 import { NewsForm } from './ui/NewsForm';
@@ -32,22 +32,24 @@ export function NewsDialog({ news, onClose }: NewsDialogProps) {
   const form = useNewsForm(news, onClose);
 
   return (
-    <Modal title={news ? 'Правка записи' : 'Новая запись'} onClose={onClose} isBusy={form.isPending}>
-      <NewsForm
-        register={form.register}
-        control={form.control}
-        onSubmit={form.onSubmit}
-        onCancel={onClose}
-        fieldErrors={form.fieldErrors}
-        formError={form.formError}
-        isPending={form.isPending}
-        coverUrl={form.coverUrl}
-        hasCover={form.hasCover}
-        coverError={form.coverError}
-        isUploadingCover={form.isUploadingCover}
-        onCoverSelect={form.onCoverSelect}
-        onCoverRemove={form.onCoverRemove}
-      />
-    </Modal>
+    <FormModal title={news ? 'Правка записи' : 'Новая запись'} onClose={onClose} isBusy={form.isPending}>
+      {(requestClose) => (
+        <NewsForm
+          register={form.register}
+          control={form.control}
+          onSubmit={form.onSubmit}
+          onCancel={requestClose}
+          fieldErrors={form.fieldErrors}
+          formError={form.formError}
+          isPending={form.isPending}
+          coverUrl={form.coverUrl}
+          hasCover={form.hasCover}
+          coverError={form.coverError}
+          isUploadingCover={form.isUploadingCover}
+          onCoverSelect={form.onCoverSelect}
+          onCoverRemove={form.onCoverRemove}
+        />
+      )}
+    </FormModal>
   );
 }

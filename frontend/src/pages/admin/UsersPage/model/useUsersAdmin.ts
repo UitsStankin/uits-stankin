@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SortingState } from '@tanstack/react-table';
 
 import { usersListQuery } from '@entities/user';
-import { useAuth } from '@features/auth';
+import { authKeys, useAuth } from '@features/auth';
 import { useTerminateSessions } from '@features/manage-users';
 import { ADMIN_USERS_ROUTE } from '@shared/config/routes';
 import {
@@ -61,6 +61,7 @@ export function useUsersAdmin() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { profile } = useAuth();
+  const queryClient = useQueryClient();
   const search = useUrlSearch();
 
   const page = parsePage(searchParams.get(PAGE_PARAM));
@@ -157,7 +158,13 @@ export function useUsersAdmin() {
     editing,
     startCreate: () => setEditing({ user: null }),
     startEdit: (user: AdminUser) => setEditing({ user }),
-    closeEditor: () => setEditing(null),
+    closeEditor: () => {
+      // Имя и роли в шапке берутся из своего профиля, а не из списка учёток.
+      if (editing?.user && editing.user.id === profile?.id) {
+        void queryClient.invalidateQueries({ queryKey: authKeys.profile });
+      }
+      setEditing(null);
+    },
 
     resetting,
     startReset: (user: AdminUser) => setResetting(user),

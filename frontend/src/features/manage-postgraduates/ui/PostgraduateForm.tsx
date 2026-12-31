@@ -1,11 +1,10 @@
 import type { FormEventHandler } from 'react';
 import { portalYear } from '@shared/lib/portalDate';
-import { LoaderCircle } from 'lucide-react';
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 
 import { TeacherSelect } from '@entities/teacher';
-import { cn } from '@shared/lib';
 import type { TeacherListItem } from '@shared/types';
+import { FormButtons } from '@shared/ui/FormButtons';
 import { TextAreaField, TextField } from '@shared/ui/FormFields';
 
 import type { PostgraduateFormValues } from '../model/postgraduateSchema';
@@ -59,14 +58,9 @@ export function PostgraduateForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      {formError && (
-        <p role="alert" className="rounded bg-danger/10 px-3 py-2 text-base text-danger">
-          {formError}
-        </p>
-      )}
-
       <TextField
         id="postgraduate-last-name"
+        isRequired
         label="Фамилия"
         error={student?.lastName?.message}
         registration={register('student.lastName')}
@@ -74,6 +68,7 @@ export function PostgraduateForm({
 
       <TextField
         id="postgraduate-first-name"
+        isRequired
         label="Имя"
         error={student?.firstName?.message}
         registration={register('student.firstName')}
@@ -88,6 +83,7 @@ export function PostgraduateForm({
 
       <TextField
         id="postgraduate-group"
+        isRequired
         label="Группа"
         error={student?.group?.message}
         registration={register('student.group')}
@@ -95,6 +91,7 @@ export function PostgraduateForm({
 
       <TextField
         id="postgraduate-admission-year"
+        isRequired
         label="Год поступления"
         inputMode="numeric"
         placeholder={String(portalYear())}
@@ -144,33 +141,7 @@ export function PostgraduateForm({
         )}
       />
 
-      <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={isPending}
-          className={cn(
-            'flex items-center justify-center gap-2 rounded bg-primary px-4 py-2.5',
-            'text-base font-bold text-white transition',
-            'hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          {isPending && <LoaderCircle size={18} className="animate-spin" aria-hidden />}
-          {isPending ? 'Сохраняем…' : submitLabel}
-        </button>
-
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isPending}
-          className={cn(
-            'rounded border border-default px-4 py-2.5 text-base font-bold text-text-heading',
-            'transition hover:border-primary hover:text-primary',
-            'disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          Отмена
-        </button>
-      </div>
+      <FormButtons submitLabel={submitLabel} error={formError} isPending={isPending} onCancel={onCancel} />
     </form>
   );
 }

@@ -1,5 +1,5 @@
 import { queryOptions } from '@tanstack/react-query';
-import { api } from '@shared/api';
+import { api, UPLOAD_TIMEOUT } from '@shared/api';
 import type { Page } from '@shared/types';
 
 export interface GradesheetSummary {
@@ -70,7 +70,10 @@ export function gradesheetQuery(id: number | null) {
 export async function importGradesheets(file: File) {
   const body = new FormData();
   body.append('file', file);
-  return (await api.post<{ sheets: ImportedSheet[] }>('/api/gradesheets/import', body)).data;
+  const { data } = await api.post<{ sheets: ImportedSheet[] }>('/api/gradesheets/import', body, {
+    timeout: UPLOAD_TIMEOUT,
+  });
+  return data;
 }
 
 export async function deleteGradesheet(id: number) {

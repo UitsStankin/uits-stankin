@@ -7,6 +7,7 @@ import type { PostgraduateDetails } from '@shared/types';
 import Loader from '@shared/ui/Loader';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { usePostgraduateFormPage } from './model/usePostgraduateFormPage';
 
@@ -40,9 +41,7 @@ export default function PostgraduateFormPage() {
         <ChevronLeft size={16} aria-hidden />К списку аспирантов
       </Link>
 
-      <h1 className="text-h4 text-text-heading">
-        {isNew ? 'Новая запись аспирантуры' : 'Правка записи аспирантуры'}
-      </h1>
+      <PageHeading>{isNew ? 'Новая запись аспирантуры' : 'Правка записи аспирантуры'}</PageHeading>
 
       {isLoading && <Loader />}
 

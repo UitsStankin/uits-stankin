@@ -1,5 +1,4 @@
 import type { FormEventHandler, ReactNode } from 'react';
-import { LoaderCircle } from 'lucide-react';
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 
 import {
@@ -8,7 +7,7 @@ import {
   RANK_CODES,
   RANK_LABELS,
 } from '@shared/config/teacherDictionaries';
-import { cn } from '@shared/lib';
+import { FormButtons } from '@shared/ui/FormButtons';
 import { ImagePicker } from '@shared/ui/ImagePicker';
 import { SelectField, TextAreaField, TextField } from '@shared/ui/FormFields';
 import { RichTextEditor } from '@shared/ui/RichTextEditor';
@@ -105,12 +104,6 @@ export function TeacherCardForm({
 }: TeacherCardFormProps) {
   return (
     <form onSubmit={onSubmit} noValidate className="mt-5 flex flex-col gap-5">
-      {formError && (
-        <p role="alert" className="rounded bg-danger/10 px-3 py-2 text-base text-danger">
-          {formError}
-        </p>
-      )}
-
       {/* Фото: предпросмотр и выбор файла. Загрузка уходит сразу при
           выборе, до «Сохранить», — в кружке то, что вернул сервер.
           Кнопка удаления появляется, только если её дали: разбор
@@ -127,6 +120,7 @@ export function TeacherCardForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField
           id="teacher-last-name"
+          isRequired
           label="Фамилия"
           autoComplete="family-name"
           error={fieldErrors.lastName?.message}
@@ -134,6 +128,7 @@ export function TeacherCardForm({
         />
         <TextField
           id="teacher-first-name"
+          isRequired
           label="Имя"
           autoComplete="given-name"
           error={fieldErrors.firstName?.message}
@@ -148,6 +143,7 @@ export function TeacherCardForm({
         />
         <TextField
           id="teacher-position"
+          isRequired
           label="Должность"
           error={fieldErrors.position?.message}
           registration={register('position')}
@@ -256,32 +252,7 @@ export function TeacherCardForm({
 
       {beforeActions}
 
-      <div className="flex gap-3">
-        <button
-          type="submit"
-          disabled={isPending}
-          className={cn(
-            'flex items-center justify-center gap-2 rounded bg-primary px-4 py-2.5',
-            'text-base font-bold text-white transition',
-            'hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          {isPending && <LoaderCircle size={18} className="animate-spin" aria-hidden />}
-          {isPending ? 'Сохраняем…' : submitLabel}
-        </button>
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isPending}
-          className={cn(
-            'rounded border border-default px-4 py-2.5 text-base font-bold text-text-heading',
-            'transition hover:border-primary hover:text-primary',
-            'disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          Отмена
-        </button>
-      </div>
+      <FormButtons submitLabel={submitLabel} error={formError} isPending={isPending} onCancel={onCancel} />
     </form>
   );
 }

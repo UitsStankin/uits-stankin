@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import { visibleAdminSections } from '@shared/config/adminNavigation';
+import { PageHeading } from '@shared/ui/PageHeading';
 import { useAuth } from '@features/auth';
 
 /**
@@ -20,7 +21,7 @@ export default function AdminHomePage() {
 
   return (
     <div className="flex flex-col gap-gutter">
-      <h1 className="text-h4 text-text-heading">Управление порталом</h1>
+      <PageHeading>Управление порталом</PageHeading>
 
       <p className="max-w-prose text-base text-text-muted">
         Администратор и модератор могут редактировать содержимое сайта. Учётными

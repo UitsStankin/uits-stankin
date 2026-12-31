@@ -231,6 +231,31 @@ describe('AdminConferencesPage, создание', () => {
   }
 
   /** Содержание необязательно: объявление из одного названия — законное. */
+  it('спрашивает, прежде чем закрыть окно с введённым', async () => {
+    renderConferences();
+    fireEvent.click(await screen.findByRole('button', { name: /Добавить|Создать|Новая/ }));
+    const form = await screen.findByRole('dialog', { name: 'Новая конференция' });
+    fireEvent.change(within(form).getByLabelText('Название'), { target: { value: 'Черновик' } });
+
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    const question = screen.getByRole('dialog', { name: 'Уйти без сохранения?' });
+    fireEvent.click(within(question).getByRole('button', { name: 'Отмена' }));
+    expect(within(form).getByLabelText('Название')).toHaveValue('Черновик');
+
+    fireEvent.click(within(form).getByRole('button', { name: 'Отмена' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Уйти' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('пустое окно закрывает без вопроса', async () => {
+    renderConferences();
+    fireEvent.click(await screen.findByRole('button', { name: /Добавить|Создать|Новая/ }));
+    await screen.findByRole('dialog', { name: 'Новая конференция' });
+
+    fireEvent.keyDown(document.body, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
   it('создаёт конференцию из одного названия и показывает её в таблице', async () => {
     renderConferences();
 
