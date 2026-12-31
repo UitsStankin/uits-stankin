@@ -1,8 +1,8 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, useSearchParams } from 'react-router';
 import { authorsQuery, publicationsQuery, tagsQuery } from '@entities/publication';
 import { pageHref, parseId, parsePage } from '@shared/lib';
-import type { FormEvent } from 'react';
 
 export function useCatalog() {
   const { pathname } = useLocation();
@@ -20,9 +20,9 @@ export function useCatalog() {
   const authors = useQuery(authorsQuery);
   const tags = useQuery(tagsQuery);
 
-  function applyFilters(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const filters = new FormData(event.currentTarget);
+  const [resetCount, setResetCount] = useState(0);
+
+  function applyFilters(filters: FormData) {
     const next = new URLSearchParams();
     for (const name of ['author', 'year', 'tagId']) {
       const value = String(filters.get(name) ?? '').trim();
@@ -31,11 +31,28 @@ export function useCatalog() {
     setParams(next);
   }
 
+  function resetFilters() {
+    setParams({});
+    // Набранное, но не применённое в адресе не лежит — поля пересоздаются.
+    setResetCount(resetCount + 1);
+  }
+
+  // Каталог, авторы и теги падают вместе: одно сообщение вместо трёх.
+  const failed = [catalog, authors, tags].filter((query) => query.error);
+  const failure = {
+    error: failed[0]?.error ?? null,
+    retry: () => { for (const query of failed) void query.refetch(); },
+  };
+
   const hrefForPage = (number: number) => pageHref(pathname, number, {
     author: author || null,
     year: year === null ? null : String(year),
     tagId: tagId === null ? null : String(tagId),
   });
 
-  return { page, author, year, tagId, catalog, authors, tags, applyFilters, hrefForPage };
+  return {
+    page, author, year, tagId, catalog, authors, tags, failure,
+    formKey: JSON.stringify([author, year, tagId, resetCount]),
+    applyFilters, resetFilters, hrefForPage,
+  };
 }
