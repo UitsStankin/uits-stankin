@@ -5,8 +5,8 @@ import { portalYear } from '@shared/lib/portalDate';
 import { cn } from '@shared/lib/cn';
 
 export default function Footer({ className }: { className?: string }) {
-  return <footer className={cn('border-t border-default bg-white px-gutter py-6 text-base', className)}>
-    <div className="mx-auto grid max-w-7xl gap-4 sm:grid-cols-[2fr_1fr_1fr]">
+  return <footer className={cn('@container border-t border-default bg-white px-gutter py-6 text-base', className)}>
+    <div className="mx-auto grid max-w-7xl gap-4 @min-[36rem]:grid-cols-[2fr_1fr_1fr]">
       <p className="max-w-sm font-semibold text-text-heading">
         Кафедра управления и информатики в технических системах. {portalYear()}
       </p>
