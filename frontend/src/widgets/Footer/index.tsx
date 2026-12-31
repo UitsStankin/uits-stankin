@@ -1,17 +1,19 @@
 import { Link } from 'react-router';
 import { TELEGRAM_CHAT_URL } from '@shared/config/contacts';
 import { SCHEDULE_SUMMARY_ROUTE, TEACHERS_ROUTE } from '@shared/config/routes';
-import { portalYear } from '@shared/lib/portalDate';
+import { usePortalDay } from '@shared/lib/usePortalDay';
 import { cn } from '@shared/lib/cn';
 
 export default function Footer({ className }: { className?: string }) {
+  const year = usePortalDay().slice(0, 4);
+
   return <footer className={cn('border-t border-default bg-white px-gutter-sm py-6 text-base md:px-gutter', className)}>
     <div className="@container mx-auto max-w-7xl">
       <div className="grid gap-4 @min-[36rem]:grid-cols-[2fr_1fr_1fr]">
         <div className="grid max-w-md justify-items-start gap-2">
           <p className="font-semibold text-text-heading">Кафедра управления и информатики в&nbsp;технических системах</p>
           <p>
-            ©&nbsp;{portalYear()}{' '}
+            ©&nbsp;{year}{' '}
             <a href="https://stankin.ru" target="_blank" rel="noreferrer" className="text-primary hover:underline">ФГАОУ ВО «МГТУ «СТАНКИН»</a>
           </p>
         </div>
