@@ -1,5 +1,5 @@
 import { onlineManager } from '@tanstack/react-query';
-import { useLocation } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
 import { fireEvent, screen, within } from '@testing-library/react';
 import { http } from 'msw';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -30,14 +30,16 @@ function respondWithServerError() {
   );
 }
 
-/**
- * Адрес, видимый роутеру. `MemoryRouter` не трогает `window.location`,
- * а проверять надо именно адрес: поиск обязан в нём оказаться, иначе его
- * не переслать ссылкой и не вернуть кнопкой «назад».
- */
+/** Адрес, видимый роутеру: фамилии из поиска в нём быть не должно. */
 function LocationProbe() {
   const { search } = useLocation();
-  return <span data-testid="location-search">{search}</span>;
+  const navigate = useNavigate();
+  return (
+    <>
+      <span data-testid="location-search">{search}</span>
+      <button type="button" onClick={() => void navigate(-1)}>Назад</button>
+    </>
+  );
 }
 
 /** Страница вместе с пробником адреса. */
@@ -238,7 +240,7 @@ describe('PostgraduatePage', () => {
    * с F-34, снят вместе с приходом ручки (B-3, T-78) — искать по двадцати
    * записям из двадцати трёх было нечестно, по всем двадцати трём честно.
    */
-  it('ищет по всему разделу и кладёт запрос в адрес', async () => {
+  it('ищет по всему разделу, не показывая запрос в адресе', async () => {
     renderPage();
 
     expect(await screen.findByText('Абдулов Тимур Русланович')).toBeInTheDocument();
@@ -250,8 +252,12 @@ describe('PostgraduatePage', () => {
     // Найденный лежал на второй странице: фильтруй страница сама себя,
     // на первой его бы не нашлось вовсе.
     expect(screen.queryByText('Абдулов Тимур Русланович')).not.toBeInTheDocument();
-    expect(locationSearch()).toBe('?q=чернышёв');
+    expect(locationSearch()).toBe('');
     expect(screen.getByText('Найдено аспирантов: 1')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Назад' }));
+    expect(await screen.findByText('Абдулов Тимур Русланович')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Поиск по таблице аспирантов' })).toHaveValue('');
   });
 
   /** Ищут не только по фамилии: контракт склеивает пять колонок в одну. */
@@ -271,14 +277,14 @@ describe('PostgraduatePage', () => {
       .toBeInTheDocument();
   });
 
-  /** Адрес с запросом открывается сразу найденным — и поле не пустое. */
-  it('открывает поиск по адресу и подставляет запрос в поле', async () => {
+  it('открывает старую ссылку с запросом и убирает его из адреса', async () => {
     renderPage(`${ROUTE}?q=цибулько`);
 
     expect(await screen.findByText('Цибулько Аглая Романовна')).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Поиск по таблице аспирантов' }))
       .toHaveValue('цибулько');
     expect(screen.queryByText('Абдулов Тимур Русланович')).not.toBeInTheDocument();
+    expect(locationSearch()).toBe('');
   });
 
   /**
@@ -308,7 +314,7 @@ describe('PostgraduatePage', () => {
    * вторую страницу полного списка — поиск терялся бы, хотя человек
    * не нажимал ничего похожего на «сбросить».
    */
-  it('сохраняет запрос в ссылках пагинатора', async () => {
+  it('сохраняет запрос при перелистывании', async () => {
     // `202` есть в году поступления каждой записи — двадцать три штуки,
     // то есть две страницы и живой пагинатор.
     renderPage(`${ROUTE}?q=202`);
@@ -317,8 +323,13 @@ describe('PostgraduatePage', () => {
     expect(screen.getByText('Найдено аспирантов: 23')).toBeInTheDocument();
 
     const pagination = screen.getByRole('navigation', { name: 'Постраничная навигация' });
-    expect(within(pagination).getByRole('link', { name: 'Страница 2' }))
-      .toHaveAttribute('href', '/scientific-activities/postgraduate?page=2&q=202');
+    const second = within(pagination).getByRole('link', { name: 'Страница 2' });
+    expect(second).toHaveAttribute('href', '/scientific-activities/postgraduate?page=2');
+
+    fireEvent.click(second);
+    expect(await screen.findByText('Хайруллин Ильдар Маратович')).toBeInTheDocument();
+    expect(screen.getByRole('searchbox', { name: 'Поиск по таблице аспирантов' })).toHaveValue('202');
+    expect(screen.getByText('Найдено аспирантов: 23')).toBeInTheDocument();
   });
 
   /**
@@ -335,7 +346,7 @@ describe('PostgraduatePage', () => {
 
     expect(await screen.findByText('Верещагина Софья Андреевна', {}, AFTER_DEBOUNCE))
       .toBeInTheDocument();
-    expect(locationSearch()).toBe('?q=верещагина');
+    expect(locationSearch()).toBe('');
     expect(screen.queryByText('Такой страницы нет')).not.toBeInTheDocument();
   });
 

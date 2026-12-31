@@ -4,6 +4,7 @@ import { UserRound } from 'lucide-react';
 import { teacherRoute } from '@shared/config/routes';
 import { formatDate } from '@shared/lib';
 import type { Achievement } from '@shared/types';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 interface AchievementArticleProps {
   achievement: Achievement;
@@ -63,7 +64,7 @@ export function AchievementArticle({ achievement }: AchievementArticleProps) {
           )}
         </div>
 
-        <h1 className="text-h3 text-text-heading">{achievement.title}</h1>
+        <PageHeading className="text-h3">{achievement.title}</PageHeading>
 
         <p className="text-lg leading-normal text-text-default">{achievement.description}</p>
       </header>

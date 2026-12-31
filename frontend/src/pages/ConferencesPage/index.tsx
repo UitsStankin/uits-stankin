@@ -1,6 +1,7 @@
 import Pagination from '@shared/ui/Pagination';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useConferenceList } from './model/useConferenceList';
 import { ConferenceList } from './ui/ConferenceList';
@@ -36,8 +37,8 @@ export default function ConferencesPage() {
   } = useConferenceList();
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-gutter">
-      <h1 className="text-h4 text-text-heading">Объявления о конференциях</h1>
+    <div className="flex w-full flex-col gap-gutter">
+      <PageHeading>Объявления о конференциях</PageHeading>
 
       {isLoading && <ConferenceListSkeleton />}
 
