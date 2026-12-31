@@ -24,9 +24,6 @@ import { ContributorGrid } from './ui/ContributorGrid';
  * уровней восстановлен.
  *
  * **Карусель стала сеткой** — разбор в `ui/ContributorGrid`.
- *
- * **Фотографии пережаты** — 2.7 МБ на десять снимков стало 268 КБ,
- * это долг D-F5, закрытый здесь же: он и был записан «вместе с F-33».
  */
 export default function ContributorsPage() {
   return (

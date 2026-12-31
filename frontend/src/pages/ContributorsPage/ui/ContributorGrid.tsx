@@ -21,14 +21,10 @@ interface ContributorGridProps {
  * у той же ленты стояло `scroll-behavior: smooth`, то есть плавностей
  * было две и они спорили. `scroll-snap-type: x mandatory` там же
  * не работал вовсе — `scroll-snap-align` не задан ни одной карточке.
- *
- * `ul`, а не `ol`: порядок в списке есть — руководитель первым, дальше
- * по ролям, — но он не смысловой, как годы у истории, и обещать
- * читателю нумерацию незачем.
  */
 export function ContributorGrid({ contributors }: ContributorGridProps) {
   return (
-    <ul className="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <ul className="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2 lg:grid-cols-4">
       {contributors.map((contributor) => (
         <li key={contributor.name}>
           <ContributorCard contributor={contributor} />
