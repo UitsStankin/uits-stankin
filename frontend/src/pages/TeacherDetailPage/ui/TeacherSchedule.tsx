@@ -1,10 +1,9 @@
 import {
   NearestWeekNotice,
-  WEEK_TABLE_QUERY,
+  useWeekTable,
   WeekNavigation,
   WeekTable,
 } from '@entities/schedule';
-import { useMediaQuery } from '@shared/lib/useMediaQuery';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { RetryButton } from '@shared/ui/StatusAction';
 
@@ -33,7 +32,7 @@ interface TeacherScheduleProps {
  * на широком экране — сеткой по три.
  */
 export function TeacherSchedule({ state }: TeacherScheduleProps) {
-  const isTable = useMediaQuery(WEEK_TABLE_QUERY);
+  const isTable = useWeekTable();
   const { week, isOffline, isError, errorMessage, refetch } = state;
   const { hasLessons: hasSchedule, days, today, nearestWeek } = week;
 

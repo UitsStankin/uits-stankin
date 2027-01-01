@@ -57,4 +57,4 @@ export { useToday } from './model/useToday';
 export { ExamDayCard } from './ui/ExamDayCard';
 export { NearestWeekNotice, WeekNavigation } from './ui/WeekNavigation';
 export { WeekTable } from './ui/WeekTable';
-export { WEEK_TABLE_QUERY } from './model/weekTableQuery';
+export { useWeekTable } from './model/useWeekTable';

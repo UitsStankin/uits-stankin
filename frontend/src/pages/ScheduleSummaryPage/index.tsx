@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import {
   NearestWeekNotice,
   shortTeacherName,
-  WEEK_TABLE_QUERY,
+  useWeekTable,
   WeekNavigation,
   WeekTable,
 } from "@entities/schedule";
@@ -41,7 +41,7 @@ const VIEWS = [
  */
 export default function ScheduleSummaryPage() {
   const state = useScheduleSummary();
-  const isTable = useMediaQuery(WEEK_TABLE_QUERY);
+  const isTable = useWeekTable();
   const isDayTable = useMediaQuery(DAY_TABLE_QUERY);
   const {
     week,
