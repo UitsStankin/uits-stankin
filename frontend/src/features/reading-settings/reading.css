@@ -17,7 +17,7 @@ html[data-contrast="dark"] {
 
 /* Сохраняем прозрачность вложенных элементов и контуры иконок lucide. */
 html[data-contrast] body,
-html[data-contrast] :is([class^="bg-"], [class*=" bg-"], input, select, textarea, option, button, [role="dialog"]) {
+html[data-contrast] :is([class^="bg-"], [class*=" bg-"], [class*=":bg-white"], input, select, textarea, option, button, [role="dialog"], .panel, .popup, .popup-item) {
   background-color: var(--paper) !important;
   background-image: none !important;
 }
@@ -54,6 +54,18 @@ html[data-contrast] :is(a, button:hover, [aria-current="page"]) {
 html[data-contrast] :is(button, [role="dialog"], [aria-haspopup="true"] + div, nav ul ul) {
   outline: 1px solid var(--ink);
   outline-offset: -1px;
+}
+
+html[data-contrast] .select::picker(select) {
+  border-color: var(--ink);
+  background-color: var(--paper);
+  box-shadow: none;
+}
+
+html[data-contrast] .select option:is(:hover, :focus-visible),
+html[data-contrast] [role="option"][data-active] {
+  outline: 2px dashed var(--ink);
+  outline-offset: -3px;
 }
 
 html[data-contrast] :is([aria-pressed="true"], [aria-current="page"], [aria-current="true"]) {

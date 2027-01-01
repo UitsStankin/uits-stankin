@@ -1,6 +1,7 @@
-import { NavLink } from 'react-router';
+import { NavLink, useLocation } from 'react-router';
 
 import { cn } from '@shared/lib';
+import { useActiveInView } from '@shared/lib/useActiveInView';
 
 import type { CorpSection } from '../lib/corpSections';
 
@@ -17,24 +18,31 @@ interface CorpSectionNavProps {
  * треть ширины. Оформлены так же, как строка меню портала, — подчёркиванием.
  */
 export function CorpSectionNav({ sections }: CorpSectionNavProps) {
+  const navRef = useActiveInView<HTMLElement>(useLocation().pathname);
+
   return (
-    <nav aria-label="Разделы личного кабинета" className="border-b border-default">
-      <ul className="flex flex-wrap gap-x-1 *:first:-ml-2 sm:*:first:-ml-3">
-        {sections.map(({ key, title, path, icon: Icon }) => (
+    <nav
+      ref={navRef}
+      aria-label="Разделы личного кабинета"
+      className="-mx-gutter-sm overflow-x-auto px-gutter-sm [scrollbar-width:none] sm:mx-0 sm:px-0"
+    >
+      <ul className="flex w-max min-w-full gap-x-1 shadow-[inset_0_-1px_var(--color-default)]">
+        {sections.map(({ key, title, path, icon: Icon }, index) => (
           <li key={key}>
             <NavLink
               to={path}
               className={({ isActive }) =>
                 cn(
-                  '-mb-px flex h-12 items-center gap-2 border-b-2 px-2 text-base transition-colors sm:px-3',
+                  'flex h-12 items-center gap-2 border-b-2 px-3 text-base whitespace-nowrap transition-colors focus-visible:-outline-offset-2',
+                  index === 0 && 'pl-0',
                   isActive
-                    ? 'border-primary font-bold text-text-heading'
+                    ? 'border-primary font-bold text-primary'
                     : 'border-transparent text-text-default hover:text-primary',
                 )
               }
             >
               <Icon aria-hidden="true" className="size-4 shrink-0" />
-              <span>{title}</span>
+              <span data-text={title} className="steady">{title}</span>
             </NavLink>
           </li>
         ))}

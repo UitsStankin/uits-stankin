@@ -1,11 +1,14 @@
 import { Link } from 'react-router';
 import { isApiError } from '@shared/api';
 import { ADMIN_GRADESHEETS_ROUTE } from '../lib/routes';
-import { dangerButton } from '@shared/ui/buttonClass';
+import { Button } from '@shared/ui/Button';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
 import { PageHeading } from '@shared/ui/PageHeading';
 import type { useGradesheet } from '../model/useGradesheets';
 import { linkClass, LoadStatus } from './common';
+
+const headCell = 'px-3.5 font-medium first:pl-5 last:pr-5';
+const bodyCell = 'px-3.5 py-3 first:pl-5 last:pr-5';
 
 export function GradesheetDetail({ state }: { state: ReturnType<typeof useGradesheet> }) {
   const { query, id, removal } = state;
@@ -28,26 +31,26 @@ export function GradesheetDetail({ state }: { state: ReturnType<typeof useGrades
             <p>Исходный файл: {sheet.importedFileName}</p>
           </header>
           {sheet.students.length === 0 ? <p>В ведомости нет студентов.</p> : (
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Таблица оценок">
-              <table className="w-full border-collapse bg-white text-left">
+            <div className="panel overflow-x-auto focus-visible:-outline-offset-2" tabIndex={0} role="region" aria-label="Таблица оценок">
+              <table className="w-full text-left text-base">
                 <thead>
-                  <tr>
-                    <th scope="col" className="border border-default p-2">№</th>
-                    <th scope="col" className="border border-default p-2">Студент</th>
-                    {sheet.blocks.map((block) => <th key={block} scope="col" className="border border-default p-2">{block}</th>)}
+                  <tr className="h-11 border-b border-default text-sm text-text-muted">
+                    <th scope="col" className={headCell}>№</th>
+                    <th scope="col" className={headCell}>Студент</th>
+                    {sheet.blocks.map((block) => <th key={block} scope="col" className={headCell}>{block}</th>)}
                   </tr>
                 </thead>
                 <tbody>
                   {sheet.students.map((student) => {
                     return (
-                      <tr key={student.id}>
-                        <td className="border border-default p-2">{student.number ?? '—'}</td>
-                        <th scope="row" className="border border-default p-2 font-medium">
+                      <tr key={student.id} className="border-b border-default align-top last:border-b-0">
+                        <td className={`text-text-muted ${bodyCell}`}>{student.number ?? '—'}</td>
+                        <th scope="row" className={`font-medium text-text-heading ${bodyCell}`}>
                           {[student.lastName, student.firstName, student.patronymic].filter(Boolean).join(' ')}
                         </th>
                         {sheet.blocks.map((block) => {
                           const marks = student.marks.filter((mark) => mark.block === block);
-                          return <td key={block} className="border border-default p-2 align-top">
+                          return <td key={block} className={bodyCell}>
                             {marks.map((mark) => (
                               <div key={mark.id}>
                                 {[mark.score ?? mark.text, mark.grade, mark.date, mark.teacher]
@@ -64,9 +67,8 @@ export function GradesheetDetail({ state }: { state: ReturnType<typeof useGrades
               </table>
             </div>
           )}
-          <button type="button" className={`w-fit ${dangerButton}`}
-            onClick={state.ask}>Удалить ведомость</button>
-          {removal.error && <p role="alert">{removal.error.message}</p>}
+          <Button variant="danger" className="w-fit" onClick={state.ask}>Удалить ведомость</Button>
+          {removal.error && <p role="alert" className="text-danger">{removal.error.message}</p>}
           {state.confirming && (
             <ConfirmDialog title="Удалить ведомость?"
               description={`«${sheet.discipline}», ${sheet.group}, ${sheet.semester}. Вместе с ведомостью будут удалены список студентов и оценки из этой ведомости.`}

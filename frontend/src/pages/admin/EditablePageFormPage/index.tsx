@@ -105,7 +105,7 @@ function SectionEditor({ section, onDone }: { section: EditablePage; onDone: () 
         </p>
       </div>
 
-      <section className="w-full rounded bg-white p-6 shadow-sm">
+      <section className="panel w-full p-6">
         <EditablePageForm
           register={form.register}
           control={form.control}

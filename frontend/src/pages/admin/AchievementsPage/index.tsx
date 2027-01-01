@@ -6,6 +6,7 @@ import DataTable from '@shared/ui/DataTable';
 import Pagination from '@shared/ui/Pagination';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { Button } from '@shared/ui/Button';
 import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useAchievementsAdmin } from './model/useAchievementsAdmin';
@@ -51,14 +52,10 @@ export default function AdminAchievementsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageHeading>Достижения кафедры</PageHeading>
 
-        <button
-          type="button"
-          onClick={startCreate}
-          className="flex items-center gap-2 rounded bg-primary px-4 py-2 text-base font-bold text-white transition-colors hover:bg-primary/90"
-        >
+        <Button variant="primary" onClick={startCreate}>
           <Plus aria-hidden="true" className="size-4" />
           Добавить
-        </button>
+        </Button>
       </div>
 
       {isOffline && (

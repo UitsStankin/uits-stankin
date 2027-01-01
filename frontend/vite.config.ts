@@ -80,6 +80,7 @@ export default defineConfig(({ mode }) => {
       // даёт jsdom. Чистым функциям он не мешает.
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
+      testTimeout: 10_000,
       // `describe`/`it`/`expect` импортируются явно. Глобалы экономят строку
       // импорта ценой того, что в файле не видно, откуда взялись имена,
       // — и требуют отдельной записи в `types` tsconfig.

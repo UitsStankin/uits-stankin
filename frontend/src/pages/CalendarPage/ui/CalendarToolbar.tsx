@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
-import { cn } from '@shared/lib';
+import { Button } from '@shared/ui/Button';
+import { Segmented } from '@shared/ui/Segmented';
 
 import { CALENDAR_VIEWS, type CalendarViewKind } from '../lib/calendarNavigation';
 
@@ -21,9 +22,6 @@ const STEP_LABELS: Record<CalendarViewKind, { previous: string; next: string }> 
   week: { previous: 'Предыдущая неделя', next: 'Следующая неделя' },
   day: { previous: 'Предыдущий день', next: 'Следующий день' },
 };
-
-const buttonClass =
-  'inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-3 py-1.5 text-sm text-text-default transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-50';
 
 /**
  * Заголовок промежутка, листание и выбор вида — над календарём, как
@@ -48,44 +46,26 @@ export function CalendarToolbar({
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
       <div className="flex flex-wrap items-center gap-2">
-        {/* Подпись объявляется при листании: иначе читалка экрана после
-            «Следующий» молчит, и сменилась ли сетка, не понять. */}
-        <h2 aria-live="polite" className="mr-2 text-h5 text-text-heading">
+        <Button onClick={onPrevious} aria-label={labels.previous} className="w-10 px-0">
+          <ChevronLeft size={18} aria-hidden />
+        </Button>
+        <Button onClick={onNext} aria-label={labels.next} className="w-10 px-0">
+          <ChevronRight size={18} aria-hidden />
+        </Button>
+        <Button onClick={onToday} disabled={isShowingToday}>
+          Сегодня
+        </Button>
+        <h2 aria-live="polite" className="ml-2 text-h5 text-text-heading">
           {title}
         </h2>
-
-        <button
-          type="button"
-          onClick={onPrevious}
-          aria-label={labels.previous}
-          className={buttonClass}
-        >
-          <ChevronLeft size={16} aria-hidden />
-        </button>
-        <button type="button" onClick={onNext} aria-label={labels.next} className={buttonClass}>
-          <ChevronRight size={16} aria-hidden />
-        </button>
-        <button type="button" onClick={onToday} disabled={isShowingToday} className={buttonClass}>
-          Сегодня
-        </button>
       </div>
 
-      <div role="group" aria-label="Вид календаря" className="flex flex-wrap gap-1">
-        {CALENDAR_VIEWS.map(({ kind, title: viewTitle }) => (
-          <button
-            key={kind}
-            type="button"
-            aria-pressed={kind === view}
-            onClick={() => onViewChange(kind)}
-            className={cn(
-              buttonClass,
-              kind === view && 'border-primary bg-primary text-white hover:text-white',
-            )}
-          >
-            {viewTitle}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label="Вид календаря"
+        options={CALENDAR_VIEWS.map(({ kind, title: label }) => ({ value: kind, label }))}
+        current={view}
+        onChange={onViewChange}
+      />
     </div>
   );
 }

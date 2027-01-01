@@ -16,7 +16,7 @@ export function TeacherPublications({ state, standalone }: {
 }) {
   const { author, surname, query, page, total, totalPages, publications, hrefForPage } = state;
   return (
-    <section className="flex flex-col gap-4 rounded bg-white p-6 text-base shadow-sm md:p-8" aria-label={TITLE}>
+    <section className="panel flex flex-col gap-4 p-6 text-base md:p-8" aria-label={TITLE}>
       {standalone ? <PageHeading>{TITLE}</PageHeading> : <h2 className="text-h5 text-text-heading">{TITLE}</h2>}
       {standalone && <p>{author}</p>}
       {query.isPending && <Loader />}

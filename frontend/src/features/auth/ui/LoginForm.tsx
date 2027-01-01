@@ -1,10 +1,13 @@
 import { Input } from '@shared/ui/Controls';
 import type { FormEventHandler } from 'react';
 import { Link } from 'react-router';
-import { Eye, EyeOff, LoaderCircle } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
 import { cn } from '@shared/lib';
+import { Button } from '@shared/ui/Button';
+import { iconButton } from '@shared/ui/buttonClass';
+import { fieldLabel } from '@shared/ui/FormFields';
 import { HOME_ROUTE } from '@shared/config/routes';
 import { PageHeading } from '@shared/ui/PageHeading';
 import type { LoginFormValues } from '../model/loginSchema';
@@ -24,13 +27,6 @@ interface LoginFormProps {
   isPasswordVisible: boolean;
   onTogglePassword: () => void;
 }
-
-const inputClass = cn(
-  'w-full rounded border border-gray-300 bg-white px-3 py-2',
-  'text-base text-text-default placeholder:text-text-muted',
-  'transition-colors focus:border-primary focus:ring-0',
-  'aria-invalid:border-danger'
-);
 
 /**
  * Форма входа. Чистая: ничего не помнит, ничего не запрашивает и не решает,
@@ -73,7 +69,7 @@ export function LoginForm({
       )}
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="login-username" className="text-base font-bold text-text-heading">
+        <label htmlFor="login-username" className={fieldLabel}>
           Логин
         </label>
         <Input
@@ -84,7 +80,6 @@ export function LoginForm({
           autoFocus
           aria-invalid={fieldErrors.username !== undefined}
           aria-describedby={fieldErrors.username && 'login-username-error'}
-          className={inputClass}
           {...register('username')}
         />
         {fieldErrors.username && (
@@ -95,7 +90,7 @@ export function LoginForm({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="login-password" className="text-base font-bold text-text-heading">
+        <label htmlFor="login-password" className={fieldLabel}>
           Пароль
         </label>
         <div className="relative">
@@ -105,7 +100,7 @@ export function LoginForm({
             autoComplete="current-password"
             aria-invalid={fieldErrors.password !== undefined}
             aria-describedby={fieldErrors.password && 'login-password-error'}
-            className={cn(inputClass, 'pr-10')}
+            className="pr-10"
             {...register('password')}
           />
           <button
@@ -114,7 +109,7 @@ export function LoginForm({
             // Кнопка внутри формы: без type="button" она отправляла бы форму.
             aria-label={isPasswordVisible ? 'Скрыть пароль' : 'Показать пароль'}
             aria-pressed={isPasswordVisible}
-            className="absolute inset-y-0 right-0 flex items-center px-3 text-text-muted transition-colors hover:text-primary"
+            className={cn(iconButton, 'absolute top-1 right-1')}
           >
             {isPasswordVisible ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
           </button>
@@ -126,18 +121,15 @@ export function LoginForm({
         )}
       </div>
 
-      <button
+      <Button
         type="submit"
-        disabled={isPending || isBlocked}
-        className={cn(
-          'flex items-center justify-center gap-2 rounded bg-primary px-4 py-2.5',
-          'text-base font-bold text-white transition',
-          'hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60'
-        )}
+        variant="primary"
+        disabled={isBlocked}
+        isPending={isPending}
+        pendingLabel="Входим…"
       >
-        {isPending && <LoaderCircle size={18} className="animate-spin" aria-hidden />}
-        {isPending ? 'Входим…' : 'Войти'}
-      </button>
+        Войти
+      </Button>
 
       <Link
         to={HOME_ROUTE}

@@ -2,8 +2,6 @@ import { Link } from 'react-router';
 import { cn } from '@shared/lib/cn';
 import type { NavItem } from '@shared/types';
 
-import { navIndent } from '../lib/navTree';
-
 interface NavbarLinkProps {
   item: NavItem;
   /**
@@ -16,14 +14,15 @@ interface NavbarLinkProps {
   isActive: boolean;
   /** 0 — верхняя строка навбара, больше — внутри выпадающей панели. */
   depth: number;
-  /** Уровень в мобильной панели: отступ тот же, что у разделов рядом. */
-  indent?: number;
+  /** Уровень в мобильной панели. Значок там только у верхнего: он отличает раздел от вложенных страниц. */
+  mobileDepth?: number;
   onNavigate?: () => void;
 }
 
-export function NavbarLink({ item, isActive, depth, indent, onNavigate }: NavbarLinkProps) {
+export function NavbarLink({ item, isActive, depth, mobileDepth, onNavigate }: NavbarLinkProps) {
   const Icon = item.icon;
   const isTopLevel = depth === 0;
+  const hasIcon = Icon !== undefined && (mobileDepth ?? 0) === 0;
 
   return (
     <li>
@@ -39,14 +38,17 @@ export function NavbarLink({ item, isActive, depth, indent, onNavigate }: Navbar
             // border-bottom: 2px solid $primary, а не заливкой.
             ? ['h-12 border-b-2 px-3', isActive ? 'border-primary' : 'border-transparent']
             : [
-                'px-2.5 py-2',
-                isActive &&
-                  'bg-secondary font-bold text-primary shadow-[inset_3px_0_0_var(--color-primary)]',
+                'min-h-10 rounded-md px-3 py-1.5',
+                mobileDepth === 0 && 'font-medium',
+                isActive
+                  ? 'bg-selected font-bold text-primary'
+                  : mobileDepth === undefined
+                    ? 'hover:bg-gray-100'
+                    : 'hover:bg-gray-200',
               ]
         )}
-        style={indent === undefined ? undefined : { paddingLeft: navIndent(indent) }}
       >
-        {Icon && <Icon size={18} className="shrink-0" aria-hidden />}
+        {hasIcon && <Icon size={18} className="shrink-0" aria-hidden />}
         {/* Внутри панели перенос разрешён: её ширину задаёт w-max с потолком,
             см. NavDropdown. В верхней строке перенос недопустим — пункты
             разъехались бы по высоте. */}

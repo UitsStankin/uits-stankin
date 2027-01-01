@@ -37,7 +37,7 @@ export default function Pagination({ page, totalPages, buildHref, linkState, cla
   if (totalPages <= 1) return null;
 
   return (
-    <nav aria-label="Постраничная навигация" className={cn('flex justify-center', className)}>
+    <nav aria-label="Постраничная навигация" className={cn('flex', className)}>
       <ul className="flex flex-wrap items-center gap-1">
         <li>
           <Arrow
@@ -46,6 +46,16 @@ export default function Pagination({ page, totalPages, buildHref, linkState, cla
             disabled={page <= 1}
             label="Предыдущая страница"
             icon={<ChevronLeft size={16} aria-hidden />}
+          />
+        </li>
+
+        <li>
+          <Arrow
+            href={buildHref(page + 1)}
+            state={linkState}
+            disabled={page >= totalPages}
+            label="Следующая страница"
+            icon={<ChevronRight size={16} aria-hidden />}
           />
         </li>
 
@@ -61,7 +71,7 @@ export default function Pagination({ page, totalPages, buildHref, linkState, cla
           ) : (
             <li key={slot}>
               {slot === page ? (
-                <span aria-current="page" className={cn(slotClass, 'bg-primary text-white')}>
+                <span aria-current="page" className={cn(slotClass, 'bg-selected text-primary')}>
                   {slot}
                 </span>
               ) : (
@@ -69,7 +79,7 @@ export default function Pagination({ page, totalPages, buildHref, linkState, cla
                   to={buildHref(slot)}
                   state={linkState}
                   aria-label={`Страница ${slot}`}
-                  className={cn(slotClass, 'bg-white text-text-default hover:bg-secondary')}
+                  className={cn(slotClass, 'hover:bg-track')}
                 >
                   {slot}
                 </Link>
@@ -77,23 +87,13 @@ export default function Pagination({ page, totalPages, buildHref, linkState, cla
             </li>
           ),
         )}
-
-        <li>
-          <Arrow
-            href={buildHref(page + 1)}
-            state={linkState}
-            disabled={page >= totalPages}
-            label="Следующая страница"
-            icon={<ChevronRight size={16} aria-hidden />}
-          />
-        </li>
       </ul>
     </nav>
   );
 }
 
 const slotClass =
-  'flex h-9 min-w-9 items-center justify-center rounded px-3 text-base font-bold shadow-sm transition-colors';
+  'flex h-10 min-w-10 items-center justify-center rounded px-2.5 text-base font-medium text-text-heading transition-colors duration-120';
 
 /**
  * Стрелка «туда-сюда». На краю списка это `span`, а не ссылка
@@ -115,7 +115,7 @@ function Arrow({
 }) {
   if (disabled) {
     return (
-      <span aria-hidden className={cn(slotClass, 'bg-white text-gray-500 opacity-50')}>
+      <span aria-hidden className={cn(slotClass, 'opacity-35')}>
         {icon}
       </span>
     );
@@ -126,7 +126,7 @@ function Arrow({
       to={href}
       state={state}
       aria-label={label}
-      className={cn(slotClass, 'bg-white text-text-default hover:bg-secondary')}
+      className={cn(slotClass, 'hover:bg-track')}
     >
       {icon}
     </Link>

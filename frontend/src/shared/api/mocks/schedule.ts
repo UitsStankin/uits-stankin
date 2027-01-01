@@ -52,7 +52,7 @@ const ABRAMOV_LESSONS: readonly ScheduleLesson[] = [
     classTime: 1,
     subgroup: 'А',
     dates: [
-      { id: 1, startDate: '01.09', endDate: '28.12', alternativelyPeriod: true },
+      { id: 1, startDate: '01.09', endDate: '26.12', alternativelyPeriod: true },
       { id: 2, startDate: '09.02', endDate: '31.05', alternativelyPeriod: true },
     ],
   }),
@@ -62,7 +62,7 @@ const ABRAMOV_LESSONS: readonly ScheduleLesson[] = [
     classTime: 2,
     subgroup: 'Б',
     dates: [
-      { id: 3, startDate: '08.09', endDate: '28.12', alternativelyPeriod: true },
+      { id: 3, startDate: '08.09', endDate: '26.12', alternativelyPeriod: true },
       { id: 4, startDate: '16.02', endDate: '31.05', alternativelyPeriod: true },
     ],
   }),
@@ -75,7 +75,7 @@ const ABRAMOV_LESSONS: readonly ScheduleLesson[] = [
     type: 'Лекция',
     cabinet: '0804(КК)',
     dates: [
-      { id: 5, startDate: '01.09', endDate: '28.12', alternativelyPeriod: false },
+      { id: 5, startDate: '01.09', endDate: '26.12', alternativelyPeriod: false },
       { id: 6, startDate: '09.02', endDate: '31.05', alternativelyPeriod: false },
     ],
   }),
@@ -88,7 +88,7 @@ const ABRAMOV_LESSONS: readonly ScheduleLesson[] = [
     type: 'Семинар',
     cabinet: null,
     dates: [
-      { id: 7, startDate: '01.09', endDate: '28.12', alternativelyPeriod: false },
+      { id: 7, startDate: '01.09', endDate: '26.12', alternativelyPeriod: false },
       { id: 8, startDate: '09.02', endDate: '31.05', alternativelyPeriod: false },
     ],
   }),
@@ -126,8 +126,16 @@ const TYPES = ['Лекция', 'Семинар', 'Лабораторная'];
  * Периоды — оба семестра, как у Абрамова. Каждая третья пара — через
  * неделю, каждая пятая — без аудитории, каждая четвёртая — подгруппе.
  */
+const STUDY_PERIODS = [
+  ['01.09', '31.10'],
+  ['09.11', '26.12'],
+  ['08.02', '20.02'],
+  ['15.03', '24.04'],
+  ['17.05', '31.05'],
+] as const;
+
 function generatedLessons(teacherId: number): ScheduleLesson[] {
-  return Array.from({ length: 12 }, (_, k) => {
+  return Array.from({ length: 6 }, (_, k) => {
     const id = teacherId * 100 + k;
     const alternativelyPeriod = k % 3 === 0;
     return makeLesson({
@@ -141,10 +149,12 @@ function generatedLessons(teacherId: number): ScheduleLesson[] {
       type: TYPES[k % TYPES.length],
       subgroup: k % 4 === 1 ? (teacherId % 2 === 0 ? 'А' : 'Б') : null,
       cabinet: k % 5 === 4 ? null : String(200 + ((teacherId * 7 + k) % 60)),
-      dates: [
-        { id: id * 2, startDate: '01.09', endDate: '28.12', alternativelyPeriod },
-        { id: id * 2 + 1, startDate: '09.02', endDate: '31.05', alternativelyPeriod },
-      ],
+      dates: STUDY_PERIODS.map(([startDate, endDate], index) => ({
+        id: id * 10 + index,
+        startDate,
+        endDate,
+        alternativelyPeriod,
+      })),
     });
   });
 }

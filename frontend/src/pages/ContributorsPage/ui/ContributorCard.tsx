@@ -10,7 +10,7 @@ export function ContributorCard({ contributor }: ContributorCardProps) {
   const { name, role, photo } = contributor;
 
   return (
-    <article className="flex h-full flex-col items-center gap-3 rounded bg-white p-5 text-center shadow-sm">
+    <article className="panel flex h-full flex-col items-center gap-3 p-5 text-center">
       <img
         src={photo?.src ?? DEFAULT_AVATAR_URL}
         alt=""

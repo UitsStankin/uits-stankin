@@ -12,8 +12,12 @@ const CLASS_TIMES: Partial<Record<ClassTime, string>> = {
   8: '21:20–22:50',
 };
 
+export function classTimeRange(classTime: ClassTime): string {
+  return CLASS_TIMES[classTime] ?? 'Время не указано';
+}
+
 export function lessonTimeRange(lesson: Pick<ScheduleLesson, 'classTime' | 'timeStart' | 'timeEnd'>): string {
   const { classTime, timeStart, timeEnd } = lesson;
   if (timeStart && timeEnd) return `${timeStart}–${timeEnd}`;
-  return CLASS_TIMES[classTime] ?? 'Время не указано';
+  return classTimeRange(classTime);
 }

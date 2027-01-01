@@ -32,7 +32,7 @@ export function ScheduleImport({ teacherId }: { teacherId: number }) {
   return (
     <section
       aria-labelledby="schedule-import-title"
-      className="flex flex-col gap-4 rounded bg-white px-6 py-4 shadow-sm"
+      className="panel flex flex-col gap-4 px-6 py-4"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="schedule-import-title" className="text-h5 text-text-heading">

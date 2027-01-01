@@ -4,6 +4,9 @@ import { ImageIcon, LoaderCircle } from 'lucide-react';
 import { DEFAULT_AVATAR_URL } from '@shared/config/avatar';
 import { IMAGE_ACCEPT, IMAGE_HINT, cn } from '@shared/lib';
 
+import { Button } from './Button';
+import { buttonClass } from './buttonClass';
+
 interface ImagePickerProps {
   /**
    * Что за картинка. От этого зависят форма предпросмотра, заглушка
@@ -88,8 +91,8 @@ export function ImagePicker({
               не стилизуется, а подпись отдаёт ему клик и фокус бесплатно. */}
           <label
             className={cn(
-              'cursor-pointer self-start rounded border border-default px-3 py-1.5',
-              'text-sm font-bold text-text-heading transition hover:border-primary hover:text-primary',
+              buttonClass('secondary', 'sm'),
+              'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary',
             )}
           >
             {labels.select}
@@ -103,18 +106,9 @@ export function ImagePicker({
           </label>
 
           {onRemove && previewUrl !== null && (
-            <button
-              type="button"
-              onClick={onRemove}
-              disabled={isUploading}
-              className={cn(
-                'self-start rounded border border-default px-3 py-1.5 text-sm font-bold',
-                'text-text-muted transition hover:border-danger hover:text-danger',
-                'disabled:cursor-not-allowed disabled:opacity-60',
-              )}
-            >
+            <Button variant="danger" size="sm" onClick={onRemove} disabled={isUploading}>
               {labels.remove}
-            </button>
+            </Button>
           )}
         </div>
 

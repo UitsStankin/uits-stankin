@@ -59,7 +59,7 @@ export default function PartnersPage() {
       <ul className="grid grid-cols-2 gap-gutter-sm sm:grid-cols-3 lg:grid-cols-5 [html[data-hide-images]_&]:block">
         {partners.map(({ src, name }) => (
           <li key={name}>
-            <div data-white-plate className="flex h-28 items-center justify-center rounded bg-white p-4 shadow-sm [html[data-hide-images]_&]:hidden">
+            <div data-white-plate className="panel flex h-28 items-center justify-center p-4 [html[data-hide-images]_&]:hidden">
               <img src={src} alt={name} loading="lazy" decoding="async" className="aspect-[2/1] h-full w-full object-contain" />
             </div>
             <span className="hidden border-b py-3 [overflow-wrap:anywhere] [html[data-hide-images]_&]:block">

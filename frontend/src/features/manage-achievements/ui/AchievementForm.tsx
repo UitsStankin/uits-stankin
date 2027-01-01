@@ -4,7 +4,7 @@ import { Controller, type Control, type FieldErrors, type UseFormRegister } from
 import { TeacherSelect } from '@entities/teacher';
 import type { TeacherListItem } from '@shared/types';
 import { FormButtons } from '@shared/ui/FormButtons';
-import { CheckboxField, TextAreaField, TextField } from '@shared/ui/FormFields';
+import { CheckboxField, fieldLabel, TextAreaField, TextField } from '@shared/ui/FormFields';
 import { ImagePicker } from '@shared/ui/ImagePicker';
 import { RichTextEditor } from '@shared/ui/RichTextEditor';
 
@@ -101,7 +101,7 @@ export function AchievementForm({
       />
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-base font-bold text-text-heading">Обложка</span>
+        <span className={fieldLabel}>Обложка</span>
 
         <ImagePicker
           variant="cover"

@@ -1,6 +1,6 @@
-import { Select } from '@shared/ui/Controls';
-import { accountName, cn } from '@shared/lib';
+import { accountName } from '@shared/lib';
 import { FieldShell } from '@shared/ui/FormFields';
+import { Picker, type PickerOption } from '@shared/ui/Picker';
 import type { UserDirectoryEntry } from '@shared/types';
 
 interface AccountFieldProps {
@@ -69,35 +69,25 @@ export function AccountField({
   const isOutsideDirectory =
     value !== null && !isLoading && !hasFailed && !accounts.some((account) => account.id === value);
 
+  const options: PickerOption<number | null>[] = [
+    { value: null, label: emptyLabel(isLoading, hasFailed) },
+    ...(isOutsideDirectory
+      ? [{ value, label: `Учётная запись № ${String(value)} — нет в справочнике` }]
+      : []),
+    ...accounts.map((account) => ({ value: account.id, label: accountName(account) })),
+  ];
+
   return (
     <FieldShell id={id} label="Учётная запись" error={error ?? undefined}>
-      <Select
+      <Picker
         id={id}
-        className={cn(
-          'w-full rounded border border-gray-300 bg-white px-3 py-2',
-          'text-base text-text-default transition-colors focus:border-primary focus:ring-0',
-          'disabled:cursor-not-allowed disabled:opacity-60',
-        )}
-        // Пока справочник едет или не доехал, выбирать не из чего — но и
-        // «Без учётной записи» показывать нельзя: это выглядело бы как
-        // ответ, хотя ответа нет.
+        listLabel="Учётная запись"
+        options={options}
+        selected={[value]}
+        onPick={onChange}
+        text={options.find((option) => option.value === value)?.label ?? options[0].label}
         disabled={isLoading || hasFailed}
-        value={value === null ? '' : String(value)}
-        onChange={(event) => onChange(event.target.value === '' ? null : Number(event.target.value))}
-      >
-        {/* Подпись пустого пункта объясняет запертый выбор сама: место
-            под полем может занять отказ сохранения, и «почему не нажимается»
-            осталось бы без ответа. */}
-        <option value="">{emptyLabel(isLoading, hasFailed)}</option>
-        {isOutsideDirectory && (
-          <option value={value}>{`Учётная запись № ${value} — нет в справочнике`}</option>
-        )}
-        {accounts.map((account) => (
-          <option key={account.id} value={account.id}>
-            {accountName(account)}
-          </option>
-        ))}
-      </Select>
+      />
 
       {isOutsideDirectory && (
         <p className="text-sm text-text-muted">

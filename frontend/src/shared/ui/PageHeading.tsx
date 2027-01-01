@@ -5,5 +5,5 @@ import { usePageTitle } from '@shared/lib/usePageTitle';
 export function PageHeading({ children, className }: { children: string; className?: string }) {
   usePageTitle(children);
 
-  return <h1 className={cn('text-h4 text-text-heading', className)}>{children}</h1>;
+  return <h1 className={cn('text-h3 text-text-heading', className)}>{children}</h1>;
 }

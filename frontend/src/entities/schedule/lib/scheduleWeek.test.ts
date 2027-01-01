@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { makeLesson } from '@shared/api/mocks';
 
 import { calendarDay, toIsoDate, weekStart } from './calendarDay';
-import { lessonsOfWeek, lessonWeeks, nearestLessonWeek } from './scheduleWeek';
+import {
+  formatScheduleDayShort,
+  lessonsOfWeek,
+  lessonWeeks,
+  nearestLessonWeek,
+  weekRows,
+} from './scheduleWeek';
 
 const TODAY = calendarDay(2026, 3, 18);
 
@@ -262,5 +268,51 @@ describe('год расписания', () => {
 
     expect(weeks[0]).toBe(calendarDay(2026, 8, 31));
     expect(weeks.at(-1)).toBe(calendarDay(2027, 2, 8) + 18 * 7);
+  });
+});
+
+describe('weekRows', () => {
+  const dates = [{ id: 1, startDate: '16.03', endDate: '30.03', alternativelyPeriod: false }];
+
+  it('собирает строки по номеру пары, в каждой — все шесть дней', () => {
+    const days = lessonsOfWeek(
+      [
+        makeLesson({ id: 1, weekNumber: 1, classTime: 4, dates }),
+        makeLesson({
+          id: 2,
+          weekNumber: 2,
+          classTime: 2,
+          dates: [{ ...dates[0], startDate: '17.03', endDate: '31.03' }],
+        }),
+        makeLesson({ id: 3, weekNumber: 1, classTime: 4, dates }),
+      ],
+      MAR_16,
+      TODAY,
+    );
+
+    expect(
+      weekRows(days).map(({ classTime, cells }) => [
+        classTime,
+        cells.map((lessons) => lessons.map((lesson) => lesson.id)),
+      ]),
+    ).toEqual([
+      [2, [[], [2], [], [], [], []]],
+      [4, [[1, 3], [], [], [], [], []]],
+    ]);
+  });
+
+  it('без пар строк нет', () => {
+    expect(weekRows(lessonsOfWeek([], MAR_16, TODAY))).toEqual([]);
+  });
+
+  it('подписывает столбец коротким днём и датой', () => {
+    expect(lessonsOfWeek([], MAR_16, TODAY).map(formatScheduleDayShort)).toEqual([
+      'Пн, 16 марта',
+      'Вт, 17 марта',
+      'Ср, 18 марта',
+      'Чт, 19 марта',
+      'Пт, 20 марта',
+      'Сб, 21 марта',
+    ]);
   });
 });

@@ -1,4 +1,5 @@
-import { Select } from '@shared/ui/Controls';
+import { fieldLabel } from '@shared/ui/FormFields';
+import { Picker } from '@shared/ui/Picker';
 interface GroupSelectProps {
   value: string;
   groups: readonly string[];
@@ -14,25 +15,19 @@ interface GroupSelectProps {
  */
 export function GroupSelect({ value, groups, onChange }: GroupSelectProps) {
   return (
-    <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3">
-      <label htmlFor="exam-group" className="text-base font-bold text-text-heading">
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor="exam-group" className={fieldLabel}>
         Группа
       </label>
-      <Select
+      <Picker
         id="exam-group"
-        value={value}
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-        className="w-full rounded border border-gray-300 bg-white px-3 py-2 text-base text-text-default sm:w-64"
-      >
-        <option value="">Все группы</option>
-        {groups.map((group) => (
-          <option key={group} value={group}>
-            {group}
-          </option>
-        ))}
-      </Select>
+        listLabel="Группа"
+        options={['', ...groups].map((group) => ({ value: group, label: group || 'Все группы' }))}
+        selected={[value]}
+        onPick={onChange}
+        text={value || 'Все группы'}
+        className="sm:w-64"
+      />
     </div>
   );
 }

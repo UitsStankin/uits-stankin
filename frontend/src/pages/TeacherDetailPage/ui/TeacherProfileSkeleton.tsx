@@ -13,7 +13,7 @@ export function TeacherProfileSkeleton() {
 
       <div
         aria-hidden
-        className="flex animate-pulse flex-col items-center gap-6 rounded bg-white p-6 shadow-sm sm:flex-row sm:items-start sm:p-8"
+        className="panel flex animate-pulse flex-col items-center gap-6 p-6 sm:flex-row sm:items-start sm:p-8"
       >
         <div className="h-40 w-40 shrink-0 rounded-full bg-gray-200" />
         <div className="flex w-full flex-col gap-3">
@@ -24,7 +24,7 @@ export function TeacherProfileSkeleton() {
         </div>
       </div>
 
-      <div aria-hidden className="animate-pulse rounded bg-white p-6 shadow-sm md:p-8">
+      <div aria-hidden className="panel animate-pulse p-6 md:p-8">
         <div className="h-5 w-40 rounded bg-gray-200" />
         <div className="mt-4 flex flex-col gap-3">
           <div className="h-3 w-full rounded bg-gray-200" />

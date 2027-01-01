@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 
 import { cn } from '@shared/lib';
 
+import { iconButton } from '../buttonClass';
 import { useModalBehavior } from './model/useModalBehavior';
 
 interface ModalProps {
@@ -81,10 +82,10 @@ export default function Modal({
           'relative z-modal flex max-h-full flex-col overflow-y-auto bg-white shadow-lg',
           placement === 'side'
             ? 'ml-auto h-full w-full max-w-xl animate-slide-in-right'
-            : 'm-auto w-full max-w-md rounded animate-fade-in',
+            : 'm-auto w-full max-w-md rounded-xl animate-fade-in',
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-default px-gutter py-4">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-default bg-white px-gutter py-3.5">
           <h2 id={titleId} className="text-h5 text-text-heading">
             {title}
           </h2>
@@ -95,7 +96,7 @@ export default function Modal({
               onClick={onClose}
               disabled={isBusy}
               aria-label="Закрыть"
-              className="-mr-2 -mt-1 rounded p-1 text-text-muted transition-colors hover:text-text-heading disabled:opacity-50"
+              className={cn(iconButton, '-mr-2')}
             >
               <X aria-hidden="true" className="size-5" />
             </button>

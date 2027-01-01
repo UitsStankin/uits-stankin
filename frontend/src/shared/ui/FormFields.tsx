@@ -7,6 +7,8 @@ import { cn, errorId, hintId, labelId } from '@shared/lib';
 /** Звёздочка обязательного поля. Диктору о нём говорит `aria-required`. */
 export const REQUIRED_MARK = "after:ml-0.5 after:text-danger after:content-['*'_/_'']";
 
+export const fieldLabel = 'text-sm font-medium text-text-heading';
+
 /**
  * Поля формы: текст, селект, многострочное, флажок. Чистые: значение ведёт
  * react-hook-form через `registration`, ошибка приходит пропсом.
@@ -61,7 +63,7 @@ export function FieldShell({
   labelAsText?: boolean;
   children: React.ReactNode;
 }) {
-  const labelClass = cn('text-base font-bold text-text-heading', isRequired && REQUIRED_MARK);
+  const labelClass = cn(fieldLabel, isRequired && REQUIRED_MARK);
 
   return (
     <div className="flex flex-col gap-1.5">
@@ -192,23 +194,23 @@ export function CheckboxField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex items-center gap-2">
+      <div className="flex min-h-8 items-center gap-2.5">
         <input
           id={id}
           type="checkbox"
-          className="size-4 rounded border-gray-300 text-primary focus:ring-primary disabled:opacity-60"
+          className="disabled:opacity-60"
           disabled={disabled}
           aria-invalid={error !== undefined}
           aria-describedby={describedBy === '' ? undefined : describedBy}
           {...registration}
         />
-        <label htmlFor={id} className="text-base font-bold text-text-heading">
+        <label htmlFor={id} className="cursor-pointer text-base text-text-heading">
           {label}
         </label>
       </div>
 
       {hint && (
-        <p id={hintId(id)} className="text-sm text-text-muted">
+        <p id={hintId(id)} className="-mt-1 pl-7.5 text-sm text-text-muted">
           {hint}
         </p>
       )}

@@ -1,11 +1,13 @@
 import type { FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 
-import { accountName, errorId } from '@shared/lib';
+import { accountName, cn, errorId } from '@shared/lib';
+import { Button } from '@shared/ui/Button';
+import { Checkbox } from '@shared/ui/Checkbox';
 import { Input, Select, Textarea } from '@shared/ui/Controls';
 import { DateInput } from '@shared/ui/DateInput';
 import { FormButtons } from '@shared/ui/FormButtons';
-import { FieldShell } from '@shared/ui/FormFields';
+import { FieldShell, fieldLabel } from '@shared/ui/FormFields';
 import type { UserDirectoryEntry } from '@shared/types';
 import type { DepartmentTask, TaskInput, TaskPriority, TaskScope } from '@shared/types/departmentTask.types';
 
@@ -104,23 +106,22 @@ export function TaskForm({
         </FieldShell>
         {draft.targetScope === 'CUSTOM' && (
           <fieldset className="flex min-w-0 flex-col gap-1.5">
-            <legend className="mb-1.5 text-base font-bold text-text-heading">Исполнители</legend>
+            <legend className={cn(fieldLabel, 'mb-1.5')}>Исполнители</legend>
             {loadingDirectory && <p role="status" className="text-sm text-text-muted">Загружаем справочник сотрудников…</p>}
             {directoryIssue && (
               <div role="alert" className="text-sm text-danger">
                 <p>{directoryIssue}</p>
-                <button type="button" className="underline" onClick={onRetryDirectory}>Повторить загрузку</button>
+                <Button size="sm" className="mt-2" onClick={onRetryDirectory}>Повторить загрузку</Button>
               </div>
             )}
             {choices.length > 0 && (
-              <div className="flex max-h-60 flex-col gap-2 overflow-y-auto rounded border border-gray-300 p-3">
+              <div className="flex max-h-60 flex-col gap-1 overflow-y-auto rounded border border-field px-3.5 py-2">
                 {choices.map((person) => (
-                  <label key={person.id} className="flex items-center gap-2 text-base text-text-default">
-                    <input type="checkbox" className="size-4 rounded border-gray-300 text-primary focus:ring-primary"
+                  <Checkbox key={person.id} className="w-full shrink-0"
                       checked={draft.assigneeIds.includes(person.id)}
-                      onChange={(event) => selectPerson(person.id, event.target.checked)} />
+                      onChange={(event) => selectPerson(person.id, event.target.checked)}>
                     {accountName(person)}
-                  </label>
+                  </Checkbox>
                 ))}
               </div>
             )}

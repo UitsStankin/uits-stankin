@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { cn } from '@shared/lib';
+import { segmentItem, segmentTrack } from './segmentClass';
 
 export interface LinkFilterOption<T> {
   value: T;
@@ -35,7 +35,7 @@ interface LinkFilterProps<T> {
 export function LinkFilter<T>({ label, options, current, hrefFor }: LinkFilterProps<T>) {
   return (
     <nav aria-label={label}>
-      <ul className="flex flex-wrap gap-1">
+      <ul className={segmentTrack}>
         {options.map((option) => {
           const isActive = option.value === current;
 
@@ -46,12 +46,8 @@ export function LinkFilter<T>({ label, options, current, hrefFor }: LinkFilterPr
                 // Диктору активный пункт объявляется текущим, а не просто
                 // подсвечивается: цвет ему не виден.
                 aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'block rounded px-3 py-1.5 text-base transition-colors',
-                  isActive
-                    ? 'bg-primary font-bold text-white'
-                    : 'bg-white text-text-default hover:bg-secondary',
-                )}
+                data-text={option.label}
+                className={segmentItem(isActive)}
               >
                 {option.label}
               </Link>

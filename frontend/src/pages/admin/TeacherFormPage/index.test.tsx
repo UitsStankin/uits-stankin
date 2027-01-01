@@ -20,6 +20,7 @@ import { hasUnsavedChanges } from '@shared/lib';
 import { useToastStore } from '@shared/store';
 import type { TeacherAdminRequest } from '@shared/types';
 import ToastViewport from '@shared/ui/Toast';
+import { openPopup, pickOption } from '@/test/popup';
 import { createTestQueryClient, renderWithProviders } from '@/test/render';
 
 import TeacherFormPage from './index';
@@ -135,11 +136,9 @@ describe('TeacherFormPage, правка', () => {
   it('показывает выбранной учётную запись карточки', async () => {
     renderForm('/admin/teachers/3');
 
-    // Ждём справочник, а не поле: пока опций нет, у `<select>` нет
-    // и значения — браузеру не из чего его выбрать.
-    await screen.findByRole('option', { name: 'Андреева Ольга' });
-
-    expect(screen.getByLabelText('Учётная запись')).toHaveValue('102');
+    await waitFor(() =>
+      expect(screen.getByLabelText('Учётная запись')).toHaveTextContent('Андреева Ольга'),
+    );
   });
 
   /**
@@ -153,21 +152,35 @@ describe('TeacherFormPage, правка', () => {
 
     renderForm('/admin/teachers/3');
 
-    await screen.findByRole('option', { name: 'Андреева Ольга' });
-
-    expect(screen.getByLabelText('Учётная запись')).toHaveValue('105');
+    const account = await screen.findByLabelText('Учётная запись');
+    await waitFor(() =>
+      expect(account).toHaveTextContent('Учётная запись № 105 — нет в справочнике'),
+    );
+    openPopup(account);
+    const list = screen.getByRole('listbox', { hidden: true });
     expect(
-      screen.getByRole('option', { name: 'Учётная запись № 105 — нет в справочнике' }),
-    ).toBeInTheDocument();
+      within(list)
+        .getAllByRole('option', { hidden: true })
+        .map((option) => option.textContent),
+    ).toEqual([
+      'Без учётной записи',
+      'Учётная запись № 105 — нет в справочнике',
+      'Абрамов Никита',
+      'Андреева Ольга',
+    ]);
     expect(screen.getByText(/заблокирована или у неё снята роль/)).toBeInTheDocument();
   });
 
   it('не выдумывает пункт, когда учётка карточки в справочнике есть', async () => {
     renderForm('/admin/teachers/3');
 
-    await screen.findByRole('option', { name: 'Андреева Ольга' });
+    const account = await screen.findByLabelText('Учётная запись');
+    await waitFor(() => expect(account).toHaveTextContent('Андреева Ольга'));
+    openPopup(account);
 
-    expect(screen.queryByRole('option', { name: /нет в справочнике/ })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('option', { name: /нет в справочнике/, hidden: true }),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText(/заблокирована или у неё снята роль/)).not.toBeInTheDocument();
   });
 
@@ -248,7 +261,9 @@ describe('TeacherFormPage, правка', () => {
 
     renderForm('/admin/teachers/3');
 
-    fireEvent.change(await screen.findByLabelText('Учётная запись'), { target: { value: '' } });
+    const account = await screen.findByLabelText('Учётная запись');
+    await waitFor(() => expect(account).toHaveTextContent('Андреева Ольга'));
+    pickOption(account, 'Без учётной записи');
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
 
     await waitFor(() => expect(body).not.toBeNull());
@@ -520,7 +535,7 @@ describe('TeacherFormPage, создание', () => {
     await submitNewCard();
     await screen.findByText('Учётная запись уже связана с карточкой преподавателя id=3');
 
-    fireEvent.change(screen.getByLabelText('Учётная запись'), { target: { value: '101' } });
+    pickOption(screen.getByLabelText('Учётная запись'), 'Абрамов Никита');
 
     expect(
       screen.queryByText('Учётная запись уже связана с карточкой преподавателя id=3'),
@@ -566,11 +581,9 @@ describe('TeacherFormPage, создание', () => {
     // Пустой пункт объясняет запертый выбор сам: место под полем может
     // занять отказ сохранения, и «почему не нажимается» осталось бы
     // без ответа.
-    expect(
-      within(screen.getByLabelText('Учётная запись')).getByRole('option', {
-        name: 'Не удалось загрузить учётные записи',
-      }),
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Учётная запись')).toHaveTextContent(
+      'Не удалось загрузить учётные записи',
+    );
   });
 
   /** ФИО в справочнике бывает не заполнено вовсе — пустой пункт выбрать можно, а понять нельзя. */
@@ -581,10 +594,11 @@ describe('TeacherFormPage, создание', () => {
 
     renderForm('/admin/teachers/new');
 
+    const account = screen.getByLabelText('Учётная запись');
+    await waitFor(() => expect(account).toBeEnabled());
+    openPopup(account);
     expect(
-      await within(screen.getByLabelText('Учётная запись')).findByRole('option', {
-        name: 'Учётная запись № 108',
-      }),
+      screen.getByRole('option', { name: 'Учётная запись № 108', hidden: true }),
     ).toBeInTheDocument();
   });
 

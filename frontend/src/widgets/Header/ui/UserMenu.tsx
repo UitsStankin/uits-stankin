@@ -23,8 +23,7 @@ interface UserMenuProps {
 }
 
 /** Пункты меню выглядят одинаково, ссылка это или кнопка. */
-const itemClass =
-  'flex w-full items-center gap-2 px-3 py-2 text-sm text-gray-900 transition-colors hover:bg-gray-100 hover:text-primary';
+const itemClass = 'popup-item';
 
 /**
  * Меню профиля справа в шапке: аватар, имя и выпадающий список.
@@ -75,22 +74,17 @@ export function UserMenu({
       {isOpen && (
         <div
           id="profile-menu"
-          className={cn(
-            // Те же параметры панели, что у выпадающих навбара:
-            // белая, тень 0 2px 12px rgba(0,0,0,.1), радиус $border-radius.
-            'absolute top-full right-0 z-dropdown mt-2 w-64 max-w-[calc(100vw-24px)] rounded bg-white py-1.25',
-            'shadow-[0_2px_12px_0_rgba(0,0,0,0.1)]'
-          )}
+          className="absolute top-full right-0 z-dropdown mt-2 w-72 max-w-[calc(100vw-24px)] rounded-lg border border-default bg-white p-1.5 shadow"
         >
-          <div className="flex items-center gap-2 border-b border-default px-3 pb-2">
+          <div className="flex items-center gap-2 border-b border-default px-3 pt-1.5 pb-3">
             <img src={avatarSrc} alt="" className="h-10 w-10 rounded-full object-cover" aria-hidden />
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-bold text-gray-900">{displayName}</span>
-              {email && <span className="truncate text-xs text-text-default">{email}</span>}
+              {email && <span className="truncate text-sm text-text-muted">{email}</span>}
             </div>
           </div>
 
-          <ul className="pt-1">
+          <ul className="pt-1.5">
             {items.map((item) => {
               const Icon = item.icon;
               return (

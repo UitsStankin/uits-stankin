@@ -15,6 +15,7 @@ import { IMAGE_HINT } from '@shared/lib';
 import { useToastStore } from '@shared/store';
 import type { AchievementRequest } from '@shared/types';
 import ToastViewport from '@shared/ui/Toast';
+import { clickMenuItem, pickOption } from '@/test/popup';
 import { renderWithProviders } from '@/test/render';
 
 import AdminAchievementsPage from './index';
@@ -352,7 +353,7 @@ describe('AdminAchievementsPage, создание', () => {
 
     const teacher = form.dialog.getByLabelText('Преподаватель');
     await waitFor(() => expect(teacher).toBeEnabled());
-    fireEvent.change(teacher, { target: { value: '2' } });
+    pickOption(teacher, /^Андреева/);
 
     await chooseCover(form.element);
     fireEvent.click(form.dialog.getByLabelText('Опубликовать'));
@@ -472,7 +473,7 @@ describe('AdminAchievementsPage, создание', () => {
 
     const teacher = form.dialog.getByLabelText('Преподаватель');
     expect(teacher).toBeDisabled();
-    expect(teacher).toHaveDisplayValue('Список преподавателей недоступен');
+    expect(teacher).toHaveTextContent('Список преподавателей недоступен');
   });
 });
 
@@ -526,12 +527,12 @@ describe('AdminAchievementsPage, правка', () => {
     const teacher = form.getByLabelText('Преподаватель');
 
     expect(teacher).toBeDisabled();
-    expect(teacher).toHaveDisplayValue('Загружаем преподавателей…');
+    expect(teacher).toHaveTextContent('Загружаем преподавателей…');
 
     release();
 
     await waitFor(() => expect(teacher).toBeEnabled());
-    expect(teacher).toHaveDisplayValue('Абрамов Никита Сергеевич');
+    expect(teacher).toHaveTextContent('Абрамов Никита Сергеевич');
   });
 
   /**
@@ -565,7 +566,7 @@ describe('AdminAchievementsPage, правка', () => {
 
     await form.findByText('Не удалось загрузить список преподавателей');
     // Пункт привязанного — из имени, пришедшего с самим достижением.
-    expect(teacher).toHaveDisplayValue('Абрамов Никита Сергеевич');
+    expect(teacher).toHaveTextContent('Абрамов Никита Сергеевич');
 
     fireEvent.change(form.getByLabelText('Название'), { target: { value: 'Достижение второе' } });
     fireEvent.click(form.getByRole('button', { name: 'Сохранить' }));
@@ -582,7 +583,7 @@ describe('AdminAchievementsPage, правка', () => {
     const teacher = form.getByLabelText('Преподаватель');
 
     await waitFor(() => expect(teacher).toBeEnabled());
-    fireEvent.change(teacher, { target: { value: '' } });
+    pickOption(teacher, /^Не привязывать|^Кафедральное|^Без/);
     fireEvent.click(form.getByRole('button', { name: 'Сохранить' }));
 
     await screen.findByText('Достижение «Достижение 2» сохранено');
@@ -693,15 +694,15 @@ describe('AdminAchievementsPage, правка', () => {
 });
 
 describe('AdminAchievementsPage, удаление', () => {
-  function askDelete(title: string) {
-    fireEvent.click(screen.getByRole('button', { name: `Удалить достижение «${title}»` }));
+  async function askDelete(title: string) {
+    await clickMenuItem(`Удалить достижение «${title}»`);
   }
 
   it('спрашивает подтверждение и удаляет', async () => {
     renderAchievements();
     await screen.findByRole('table');
 
-    askDelete('Достижение 1');
+    await askDelete('Достижение 1');
 
     const dialog = within(screen.getByRole('dialog', { name: 'Удалить достижение?' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Удалить' }));
@@ -716,7 +717,7 @@ describe('AdminAchievementsPage, удаление', () => {
     renderAchievements();
     await screen.findByRole('table');
 
-    askDelete('Достижение 1');
+    await askDelete('Достижение 1');
     fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -737,7 +738,7 @@ describe('AdminAchievementsPage, удаление', () => {
     renderAchievements();
     await screen.findByRole('table');
 
-    askDelete('Достижение 1');
+    await askDelete('Достижение 1');
     fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
 
     expect(await screen.findByText('Достижение id=1 не найдено')).toBeInTheDocument();

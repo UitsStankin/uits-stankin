@@ -13,7 +13,7 @@ export function ExamDaysSkeleton() {
       {[0, 1, 2].map((index) => (
         <div
           key={index}
-          className="flex flex-col gap-3 rounded border border-gray-300 bg-white p-4"
+          className="panel flex flex-col gap-3 p-4"
         >
           <div className="h-5 w-2/3 rounded bg-gray-300" />
           <div className="h-4 w-1/3 rounded bg-gray-300" />

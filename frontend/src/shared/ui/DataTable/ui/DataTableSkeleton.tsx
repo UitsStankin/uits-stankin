@@ -1,3 +1,5 @@
+import { cn } from '@shared/lib';
+
 interface DataTableSkeletonProps {
   /** Сколько колонок рисовать полосками — столько же, сколько у таблицы. */
   columnCount: number;
@@ -21,15 +23,15 @@ interface DataTableSkeletonProps {
  */
 export function DataTableSkeleton({ columnCount, label }: DataTableSkeletonProps) {
   return (
-    <div role="status" className="animate-pulse rounded bg-white p-4 shadow-sm md:p-6">
+    <div role="status" className="panel animate-pulse px-5">
       {/* Серые прямоугольники диктору ничего не говорят — для него
           загрузка проговаривается словами. */}
       <span className="sr-only">{label}</span>
 
-      <div aria-hidden className="flex flex-col gap-5">
-        <SkeletonRow columnCount={columnCount} />
+      <div aria-hidden>
+        <SkeletonRow columnCount={columnCount} isHeader />
 
-        <div className="flex flex-col gap-5 border-t border-default pt-5">
+        <div>
           {Array.from({ length: 8 }, (_, row) => (
             <SkeletonRow key={row} columnCount={columnCount} />
           ))}
@@ -39,9 +41,14 @@ export function DataTableSkeleton({ columnCount, label }: DataTableSkeletonProps
   );
 }
 
-function SkeletonRow({ columnCount }: { columnCount: number }) {
+function SkeletonRow({ columnCount, isHeader }: { columnCount: number; isHeader?: boolean }) {
   return (
-    <div className="flex items-center gap-3">
+    <div
+      className={cn(
+        'flex items-center gap-7 border-b border-default last:border-b-0',
+        isHeader ? 'h-11' : 'h-14',
+      )}
+    >
       {Array.from({ length: columnCount }, (_, column) => (
         <div
           key={column}

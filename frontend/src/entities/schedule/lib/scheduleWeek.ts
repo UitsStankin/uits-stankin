@@ -1,4 +1,4 @@
-import type { ScheduleLesson, ScheduleLessonDate, WeekDay } from '@shared/types';
+import type { ClassTime, ScheduleLesson, ScheduleLessonDate, WeekDay } from '@shared/types';
 
 import {
   type CalendarDay,
@@ -221,4 +221,33 @@ const WEEK_DAY_NAMES: Record<WeekDay, string> = {
 /** «Понедельник, 16 марта» — заголовок дня на карточке и в сводной. */
 export function formatScheduleDay(day: ScheduleDay<ScheduleLesson>): string {
   return `${WEEK_DAY_NAMES[day.weekDay]}, ${formatDayMonth(day.day)}`;
+}
+
+const WEEK_DAY_SHORT: Record<WeekDay, string> = {
+  1: 'Пн',
+  2: 'Вт',
+  3: 'Ср',
+  4: 'Чт',
+  5: 'Пт',
+  6: 'Сб',
+};
+
+export function formatScheduleDayShort(day: ScheduleDay<ScheduleLesson>): string {
+  return `${WEEK_DAY_SHORT[day.weekDay]}, ${formatDayMonth(day.day)}`;
+}
+
+export type WeekRow<L extends ScheduleLesson> = {
+  classTime: ClassTime;
+  cells: readonly (readonly L[])[];
+};
+
+export function weekRows<L extends ScheduleLesson>(days: readonly ScheduleDay<L>[]): WeekRow<L>[] {
+  const classTimes = new Set(days.flatMap((day) => day.lessons.map((lesson) => lesson.classTime)));
+
+  return [...classTimes]
+    .sort((a, b) => a - b)
+    .map((classTime) => ({
+      classTime,
+      cells: days.map((day) => day.lessons.filter((lesson) => lesson.classTime === classTime)),
+    }));
 }

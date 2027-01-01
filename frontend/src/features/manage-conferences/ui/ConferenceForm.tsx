@@ -3,7 +3,13 @@ import { FormButtons } from '@shared/ui/FormButtons';
 import { DateInput, TimeInput } from '@shared/ui/DateInput';
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 
-import { CheckboxField, FieldShell, TextAreaField, TextField } from '@shared/ui/FormFields';
+import {
+  CheckboxField,
+  fieldLabel,
+  FieldShell,
+  TextAreaField,
+  TextField,
+} from '@shared/ui/FormFields';
 import { ImagePicker } from '@shared/ui/ImagePicker';
 import { RichTextEditor } from '@shared/ui/RichTextEditor';
 
@@ -130,7 +136,7 @@ export function ConferenceForm({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-base font-bold text-text-heading">Обложка</span>
+        <span className={fieldLabel}>Обложка</span>
 
         <ImagePicker
           variant="cover"

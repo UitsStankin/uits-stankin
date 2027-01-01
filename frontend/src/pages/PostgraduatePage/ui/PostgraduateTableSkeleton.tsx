@@ -1,3 +1,5 @@
+import { cn } from '@shared/lib';
+
 /**
  * Заглушка таблицы на время первой загрузки.
  *
@@ -15,28 +17,30 @@ export function PostgraduateTableSkeleton() {
   return (
     <div
       role="status"
-      className="animate-pulse rounded bg-white p-4 shadow-sm md:p-6"
+      className="panel animate-pulse px-5"
     >
       {/* Серые прямоугольники диктору ничего не говорят — для него
           загрузка проговаривается словами. */}
       <span className="sr-only">Загрузка списка аспирантов</span>
 
-      <div aria-hidden className="flex flex-col gap-5">
-        <SkeletonRow />
-
-        <div className="flex flex-col gap-5 border-t border-default pt-5">
-          {[0, 1, 2, 3, 4, 5, 6, 7].map((row) => (
-            <SkeletonRow key={row} />
-          ))}
-        </div>
+      <div aria-hidden>
+        <SkeletonRow className="h-11" />
+        {[0, 1, 2, 3, 4, 5, 6, 7].map((row) => (
+          <SkeletonRow key={row} className="h-14" />
+        ))}
       </div>
     </div>
   );
 }
 
-function SkeletonRow() {
+function SkeletonRow({ className }: { className: string }) {
   return (
-    <div className="flex items-center gap-3">
+    <div
+      className={cn(
+        'flex items-center gap-7 border-b border-default last:border-b-0',
+        className,
+      )}
+    >
       <div className="h-3 w-6 shrink-0 rounded bg-gray-200" />
       <div className="h-3 w-32 shrink-0 rounded bg-gray-200 sm:w-40" />
       <div className="h-3 flex-1 rounded bg-gray-200" />

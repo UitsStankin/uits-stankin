@@ -1,4 +1,6 @@
 import type { DepartmentTask } from '@shared/types/departmentTask.types';
+import { Tag } from '@shared/ui/Tag';
+
 import { isOverdue, taskTones } from '../lib/tasks';
 
 const day = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000;
@@ -18,7 +20,7 @@ export function TaskGantt({ tasks, today, onSelect }: {
   const todayOffset = percent(current - min + 0.5);
   const gridStep = span <= 21 ? 1 : 7 * Math.ceil(span / 140);
   return (
-    <section aria-label="Диаграмма Ганта" className="min-w-0 rounded-xl border border-default bg-white p-4">
+    <section aria-label="Диаграмма Ганта" className="panel min-w-0 p-4">
       <div className="mb-4 flex flex-wrap gap-3 text-sm" aria-label="Условные обозначения">
         {Object.values(taskTones).map(({ label, bar }) => <span key={label} className="inline-flex items-center gap-1">
           <i aria-hidden="true" className={`size-2 rounded-full ${bar}`} />{label}</span>)}
@@ -34,7 +36,7 @@ export function TaskGantt({ tasks, today, onSelect }: {
           </div>
           <div className="relative col-span-2 grid grid-cols-subgrid">
             <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 left-[12.75rem]"
-              style={{ backgroundImage: 'linear-gradient(to right, #dde3ec 1px, transparent 1px)', backgroundSize: percent(gridStep) + ' 100%' }}>
+              style={{ backgroundImage: 'linear-gradient(to right, var(--color-default) 1px, transparent 1px)', backgroundSize: percent(gridStep) + ' 100%' }}>
               <div className="absolute inset-y-0 z-10 w-px bg-danger" style={{ left: todayOffset }} />
             </div>
             {tasks.map((task) => {
@@ -50,7 +52,7 @@ export function TaskGantt({ tasks, today, onSelect }: {
                 <span className="grid min-w-0 grid-cols-[minmax(0,1fr)] justify-items-start gap-1 break-words py-2 text-sm">
                   {task.title}
                   {milestone && <time dateTime={task.startDate}>{dates}</time>}
-                  {isLate && <span className={`rounded-full px-2 ${tone.badge}`}>{tone.label}</span>}
+                  {isLate && <Tag tone="danger">{tone.label}</Tag>}
                 </span>
                 <span className="relative h-8" role="img" aria-label={title}>
                   {milestone ? <span className="absolute top-2 -translate-x-1/2" style={{ left: percent(day(task.startDate) - min + 0.5) }}>

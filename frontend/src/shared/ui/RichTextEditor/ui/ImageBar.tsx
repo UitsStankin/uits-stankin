@@ -1,8 +1,8 @@
+import { fieldLabel } from '@shared/ui/FormFields';
 import { Input } from '@shared/ui/Controls';
 import type { KeyboardEvent } from 'react';
 import { ImageOff, LoaderCircle } from 'lucide-react';
 
-import { cn } from '@shared/lib';
 
 import { barActionClass } from './barActionClass';
 
@@ -59,7 +59,7 @@ export function ImageBar({
       <div className="flex flex-wrap items-center gap-2">
         <Thumbnail url={previewUrl} isUploading={isUploading} failed={error !== null} />
 
-        <label htmlFor={id} className="text-sm font-bold text-text-heading">
+        <label htmlFor={id} className={fieldLabel}>
           Описание
         </label>
 
@@ -73,11 +73,7 @@ export function ImageBar({
           // иначе после диалога пришлось бы целиться в поле мышью.
           autoFocus
           placeholder="Что на картинке — для тех, кто её не увидит"
-          className={cn(
-            'min-w-0 flex-1 rounded border border-gray-300 bg-white px-2 py-1',
-            'text-base text-text-default placeholder:text-text-muted',
-            'focus:border-primary focus:ring-0',
-          )}
+          className="h-8 min-w-0 flex-1 px-2.5"
         />
 
         <button type="button" onClick={onInsert} disabled={!canInsert} className={barActionClass}>

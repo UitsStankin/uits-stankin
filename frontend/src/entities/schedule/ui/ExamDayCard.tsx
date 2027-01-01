@@ -36,7 +36,7 @@ export function ExamDayCard({ day, isToday, teacherHref }: ExamDayCardProps) {
       aria-label={title}
       aria-current={isToday ? 'date' : undefined}
       className={cn(
-        'flex flex-col gap-3 rounded border bg-white p-4',
+        'panel flex flex-col gap-3 p-4',
         isToday ? 'border-primary' : 'border-gray-300',
       )}
     >

@@ -46,7 +46,7 @@ export function PostgraduateTable({
   isSwitching = false,
 }: PostgraduateTableProps) {
   return (
-    <div className="rounded bg-white p-4 shadow-sm md:p-6">
+    <div className="panel overflow-hidden">
       {/*
         Прокрутка внутри карточки — на случай, когда таблице всё же тесно:
         крупный шрифт, длинные названия.
@@ -61,7 +61,7 @@ export function PostgraduateTable({
         role="region"
         aria-label="Аспиранты кафедры"
         tabIndex={0}
-        className="overflow-x-auto"
+        className="overflow-x-auto focus-visible:-outline-offset-2"
       >
         <table
           // Уже `lg` колонок нет: строка становится карточкой, а названия
@@ -75,23 +75,23 @@ export function PostgraduateTable({
           aria-busy={isSwitching}
         >
           <thead className="max-lg:sr-only">
-            <tr className="border-b border-default text-left align-bottom text-text-heading">
-              <th scope="col" className="w-12 px-3 py-2.5 font-bold">
+            <tr className="h-11 border-b border-default text-left text-sm text-text-muted">
+              <th scope="col" className="w-12 px-3.5 font-medium first:pl-5 last:pr-5">
                 №
               </th>
-              <th scope="col" className="w-48 px-3 py-2.5 font-bold">
+              <th scope="col" className="w-48 px-3.5 font-medium first:pl-5 last:pr-5">
                 Аспирант
               </th>
-              <th scope="col" className="px-3 py-2.5 font-bold">
+              <th scope="col" className="px-3.5 font-medium first:pl-5 last:pr-5">
                 Тема диссертации
               </th>
-              <th scope="col" className="w-64 px-3 py-2.5 font-bold">
+              <th scope="col" className="w-64 px-3.5 font-medium first:pl-5 last:pr-5">
                 Специальность
               </th>
-              <th scope="col" className="w-32 px-3 py-2.5 font-bold">
+              <th scope="col" className="w-32 px-3.5 font-medium first:pl-5 last:pr-5">
                 Год поступления
               </th>
-              <th scope="col" className="w-48 px-3 py-2.5 font-bold">
+              <th scope="col" className="w-48 px-3.5 font-medium first:pl-5 last:pr-5">
                 Руководитель
               </th>
             </tr>
@@ -101,15 +101,15 @@ export function PostgraduateTable({
             {postgraduates.map((postgraduate, index) => (
               <tr
                 key={postgraduate.id}
-                className="border-b border-default align-top last:border-b-0 max-lg:grid max-lg:gap-1.5 max-lg:py-4"
+                className="border-b border-default align-top last:border-b-0 max-lg:grid max-lg:gap-1.5 max-lg:px-5 max-lg:py-4"
               >
                 {/* tabular-nums: без него номера разной ширины, и колонка
                     рябит при перелистывании. */}
-                <td className="px-3 py-3 tabular-nums text-text-muted max-lg:hidden">
+                <td className="py-3.5 pr-3.5 pl-5 text-text-muted max-lg:hidden">
                   {firstRowNumber + index}
                 </td>
 
-                <th scope="row" className="px-3 py-3 text-left font-medium text-text-heading max-lg:p-0">
+                <th scope="row" className="px-3.5 py-3.5 text-left font-medium text-text-heading max-lg:p-0">
                   {postgraduate.studentName}
                 </th>
 
@@ -144,7 +144,7 @@ export function PostgraduateTable({
   );
 }
 
-const cell = 'px-3 py-3 max-lg:p-0';
+const cell = 'px-3.5 py-3.5 last:pr-5 max-lg:p-0';
 
 /** Название колонки перед значением — только там, где шапки таблицы не видно. */
 function ColumnLabel({ children }: { children: string }) {

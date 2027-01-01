@@ -1,4 +1,6 @@
-import { accountName, errorId } from '@shared/lib';
+import { accountName, cn, errorId } from '@shared/lib';
+import { Checkbox } from '@shared/ui/Checkbox';
+import { fieldLabel } from '@shared/ui/FormFields';
 import type { EventPerson, UserDirectoryEntry } from '@shared/types';
 
 interface AssigneesFieldProps {
@@ -56,7 +58,7 @@ export function AssigneesField({
       aria-invalid={error !== undefined}
       aria-describedby={error ? errorId(id) : undefined}
     >
-      <legend className="mb-1.5 text-base font-bold text-text-heading">Назначить</legend>
+      <legend className={cn(fieldLabel, 'mb-1.5')}>Назначить</legend>
 
       {isLoading && <p className="text-sm text-text-muted">Загружаем справочник…</p>}
 
@@ -71,25 +73,21 @@ export function AssigneesField({
       )}
 
       {people.length > 0 && (
-        <ul className="flex max-h-60 flex-col gap-2 overflow-y-auto rounded border border-gray-300 p-3">
+        <ul className="flex max-h-60 flex-col gap-1 overflow-y-auto rounded border border-field px-3.5 py-2">
           {people.map((person) => {
-            const checkboxId = `${id}-${String(person.id)}`;
             const isOutside = hasDirectory && !inDirectory.has(person.id);
 
             return (
-              <li key={person.id} className="flex items-center gap-2">
-                <input
-                  id={checkboxId}
-                  type="checkbox"
-                  className="size-4 rounded border-gray-300 text-primary focus:ring-primary"
+              <li key={person.id}>
+                <Checkbox
+                  className="w-full"
                   checked={value.includes(person.id)}
                   disabled={disabled}
                   onChange={(event) => toggle(person.id, event.target.checked)}
-                />
-                <label htmlFor={checkboxId} className="text-base text-text-default">
+                >
                   {accountName(person)}
                   {isOutside && <span className="text-text-muted"> — нет в справочнике</span>}
-                </label>
+                </Checkbox>
               </li>
             );
           })}
