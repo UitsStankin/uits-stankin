@@ -11,7 +11,10 @@ describe('Благодарности', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Благодарности' })).toBeVisible();
     expect(screen.getByText('Спасибо всем, кто помог создать портал кафедры.')).toBeVisible();
     expect(screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent)).toEqual([
-      'Чеканин В.А.', 'Малова Я.И.', 'Терещенко Т.А.', 'Девятов В.Ф.',
+      'Чеканин Владислав Александрович',
+      'Малова Яна Игоревна',
+      'Терещенко Тимофей Александрович',
+      'Девятов Владимир Фёдорович',
     ]);
     const cards = screen.getAllByRole('listitem');
     expect(cards).toHaveLength(4);
