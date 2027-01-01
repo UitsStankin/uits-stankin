@@ -192,7 +192,7 @@ describe('адреса админки', () => {
   it('открывает форму раздела сайта её адресом внутри админки', async () => {
     renderAt('/admin/pages/contacts');
 
-    expect(await screen.findByRole('heading', { name: 'Правка раздела' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Правка раздела «Контакты»' })).toBeInTheDocument();
     expect(await screen.findByRole('textbox', { name: 'Подпись раздела' })).toHaveValue('Контакты');
   });
 

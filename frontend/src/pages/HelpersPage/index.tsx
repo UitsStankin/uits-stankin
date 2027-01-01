@@ -59,10 +59,7 @@ export default function HelpersPage() {
       )}
 
       {isEmpty && (
-        <StatusBlock
-          title="Сотрудников пока нет"
-          description="Карточки появятся здесь, как только их заведут."
-        />
+        <StatusBlock title="Сотрудников пока нет" />
       )}
 
       {/* Страница за пределами данных — не ошибка: контракт отвечает на неё

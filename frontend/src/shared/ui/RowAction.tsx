@@ -37,7 +37,7 @@ export function RowAction({ label, onClick, icon, tone = 'default' }: RowActionP
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={cn(iconButton, tone === 'danger' && 'hover:bg-danger/10 hover:text-danger')}
+      className={cn(iconButton, 'pointer-coarse:size-10', tone === 'danger' && 'hover:bg-danger/10 hover:text-danger')}
     >
       {icon}
     </button>
@@ -46,7 +46,7 @@ export function RowAction({ label, onClick, icon, tone = 'default' }: RowActionP
 
 export function RowLink({ label, to, icon }: { label: string; to: string; icon: ReactNode }) {
   return (
-    <Link to={to} aria-label={label} title={label} className={iconButton}>
+    <Link to={to} aria-label={label} title={label} className={cn(iconButton, 'pointer-coarse:size-10')}>
       {icon}
     </Link>
   );

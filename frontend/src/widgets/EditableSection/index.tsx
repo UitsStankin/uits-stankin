@@ -96,10 +96,7 @@ export default function EditableSection({ slug }: EditableSectionProps) {
       )}
 
       {isEmpty && (
-        <StatusBlock
-          title="Раздел пока не заполнен"
-          description="Содержимое появится здесь, как только его добавят."
-        />
+        <StatusBlock title="Раздел пока не заполнен" />
       )}
 
       {text !== null && (

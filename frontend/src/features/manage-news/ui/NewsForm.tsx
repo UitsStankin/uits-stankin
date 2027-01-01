@@ -144,7 +144,7 @@ export function NewsForm({
       <CheckboxField
         id="news-display"
         label="Опубликовать"
-        hint="Снятый флажок оставляет запись черновиком: на сайте её не видно."
+        hint="Без флажка это черновик, на сайте его не видно."
         error={fieldErrors.display?.message}
         registration={register('display')}
       />

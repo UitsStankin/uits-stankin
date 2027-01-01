@@ -94,7 +94,7 @@ describe('TeacherDetailPage — экзамены (F-56)', () => {
       'Применение методов машинного обучения',
     ]);
 
-    expect(within(day).getByText('ИДБ-21-11 · ауд. 308')).toBeInTheDocument();
+    expect(within(day).getByText('ИДБ-21-11, ауд. 308')).toBeInTheDocument();
     expect(within(day).getByText('Консультация — 14 мая, 16:00, ауд. 308')).toBeInTheDocument();
     // У экзамена без консультации строки нет вовсе, а не «Консультация — …».
     expect(within(day).getAllByText(/Консультация/)).toHaveLength(1);
@@ -104,7 +104,7 @@ describe('TeacherDetailPage — экзамены (F-56)', () => {
 
     const later = within(block).getByRole('region', { name: 'Понедельник, 19 мая 2025 г.' });
     expect(later).not.toHaveAttribute('aria-current');
-    expect(within(later).getByText('ИДБ-21-09, ИДБ-21-10 · ауд. 209')).toBeInTheDocument();
+    expect(within(later).getByText('ИДБ-21-09, ИДБ-21-10, ауд. 209')).toBeInTheDocument();
   });
 
   it('без экзаменов и без PDF блока нет', async () => {

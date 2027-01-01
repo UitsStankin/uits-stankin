@@ -43,7 +43,7 @@ export default function EditablePageFormPage() {
         {returnTo ? 'Вернуться на страницу' : 'К списку разделов'}
       </Link>
 
-      <PageHeading>Правка раздела</PageHeading>
+      <PageHeading>{section?.title ? `Правка раздела «${section.title}»` : 'Правка раздела'}</PageHeading>
 
       {isLoading && <Loader />}
 
@@ -58,7 +58,7 @@ export default function EditablePageFormPage() {
       {isNotFound && (
         <StatusBlock
           title="Такого раздела нет"
-          description="Набор разделов постоянный, и раздела с таким адресом в нём нет. Если адрес верный, на стенде не прошла миграция разделов."
+          description="Проверьте адрес или выберите раздел из списка."
           action={<ActionLink to={ADMIN_PAGES_ROUTE}>К списку разделов</ActionLink>}
         />
       )}
@@ -87,35 +87,16 @@ function SectionEditor({ section, onDone }: { section: EditablePage; onDone: () 
   const form = useEditablePageForm(section, onDone);
 
   return (
-    <>
-      <div className="flex max-w-prose flex-col gap-2 text-base text-text-muted">
-        <p>
-          <span className="font-bold text-text-heading">{section.title ?? 'Без подписи'}</span>
-          {' · '}
-          <code className="font-mono text-sm">{section.slug}</code>
-        </p>
-
-        {/* Обе оговорки — про то, чего от формы не ждут: подпись здесь
-            не заголовок страницы (docs/API.md), а пустой текст не прячет
-            раздел, а объявляет его незаполненным. */}
-        <p>
-          Подпись видна только в списке разделов: заголовок страницы на сайте задаёт меню. Пустой
-          текст на сайте показывается надписью «Раздел пока не заполнен», а блоки главной в этом
-          случае посетителям не показываются вовсе — модератор видит на их месте пунктирную рамку.
-        </p>
-      </div>
-
-      <section className="panel w-full p-6">
-        <EditablePageForm
-          register={form.register}
-          control={form.control}
-          onSubmit={form.onSubmit}
-          onCancel={onDone}
-          fieldErrors={form.fieldErrors}
-          formError={form.formError}
-          isPending={form.isPending}
-        />
-      </section>
-    </>
+    <section className="panel w-full p-6">
+      <EditablePageForm
+        register={form.register}
+        control={form.control}
+        onSubmit={form.onSubmit}
+        onCancel={onDone}
+        fieldErrors={form.fieldErrors}
+        formError={form.formError}
+        isPending={form.isPending}
+      />
+    </section>
   );
 }

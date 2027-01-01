@@ -35,7 +35,7 @@ export const eventSchema = z
     startTime: z.string().regex(/^(?:([01]\d|2[0-3]):[0-5]\d)?$/, 'Введите время от 00:00 до 23:59'),
     endTime: z.string().regex(/^(?:([01]\d|2[0-3]):[0-5]\d)?$/, 'Введите время от 00:00 до 23:59'),
     allDay: z.boolean(),
-    color: z.string().regex(COLOR_PATTERN, 'Цвет — решётка и шесть шестнадцатеричных цифр'),
+    color: z.string().regex(COLOR_PATTERN, 'Выберите цвет из палитры'),
     status: z.enum(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED']),
     assignedUserIds: z.array(z.number()),
   })

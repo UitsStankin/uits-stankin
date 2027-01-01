@@ -85,7 +85,7 @@ export function AchievementForm({
             id="achievement-teacher"
             label="Преподаватель"
             noneLabel="Кафедральное, без преподавателя"
-            hint="Без преподавателя достижение кафедральное: на сайте оно не подписано ничьим именем и не попадает в карточки ППС."
+            hint="Если преподаватель не выбран, достижение считается кафедральным и не попадает в карточки преподавателей."
             teachers={teachers}
             value={field.value}
             onChange={field.onChange}
@@ -133,7 +133,7 @@ export function AchievementForm({
       <CheckboxField
         id="achievement-display"
         label="Опубликовать"
-        hint="Снятый флажок оставляет достижение черновиком: на сайте его не видно."
+        hint="Без флажка это черновик, на сайте его не видно."
         error={fieldErrors.display?.message}
         registration={register('display')}
       />

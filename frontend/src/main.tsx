@@ -5,12 +5,20 @@ import { setupApi } from './app/providers/setupApi';
 import { router } from './app/routes';
 import { isLocalHost, startMetrika } from './app/providers/metrika';
 import { reloadOnStaleChunk } from './app/providers/staleChunks';
+import { onLinkIntent } from './app/providers/linkIntent';
+import { queryClient } from './app/providers/queryClient';
+import { prefetchScreen } from './app/routes/prefetchScreen';
+import { setPrefetcher } from '@shared/lib/prefetch';
 import './index.css';
 
 // До первого рендера: 401 может прилететь на самом первом запросе,
 // и к этому моменту api-клиент уже должен знать, куда уводить пользователя.
 setupApi();
 reloadOnStaleChunk();
+
+const prefetch = (href: string) => prefetchScreen(queryClient, href);
+setPrefetcher(prefetch);
+onLinkIntent(prefetch);
 
 // Один раз на документ, вне цикла монтирования React.StrictMode.
 if (import.meta.env.PROD && import.meta.env.MODE === 'production' && !isLocalHost(location.hostname)) {

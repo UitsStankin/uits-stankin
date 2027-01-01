@@ -59,6 +59,7 @@ describe('AdminEditablePagesPage', () => {
 
     await screen.findByText('Контакты');
 
+    expect(screen.queryByText(/contacts/)).not.toBeInTheDocument();
     expect(rowWith('Контакты').getByText('Заполнен')).toBeInTheDocument();
     expect(rowWith('Аспирантура').getByText('Пуст')).toBeInTheDocument();
   });
@@ -106,9 +107,8 @@ describe('AdminEditablePagesPage', () => {
 
     renderSections();
 
-    expect(await screen.findByText('Без подписи')).toBeInTheDocument();
-    expect(rowWith('Без подписи').getByText('contacts')).toBeInTheDocument();
-    expect(rowWith('Без подписи').getByRole('link', { name: 'Править раздел «contacts»' })).toHaveAttribute(
+    expect(await screen.findByText('Без подписи (contacts)')).toBeInTheDocument();
+    expect(rowWith('Без подписи (contacts)').getByRole('link', { name: 'Править раздел «contacts»' })).toHaveAttribute(
       'href',
       '/admin/pages/contacts',
     );

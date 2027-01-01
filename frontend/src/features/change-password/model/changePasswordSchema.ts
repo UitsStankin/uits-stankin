@@ -15,7 +15,7 @@ import { z } from 'zod';
 export const changePasswordSchema = z
   .object({
     oldPassword: z.string().min(1, 'Введите текущий пароль'),
-    newPassword: z.string().min(8, 'Пароль должен быть минимум 8 символов'),
+    newPassword: z.string().min(8, 'Пароль не короче 8 символов'),
     /**
      * Поле только клиентское — в теле запроса его нет и на бэкенде оно
      * неизвестно. Нужно потому, что ввод скрыт: опечатка в новом пароле

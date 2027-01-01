@@ -1,4 +1,7 @@
+import { Suspense } from 'react';
 import { Outlet } from 'react-router';
+
+import Loader from '@shared/ui/Loader';
 
 import { useAdminSections } from './model/useAdminSections';
 import { AdminSectionNav } from './ui/AdminSectionNav';
@@ -27,7 +30,9 @@ export default function AdminLayout() {
           колонку flex по своему содержимому и уносит в горизонтальную
           прокрутку страницу целиком вместо себя. */}
       <div className="min-w-0 flex-1">
-        <Outlet />
+        <Suspense fallback={<Loader />}>
+          <Outlet />
+        </Suspense>
       </div>
     </div>
   );

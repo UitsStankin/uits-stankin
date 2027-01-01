@@ -114,8 +114,8 @@ function LessonCard({
       </Link>
       {showTime && <p className="text-sm text-text-muted">{lessonTimeRange(lesson)}</p>}
       <p className="text-sm text-text-muted">
-        {lesson.type} · {group}
-        {lesson.cabinet && <> · ауд. {lesson.cabinet}</>}
+        {lesson.type}, {group}
+        {lesson.cabinet && <>, ауд. {lesson.cabinet}</>}
       </p>
     </article>
   );

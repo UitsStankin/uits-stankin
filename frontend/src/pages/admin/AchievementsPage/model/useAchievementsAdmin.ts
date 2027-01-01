@@ -43,9 +43,7 @@ export function useAchievementsAdmin() {
   const sortInRequest = sortParam(sorting) === DEFAULT_SORT ? null : sortParam(sorting);
 
   // В адресе счёт страниц с единицы, в запросе — с нуля. Пересчёт ровно здесь.
-  const query = useQuery(
-    allAchievementsListQuery({ page: page - 1, sort: sortInRequest ?? undefined }),
-  );
+  const query = useQuery(achievementsAdminQuery(searchParams));
 
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Achievement | null>(null);
@@ -103,4 +101,13 @@ export function useAchievementsAdmin() {
     },
     isDeleting,
   };
+}
+
+export function achievementsAdminQuery(search: URLSearchParams) {
+  const sort = sortParam(parseSort(search.get(SORT_PARAM), SORTABLE_FIELDS, DEFAULT_SORTING));
+
+  return allAchievementsListQuery({
+    page: parsePage(search.get(PAGE_PARAM)) - 1,
+    sort: sort === DEFAULT_SORT || sort === null ? undefined : sort,
+  });
 }

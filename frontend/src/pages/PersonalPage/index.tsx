@@ -66,7 +66,7 @@ export default function PersonalPage() {
 }
 
 /**
- * Секция «Информация об аккаунте»: карточка либо форма правки (F-27).
+ * Секция «Учётная запись»: карточка либо форма правки (F-27).
  *
  * Своего запроса и своих состояний загрузки у неё нет: профиль уже лежит
  * в кэше — без него страница не рисуется вовсе, — и сбой формы показывает
@@ -124,7 +124,7 @@ function ProfileEditor({
   return (
     <section className="panel p-6">
       <header className="border-b border-default pb-4">
-        <h2 className="text-h5 text-text-heading">Информация об аккаунте</h2>
+        <h2 className="text-h5 text-text-heading">Учётная запись</h2>
         <p className="mt-1 text-sm text-text-muted">
           Так вас увидят в шапке портала и рядом с вашими записями
         </p>
@@ -150,7 +150,7 @@ function ProfileEditor({
 }
 
 /**
- * Секция «Информация о преподавателе»: выбирает, что показать по
+ * Секция «Карточка преподавателя»: выбирает, что показать по
  * состоянию запроса, и переключает чтение на форму. Тоже сборка —
  * своей разметки у неё нет, состояние приходит из модели страницы.
  */
@@ -190,7 +190,7 @@ function TeacherCardSection({
     return (
       <StatusBlock
         title="Карточка преподавателя не привязана"
-        description="У вашей учётной записи есть роль преподавателя, но карточка ППС к ней не привязана. Обратитесь к модератору кафедры."
+        description="Чтобы её привязали, обратитесь к модератору кафедры."
       />
     );
   }
@@ -251,7 +251,7 @@ function TeacherCardEditor({
   return (
     <section className="panel p-6">
       <header className="border-b border-default pb-4">
-        <h2 className="text-h5 text-text-heading">Информация о преподавателе</h2>
+        <h2 className="text-h5 text-text-heading">Карточка преподавателя</h2>
         <p className="mt-1 text-sm text-text-muted">
           Так вас увидят посетители на странице «Преподаватели»
         </p>
@@ -276,7 +276,7 @@ function TeacherCardEditor({
              до того, как он задан. У модератора на этом же месте стоят
              сами дисциплины. */
           <p className="text-sm text-text-muted">
-            Дисциплины назначает модератор кафедры — здесь они не редактируются.
+            Дисциплины меняет модератор кафедры.
           </p>
         }
       />

@@ -36,11 +36,6 @@ export default function AdminEditablePagesPage() {
     <div className="flex flex-col gap-gutter">
       <PageHeading>Разделы сайта</PageHeading>
 
-      <p className="max-w-prose text-base text-text-muted">
-        Здесь можно редактировать или очищать текст разделов, в том числе контакты
-        и блоки главной страницы. Список разделов фиксирован.
-      </p>
-
       {isOffline && (
         <StatusBlock
           title="Нет связи с сервером"
@@ -61,7 +56,7 @@ export default function AdminEditablePagesPage() {
       {isEmpty && (
         <StatusBlock
           title="Разделов нет"
-          description="Их заводит миграция при первом запуске бэкенда. Пустой список значит, что на этом стенде она не прошла."
+          description="Этот список не должен быть пустым. Сообщите администратору сервера."
         />
       )}
 

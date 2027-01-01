@@ -71,11 +71,7 @@ export default function ExamSchedulePage() {
       {isEmpty && (
         <StatusBlock
           title="Расписание экзаменов пока не загружено"
-          description={
-            hasFiles
-              ? 'Ниже — расписания в PDF из карточек преподавателей.'
-              : 'Оно появится здесь, как только его загрузят.'
-          }
+          description={hasFiles ? 'Пока можно открыть расписания в PDF.' : null}
         />
       )}
 
@@ -85,7 +81,7 @@ export default function ExamSchedulePage() {
       {isGroupEmpty && (
         <StatusBlock
           title="Экзаменов не найдено"
-          description={`У группы ${group} экзаменов в загруженном расписании нет.`}
+          description={`В расписании нет экзаменов группы ${group}.`}
           action={<ActionLink to={EXAM_SCHEDULE_ROUTE}>Показать все группы</ActionLink>}
         />
       )}

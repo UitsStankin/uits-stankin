@@ -68,7 +68,7 @@ export function PostgraduateTable({
           // колонок стоят перед значениями.
           className={cn(
             'w-full text-base transition-opacity max-lg:block',
-            isSwitching && 'opacity-50',
+            isSwitching && 'opacity-50 delay-150',
           )}
           // Диктору сообщается, что таблица обновляется, иначе он прочитает
           // строки прошлой страницы как актуальные.

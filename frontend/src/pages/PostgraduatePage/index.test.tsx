@@ -215,7 +215,7 @@ describe('PostgraduatePage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Аспирантура' })).toBeInTheDocument();
     expect(
-      screen.getByRole('heading', { level: 2, name: 'Аспиранты, руководители и специальности' }),
+      screen.getByRole('heading', { level: 2, name: 'Аспиранты' }),
     ).toBeInTheDocument();
   });
 

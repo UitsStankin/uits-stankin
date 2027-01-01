@@ -54,7 +54,8 @@ describe('CalendarPage', () => {
     expect(screen.getByRole('heading', { level: 2, name: 'Ноябрь 2026' })).toBeInTheDocument();
     expect(screen.getByText('Методическая неделя')).toBeInTheDocument();
     // Текущий месяц на экране — возвращаться к нему незачем.
-    expect(screen.getByRole('button', { name: 'Сегодня' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: 'Сегодня' })).not.toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /^(Пн|понедельник)$/ })).toHaveTextContent('Пн');
     expect(screen.getByRole('button', { name: 'Месяц' })).toHaveAttribute('aria-pressed', 'true');
   });
 
@@ -424,7 +425,7 @@ describe('CalendarPage, правка', () => {
     renderEditable();
 
     const form = await openEditor('Аттестация');
-    const outside = await form.findByLabelText(/Сидоров Сергей — нет в справочнике/);
+    const outside = await form.findByLabelText(/Сидоров Сергей.*\(нет в списке\)/);
 
     expect(outside).toBeChecked();
 
@@ -496,7 +497,7 @@ describe('CalendarPage, правка', () => {
     const confirm = within(await screen.findByRole('dialog', { name: 'Удалить событие?' }));
     expect(
       confirm.getByText(
-        'Событие «Заседание кафедры» будет удалено. Восстановить его нельзя. Оно пропадёт и у 2 назначенных.',
+        'Событие «Заседание кафедры» будет удалено навсегда. Оно пропадёт и у 2 назначенных.',
       ),
     ).toBeInTheDocument();
 
@@ -517,7 +518,7 @@ describe('CalendarPage, правка', () => {
 
     const confirm = within(await screen.findByRole('dialog', { name: 'Удалить событие?' }));
     // Без назначенных хвоста про них нет.
-    expect(confirm.getByText(/будет удалено. Восстановить его нельзя\.$/)).toBeInTheDocument();
+    expect(confirm.getByText(/будет удалено навсегда\.$/)).toBeInTheDocument();
 
     fireEvent.click(confirm.getByRole('button', { name: 'Отмена' }));
 

@@ -60,9 +60,7 @@ export default function ConferencesPage() {
       )}
 
       {isEmpty && (
-        <StatusBlock
-          title="Объявлений о конференциях пока нет"
-        />
+        <StatusBlock title="Объявлений о конференциях пока нет" />
       )}
 
       {/* Страница за пределами данных — не ошибка: контракт отвечает на неё

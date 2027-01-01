@@ -160,11 +160,11 @@ export default function UsersPage() {
 
       {model.terminating && (
         <ConfirmDialog
-          title="Завершить сессии?"
+          title="Завершить сеансы?"
           description={
             model.terminating.id === model.currentUserId
               ? 'Это ваша учётная запись: вы выйдете из портала на всех устройствах, включая это.'
-              : `Учётная запись «${model.terminating.username}» выйдет из портала на всех устройствах. Пароль останется прежним — войти заново можно сразу.`
+              : `Пользователь «${model.terminating.username}» выйдет из портала на всех устройствах. Пароль не изменится, войти заново можно сразу.`
           }
           confirmLabel="Завершить"
           onConfirm={model.confirmTerminate}

@@ -96,7 +96,7 @@ describe('TeacherDetailPage — расписание пар (F-55)', () => {
     expect(within(monday).getByText('Технические средства информационных систем')).toBeInTheDocument();
     expect(within(monday).getByText('08:30–10:05')).toBeInTheDocument();
     expect(within(monday).getByText(/ИДБ-25-11, подгруппа Б/)).toHaveTextContent(
-      'ИДБ-25-11, подгруппа Б · ауд. 216',
+      'ИДБ-25-11, подгруппа Б, ауд. 216',
     );
     // Подгруппа А в эту неделю не занимается.
     expect(within(monday).queryByText(/подгруппа А/)).not.toBeInTheDocument();

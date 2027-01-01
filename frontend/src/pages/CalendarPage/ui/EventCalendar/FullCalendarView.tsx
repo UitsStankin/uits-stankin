@@ -26,6 +26,8 @@ const FC_VIEWS = {
 
 const PLUGINS = [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin, classicThemePlugin];
 
+const WEEKDAYS = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+
 const PHONE = '(max-width: 575px)';
 
 const TIME_FORMAT = { hour: '2-digit', minute: '2-digit', hour12: false } as const;
@@ -96,12 +98,13 @@ export default function FullCalendarView({
           return 'day';
         }}
         views={{
-          // Без явного вида узкая колонка показывает только день недели.
+          // Своя подпись: в узкой колонке библиотека оставляет от дня недели одну букву.
+          dayGridMonth: { dayHeaderContent: ({ dow }) => WEEKDAYS[dow] },
           timeGridWeek: {
             dayHeaderFormat: { weekday: 'short', day: 'numeric' },
-            dayHeaderContent: ({ weekdayText, dayNumberText }) => (
+            dayHeaderContent: ({ dow, dayNumberText }) => (
               <span className="flex flex-wrap justify-center gap-x-1">
-                <span>{weekdayText}</span>
+                <span>{WEEKDAYS[dow]}</span>
                 <span>{dayNumberText}</span>
               </span>
             ),

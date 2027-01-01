@@ -79,10 +79,7 @@ export default function HelpersPage() {
       )}
 
       {isEmpty && (
-        <StatusBlock
-          title="Карточек пока нет"
-          description="Заведите первую — она появится в разделе «УВП» на сайте."
-        />
+        <StatusBlock title="Карточек пока нет" />
       )}
 
       {/* Страница за пределами данных — не ошибка: контракт отвечает на неё
@@ -124,7 +121,7 @@ export default function HelpersPage() {
       {deleting && (
         <ConfirmDialog
           title="Удалить карточку сотрудника?"
-          description={`Карточка «${deleting.lastName} ${deleting.firstName}» исчезнет с сайта вместе с фотографией. Отменить это будет нельзя.`}
+          description={`Карточка «${deleting.lastName} ${deleting.firstName}» и фотография будут удалены навсегда.`}
           confirmLabel="Удалить"
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

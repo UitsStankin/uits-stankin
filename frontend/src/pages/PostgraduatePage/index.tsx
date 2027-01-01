@@ -59,7 +59,7 @@ export default function PostgraduatePage() {
         (`text-h5`, как у секций карточки ППС).
       */}
       <section className="flex flex-col gap-gutter">
-        <h2 className="text-h5 text-text-heading">Аспиранты, руководители и специальности</h2>
+        <h2 className="text-h5 text-text-heading">Аспиранты</h2>
 
         {/* Поля нет ровно в одном случае — искать не в чем: раздел пуст
             целиком. При сбое и обрыве связи оно остаётся: набранное
@@ -96,10 +96,7 @@ export default function PostgraduatePage() {
         )}
 
         {isEmpty && (
-          <StatusBlock
-            title="Аспирантов пока нет"
-            description="Записи появятся здесь, как только их заведут."
-          />
+          <StatusBlock title="Аспирантов пока нет" />
         )}
 
         {/* Пустая выдача поиска — не пустой раздел: записи есть, просто
@@ -108,7 +105,7 @@ export default function PostgraduatePage() {
         {isNotFound && (
           <StatusBlock
             title="Ничего не найдено"
-            description={`По запросу «${search}» аспирантов нет. Проверьте написание или поищите по другому полю — фамилии, теме, специальности, году, руководителю.`}
+            description={`По запросу «${search}» аспирантов нет. Проверьте написание.`}
             action={<ActionLink to={hrefForAll}>Показать всех</ActionLink>}
           />
         )}

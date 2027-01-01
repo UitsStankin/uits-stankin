@@ -1,4 +1,7 @@
+import { Suspense } from 'react';
 import { Outlet } from 'react-router';
+
+import Loader from '@shared/ui/Loader';
 
 import { useCorpSections } from './model/useCorpSections';
 import { CorpSectionNav } from './ui/CorpSectionNav';
@@ -15,7 +18,9 @@ export default function CorpLayout() {
   return (
     <div className="ym-hide-content flex w-full flex-col gap-gutter">
       <CorpSectionNav sections={sections} />
-      <Outlet />
+      <Suspense fallback={<Loader />}>
+        <Outlet />
+      </Suspense>
     </div>
   );
 }

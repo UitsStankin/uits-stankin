@@ -1,4 +1,5 @@
 import { hasUnsavedChanges } from '@shared/lib';
+import { isOnlyPreloading } from '@shared/lib/preloadable';
 
 const RELOADED_AT = 'uits.reloaded-at';
 const RELOAD_PAUSE = 60_000;
@@ -21,6 +22,7 @@ export function reloadOnStaleChunk(
   storage: Pick<Storage, 'getItem' | 'setItem'> | null = sessionStorageOrNull(),
 ): () => void {
   function onPreloadError() {
+    if (isOnlyPreloading()) return;
     // Без хранилища не узнать, что перезагрузка уже была.
     if (!storage || hasUnsavedChanges()) return;
     if (Date.now() - Number(storage.getItem(RELOADED_AT) ?? 0) < RELOAD_PAUSE) return;

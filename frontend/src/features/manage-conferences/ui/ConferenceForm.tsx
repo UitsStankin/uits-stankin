@@ -181,7 +181,7 @@ export function ConferenceForm({
       <CheckboxField
         id="conference-display"
         label="Опубликовать"
-        hint="Снятый флажок оставляет объявление черновиком: на сайте его не видно."
+        hint="Без флажка это черновик, на сайте его не видно."
         error={fieldErrors.display?.message}
         registration={register('display')}
       />

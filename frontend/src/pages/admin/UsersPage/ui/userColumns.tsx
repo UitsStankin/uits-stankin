@@ -81,7 +81,7 @@ export function userColumns({
     }),
 
     column.accessor('active', {
-      meta: { width: 9 },
+      meta: { width: 9, phone: 'plain' },
       header: 'Состояние',
       enableSorting: false,
       // Словами, а не цветом: заблокирована учётка или нет — то, ради чего
@@ -142,8 +142,8 @@ export function userColumns({
                   onClick: () => onResetPassword(row.original),
                 },
                 {
-                  text: 'Завершить сессии',
-                  label: `Завершить сессии учётной записи «${username}»`,
+                  text: 'Завершить сеансы',
+                  label: `Завершить сеансы учётной записи «${username}»`,
                   icon: <LogOut aria-hidden="true" className="size-4" />,
                   onClick: () => onTerminate(row.original),
                   tone: 'danger',

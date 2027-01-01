@@ -79,10 +79,7 @@ export default function AdminConferencesPage() {
       )}
 
       {isEmpty && (
-        <StatusBlock
-          title="Конференций пока нет"
-          description="Добавьте первую — она появится на сайте, если оставить её опубликованной."
-        />
+        <StatusBlock title="Конференций пока нет" />
       )}
 
       {/* Страница за пределами данных — не ошибка: контракт отвечает на неё
@@ -119,7 +116,7 @@ export default function AdminConferencesPage() {
       {deleting && (
         <ConfirmDialog
           title="Удалить конференцию?"
-          description={`Конференция «${deleting.title}» будет удалена вместе с обложкой. Восстановить её нельзя. Чтобы скрыть конференцию с сайта, снимите в форме флажок «Опубликовать».`}
+          description={`Конференция «${deleting.title}» и её обложка будут удалены навсегда. Чтобы только скрыть её с сайта, снимите в форме флажок «Опубликовать».`}
           confirmLabel="Удалить"
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

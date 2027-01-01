@@ -54,9 +54,7 @@ export function useConferencesAdmin() {
   const sortInRequest = sortParam(sorting) === DEFAULT_SORT ? null : sortParam(sorting);
 
   // В адресе счёт страниц с единицы, в запросе — с нуля. Пересчёт ровно здесь.
-  const query = useQuery(
-    allConferencesListQuery({ page: page - 1, sort: sortInRequest ?? undefined }),
-  );
+  const query = useQuery(conferencesAdminQuery(searchParams));
 
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Conference | null>(null);
@@ -114,4 +112,13 @@ export function useConferencesAdmin() {
     },
     isDeleting,
   };
+}
+
+export function conferencesAdminQuery(search: URLSearchParams) {
+  const sort = sortParam(parseSort(search.get(SORT_PARAM), SORTABLE_FIELDS, DEFAULT_SORTING));
+
+  return allConferencesListQuery({
+    page: parsePage(search.get(PAGE_PARAM)) - 1,
+    sort: sort === DEFAULT_SORT || sort === null ? undefined : sort,
+  });
 }

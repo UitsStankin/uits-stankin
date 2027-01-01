@@ -46,6 +46,12 @@ describe('DataTable', () => {
     expect(screen.getByRole('cell', { name: 'Программирование' })).toBeInTheDocument();
   });
 
+  it('даёт ячейке подпись столбца для вида карточкой', () => {
+    renderTable();
+
+    expect(screen.getByRole('cell', { name: 'Базы данных' })).toHaveAttribute('data-label', 'Название');
+  });
+
   /** Колонка действий — не данные записи, а кнопки: рисует её сам раздел. */
   it('рисует колонку действий разметкой раздела', () => {
     renderTable();

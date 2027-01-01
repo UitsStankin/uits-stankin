@@ -107,7 +107,7 @@ export function TaskForm({
         {draft.targetScope === 'CUSTOM' && (
           <fieldset className="flex min-w-0 flex-col gap-1.5">
             <legend className={cn(fieldLabel, 'mb-1.5')}>Исполнители</legend>
-            {loadingDirectory && <p role="status" className="text-sm text-text-muted">Загружаем справочник сотрудников…</p>}
+            {loadingDirectory && <p role="status" className="text-sm text-text-muted">Загружаем список сотрудников…</p>}
             {directoryIssue && (
               <div role="alert" className="text-sm text-danger">
                 <p>{directoryIssue}</p>

@@ -32,9 +32,9 @@ export function useGradesheets() {
     const selected = input instanceof HTMLInputElement ? input.files?.[0] : undefined;
     upload.reset();
     if (!(selected instanceof File) || !selected.size || !/\.xlsx$/i.test(selected.name)) {
-      setFileError('Выберите непустую книгу Excel в формате .xlsx.');
+      setFileError('Выберите непустой файл Excel в формате .xlsx.');
     } else if (selected.size > 5 * 1024 * 1024) {
-      setFileError('Размер книги не должен превышать 5\u00a0МБ.');
+      setFileError('Размер файла не должен превышать 5\u00a0МБ.');
     } else {
       setFileError('');
       setFile(selected);
@@ -93,9 +93,9 @@ function importErrorMessage(error: Error | null): string {
     case 0:
       return 'Связь с сервером прервалась. Проверьте список ведомостей перед повторным импортом.';
     case 413:
-      return 'Размер книги не должен превышать 5\u00a0МБ.';
+      return 'Размер файла не должен превышать 5\u00a0МБ.';
     case 503:
-      return 'Сервис разбора ведомостей недоступен. Повторите импорт позже.';
+      return 'Импорт ведомостей сейчас не работает. Повторите позже.';
     default:
       return error.message;
   }
