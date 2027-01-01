@@ -10,6 +10,7 @@ export interface EventCalendarProps {
   view: CalendarViewKind;
   anchor: Date;
   items: readonly CalendarItem[];
+  isBusy: boolean;
   onItemClick: (id: number) => void;
   /** Клик по дню или часу сетки: московские `ГГГГ-ММ-ДД` и `ЧЧ:ММ`. */
   onSlotClick: (date: string, time?: string) => void;

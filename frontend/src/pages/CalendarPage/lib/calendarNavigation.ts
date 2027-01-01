@@ -16,6 +16,12 @@ import { portalDateTime, portalMidnight } from '@shared/lib/calendarTime';
  */
 export type CalendarViewKind = 'month' | 'week' | 'day' | 'list';
 
+export const WIDE_SCREEN = '(min-width: 576px)';
+
+export function initialView(): CalendarViewKind {
+  return window.matchMedia(WIDE_SCREEN).matches ? 'month' : 'list';
+}
+
 export const CALENDAR_VIEWS: readonly { kind: CalendarViewKind; title: string }[] = [
   { kind: 'month', title: 'Месяц' },
   { kind: 'week', title: 'Неделя' },

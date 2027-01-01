@@ -47,3 +47,37 @@
   --fc-classic-border: var(--color-default);
   --fc-classic-strong-border: var(--color-field);
 }
+
+.calendar-event.calendar-event {
+  border-color: color-mix(in srgb, var(--fc-event-color) 75%, #fff);
+  background-color: color-mix(in srgb, var(--fc-event-color) 30%, #fff);
+}
+
+.calendar-event.calendar-event > * {
+  color: var(--color-text-heading);
+}
+
+.calendar-count.calendar-count {
+  align-self: center;
+  min-width: 1.5rem;
+  border-color: transparent;
+  border-radius: 9999px;
+  background-color: var(--color-selected);
+  color: var(--color-primary);
+  font-weight: 600;
+  justify-content: center;
+}
+
+:has(> .calendar-more) {
+  pointer-events: none;
+}
+
+.calendar-more.calendar-more {
+  flex: none !important;
+  margin-top: auto;
+  border-color: color-mix(in srgb, var(--color-primary) 30%, #fff);
+  background: var(--color-selected);
+  color: var(--color-primary);
+  font-weight: 600;
+  pointer-events: auto;
+}

@@ -20,6 +20,7 @@ import {
   isColorValid,
   type EventFormValues,
 } from './eventSchema';
+import { isPoolColor } from './eventColors';
 
 /**
  * Форма события: проверка полей, справочник для назначенных, запрос,
@@ -113,6 +114,10 @@ export function useEventForm(
 
     /** Цвет события не по контракту — форма показала умолчание вместо него. */
     replacedColor: event && !isColorValid(event.color) ? event.color : null,
+
+    /** Цвет события не из набора: форма предлагает его оставить. */
+    previousColor:
+      event && isColorValid(event.color) && !isPoolColor(event.color) ? event.color.toLowerCase() : null,
   };
 }
 

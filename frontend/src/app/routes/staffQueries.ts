@@ -12,7 +12,7 @@ import { postgraduatesAdminQuery } from '@pages/admin/PostgraduatesPage/model/us
 import { subjectsAdminQuery } from '@pages/admin/SubjectsPage/model/useSubjectsAdmin';
 import { teachersAdminQuery } from '@pages/admin/TeachersPage/model/useTeachersAdmin';
 import { usersAdminQuery } from '@pages/admin/UsersPage/model/useUsersAdmin';
-import { eventRange, startOfDay } from '@pages/CalendarPage/lib/calendarNavigation';
+import { eventRange, initialView, startOfDay } from '@pages/CalendarPage/lib/calendarNavigation';
 import { catalogFilters } from '@pages/PublicationsPage/model/catalogFilters';
 import {
   ADMIN_ACHIEVEMENTS_ROUTE,
@@ -64,5 +64,5 @@ export const STAFF_QUERIES: Readonly<Record<string, WarmScreen>> = {
     void client.prefetchQuery(staffDirectoryQuery);
   },
   [CALENDAR_ROUTE]: (client) =>
-    void client.prefetchQuery(eventsQuery(eventRange('month', startOfDay(new Date())))),
+    void client.prefetchQuery(eventsQuery(eventRange(initialView(), startOfDay(new Date())))),
 };

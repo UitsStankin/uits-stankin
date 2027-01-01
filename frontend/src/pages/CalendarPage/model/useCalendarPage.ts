@@ -14,6 +14,7 @@ import {
   calendarTitle,
   containsDay,
   eventRange,
+  initialView,
   shiftAnchor,
   startOfDay,
 } from '../lib/calendarNavigation';
@@ -87,7 +88,7 @@ export type CalendarPageState = {
  * выдачи.
  */
 export function useCalendarPage(): CalendarPageState {
-  const [view, setView] = useState<CalendarViewKind>('month');
+  const [view, setView] = useState<CalendarViewKind>(initialView);
   const [anchor, setAnchor] = useState(() => startOfDay(new Date()));
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [mode, setMode] = useState<'view' | 'edit' | 'create' | 'delete'>('view');

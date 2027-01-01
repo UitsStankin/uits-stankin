@@ -7,7 +7,7 @@ import { useAuth } from '@features/auth';
 import { toast } from '@shared/store';
 import type { DepartmentTask, TaskFilters } from '@shared/types/departmentTask.types';
 
-import { statusLabels } from '../lib/tasks';
+import { personalLabels, statusLabels } from '../lib/tasks';
 
 function doneMessage(change: TaskChange, title: string): string {
   switch (change.type) {
@@ -20,7 +20,7 @@ function doneMessage(change: TaskChange, title: string): string {
     case 'claim':
       return `Задача «${title}» взята в работу`;
     case 'my-status':
-      return `Мой статус в задаче «${title}»: ${statusLabels[change.status].toLowerCase()}`;
+      return `Мой статус в задаче «${title}»: ${personalLabels[change.status].toLowerCase()}`;
     case 'status':
       return change.status === 'ARCHIVED'
         ? `Задача «${title}» перенесена в архив`

@@ -9,7 +9,7 @@ import { RetryButton } from '@shared/ui/StatusAction';
 import { Button } from '@shared/ui/Button';
 import { PageHeading } from '@shared/ui/PageHeading';
 
-import { useCalendarPage } from './model/useCalendarPage';
+import { useCalendarPage, type CalendarPageState } from './model/useCalendarPage';
 import { CalendarToolbar } from './ui/CalendarToolbar';
 import { EventCalendar } from './ui/EventCalendar';
 import { EventDetails } from './ui/EventDetails';
@@ -45,13 +45,8 @@ export default function CalendarPage() {
         onPrevious={state.showPrevious}
         onNext={state.showNext}
         onToday={state.showToday}
+        status={statusText(state)}
       />
-
-      {/* Одна строка постоянной высоты: сетка под ней не прыгает. */}
-      <p role="status" className="-my-5 min-h-5 text-sm text-text-muted">
-        {state.isLoading && 'Загружаем события…'}
-        {state.isEmpty && state.view !== 'list' && 'За этот период событий нет'}
-      </p>
 
       {state.isOffline && (
         <StatusBlock
@@ -75,6 +70,7 @@ export default function CalendarPage() {
           view={state.view}
           anchor={state.anchor}
           items={state.items}
+          isBusy={state.isLoading}
           onItemClick={state.select}
           onSlotClick={state.startCreateAt}
           onDayOpen={state.openDay}
@@ -120,6 +116,11 @@ export default function CalendarPage() {
  * Что пропадёт. Назначенных окно называет числом: событие исчезнет
  * и из их календарей.
  */
+function statusText({ isLoading, isEmpty, view }: CalendarPageState): string | null {
+  if (isLoading) return 'Загружаем события…';
+  return isEmpty && view !== 'list' ? 'За этот период событий нет' : null;
+}
+
 function deleteDescription(event: UserEvent): string {
   const count = event.assignedUsers.length;
   const whom =
