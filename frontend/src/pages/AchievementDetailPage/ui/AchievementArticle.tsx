@@ -4,6 +4,7 @@ import { UserRound } from 'lucide-react';
 import { teacherRoute } from '@shared/config/routes';
 import { formatDate } from '@shared/lib';
 import type { Achievement } from '@shared/types';
+import { ArticleCard } from '@shared/ui/ArticleCard';
 import { PageHeading } from '@shared/ui/PageHeading';
 
 interface AchievementArticleProps {
@@ -37,7 +38,7 @@ export function AchievementArticle({ achievement }: AchievementArticleProps) {
   const date = formatDate(achievement.createdAt);
 
   return (
-    <article className="rounded bg-white p-6 shadow-sm md:p-8">
+    <ArticleCard>
       <header className="flex flex-col gap-3 border-b border-default pb-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
           {/* dateTime — машиночитаемая форма: пользователь видит «27 августа
@@ -86,6 +87,6 @@ export function AchievementArticle({ achievement }: AchievementArticleProps) {
         className="prose prose-sm mt-6 max-w-none prose-headings:text-text-heading prose-a:text-primary prose-img:rounded"
         dangerouslySetInnerHTML={{ __html: achievement.content }}
       />
-    </article>
+    </ArticleCard>
   );
 }

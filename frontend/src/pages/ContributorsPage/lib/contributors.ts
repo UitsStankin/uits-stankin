@@ -9,11 +9,10 @@ export interface Contributor {
 }
 
 export const CONTRIBUTORS: readonly Contributor[] = [
-  { name: 'Девятов В.Ф.', role: 'Разработчик клиентской части, дизайн и интерфейс' },
   {
-    name: 'Терещенко Т.А.',
-    role: 'Ведущий разработчик, серверная часть и инфраструктура',
-    photo: { src: tereshchenko, width: 300, height: 300 },
+    name: 'Чеканин В.А.',
+    role: 'Руководитель проекта',
+    photo: { src: chekanin, width: 300, height: 300 },
   },
   {
     name: 'Малова Я.И.',
@@ -21,8 +20,9 @@ export const CONTRIBUTORS: readonly Contributor[] = [
     photo: { src: malova, width: 300, height: 306 },
   },
   {
-    name: 'Чеканин В.А.',
-    role: 'Руководитель проекта',
-    photo: { src: chekanin, width: 300, height: 300 },
+    name: 'Терещенко Т.А.',
+    role: 'Ведущий разработчик, серверная часть и инфраструктура',
+    photo: { src: tereshchenko, width: 300, height: 300 },
   },
+  { name: 'Девятов В.Ф.', role: 'Разработчик клиентской части, дизайн и интерфейс' },
 ];

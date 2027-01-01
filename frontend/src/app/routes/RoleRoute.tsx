@@ -68,7 +68,7 @@ function RoleGate({ access, children }: RoleRouteProps) {
 
   if (!allowed) {
     return (
-      <div className="flex w-full max-w-4xl flex-col gap-gutter">
+      <div className="flex w-full flex-col gap-gutter">
         <StatusBlock
           tone="danger"
           title="Недостаточно прав"
