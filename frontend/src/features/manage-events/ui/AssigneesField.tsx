@@ -60,7 +60,7 @@ export function AssigneesField({
     >
       <legend className={cn(fieldLabel, 'mb-1.5')}>Назначить</legend>
 
-      {isLoading && <p className="text-sm text-text-muted">Загружаем справочник…</p>}
+      {isLoading && <p className="text-sm text-text-muted">Загружаем список…</p>}
 
       {hasFailed && (
         <p className="text-sm text-danger">
@@ -69,7 +69,7 @@ export function AssigneesField({
       )}
 
       {hasDirectory && people.length === 0 && (
-        <p className="text-sm text-text-muted">В справочнике нет ни одного преподавателя.</p>
+        <p className="text-sm text-text-muted">Список преподавателей пуст.</p>
       )}
 
       {people.length > 0 && (
@@ -86,7 +86,7 @@ export function AssigneesField({
                   onChange={(event) => toggle(person.id, event.target.checked)}
                 >
                   {accountName(person)}
-                  {isOutside && <span className="text-text-muted"> — нет в справочнике</span>}
+                  {isOutside && <span className="text-text-muted"> (нет в списке)</span>}
                 </Checkbox>
               </li>
             );
@@ -96,8 +96,8 @@ export function AssigneesField({
 
       <p className="text-sm text-text-muted">
         {value.length === 0
-          ? 'Никто не назначен — событие видит только тот, кто его создал.'
-          : 'Назначенные увидят событие у себя. Править и удалять его могут только автор и администратор.'}
+          ? 'Никто не назначен, событие видит только его автор.'
+          : 'Назначенные увидят событие в своём календаре. Изменить или удалить его могут только автор и администратор.'}
       </p>
 
       {error && (

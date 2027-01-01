@@ -26,7 +26,7 @@ export function TeacherGrid({ teachers, hrefForTeacher, isSwitching = false }: T
         'grid grid-cols-1 gap-gutter-sm transition-opacity sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4',
         // Клики блокируются вместе с притушиванием: без этого можно успеть
         // открыть карточку, которая уже уехала с экрана.
-        isSwitching && 'pointer-events-none opacity-50',
+        isSwitching && 'pointer-events-none opacity-50 delay-150',
       )}
       // Диктору сообщается, что список сейчас обновляется, — иначе он
       // прочитает старые имена как актуальные.

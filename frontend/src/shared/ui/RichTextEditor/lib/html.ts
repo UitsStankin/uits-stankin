@@ -17,8 +17,8 @@ const ALLOWED_SCHEMES = ['http:', 'https:', 'mailto:', 'ftp:'] as const;
 
 /** Что показать в строке ввода адреса, когда схема не переживёт сохранения. */
 const SCHEME_REFUSAL =
-  'Такой адрес не сохранится. Годятся http, https, mailto, ftp, ' +
-  'адрес внутри портала (/about/news) и якорь (#раздел)';
+  'Такой адрес не подойдёт. Скопируйте ссылку из браузера целиком или укажите ' +
+  'адрес страницы портала, например /about/news';
 
 export type HrefCheck = { href: string } | { error: string };
 

@@ -28,6 +28,7 @@ describe('Шапка сайта', () => {
     const home = screen.getByRole('link', { name: 'УИТС — на главную' });
     expect(home).toHaveAttribute('href', '/');
     expect(home.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getAllByRole('link')[0]).toBe(home);
   });
 
   it('маскирует имя, аватар и раскрытое меню профиля', () => {

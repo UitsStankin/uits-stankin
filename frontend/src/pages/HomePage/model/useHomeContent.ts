@@ -2,31 +2,16 @@ import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useLocation } from 'react-router';
 
 import { editablePageQuery } from '@entities/editable-page';
-import { newsListQuery } from '@entities/news';
 import { useAuth } from '@features/auth';
 import { adminEditablePageRoute, newsItemRoute } from '@shared/config/routes';
 import type { EditablePage, EditablePageSlug, News, NewsPage } from '@shared/types';
 
-/**
- * Сколько записей показывать в каждой секции.
- *
- * Пять и четыре — как в оригинале, где `home.service.ts` просил ровно эти
- * `limit`. Разные числа не оговорка: секции стоят одна под другой, и равная
- * длина превратила бы их в один список, разделённый заголовком.
- */
-const HOME_NEWS_SIZE = 5;
-const HOME_ANNOUNCEMENTS_SIZE = 4;
+import { homeFeedQueries } from './homeFeedQueries';
 
 /** Разобранное состояние редактируемого блока главной. */
 export interface HomeBlockState {
   /** Готовый Markdown или `null`, если рисовать нечего. */
   text: string | null;
-  /**
-   * Блок загружен и пуст. Отличается от `text === null` тем, что не
-   * включает загрузку и сбой: место под «блок не заполнен» модератору
-   * можно показать только тогда, когда это правда.
-   */
-  isEmpty: boolean;
   /** Адрес формы блока для модератора, `null` — для всех остальных (F-52). */
   editHref: string | null;
 }
@@ -77,10 +62,8 @@ export function useHomeContent() {
   // Только `size` и `postType`: `page` по умолчанию нулевая, а лишний
   // `?page=0` в запросе ничего не уточняет. Сортировка тоже умолчанием —
   // новые сверху.
-  const news = useQuery(newsListQuery({ size: HOME_NEWS_SIZE, postType: 'news' }));
-  const announcements = useQuery(
-    newsListQuery({ size: HOME_ANNOUNCEMENTS_SIZE, postType: 'announcements' }),
-  );
+  const news = useQuery(homeFeedQueries.news);
+  const announcements = useQuery(homeFeedQueries.announcements);
 
   return {
     before: blockState(before, 'home-before', canEdit),
@@ -136,11 +119,6 @@ function feedState(query: UseQueryResult<NewsPage>): HomeFeedState {
  * сбоя показаны все. Цена размена — молчаливо пропавший блок при `500`
  * на одной ручке из четырёх; она признана меньшей, чем тревожная плашка
  * на главной вместо текста, которого там и так может не быть.
- *
- * Для модератора первый случай отделён от двух других (`isEmpty`, F-52):
- * пустой блок не рисуется, и ссылке на его правку иначе негде было бы
- * стоять — а на чистой базе пусты оба. Сбой и загрузка остаются молчаливыми
- * и для него: «блок не заполнен» на упавшем запросе было бы неправдой.
  */
 function blockState(
   query: UseQueryResult<EditablePage>,
@@ -153,7 +131,6 @@ function blockState(
 
   return {
     text: text || null,
-    isEmpty: query.isSuccess && text === '',
     editHref: canEdit ? adminEditablePageRoute(slug) : null,
   };
 }

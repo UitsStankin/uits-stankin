@@ -76,10 +76,7 @@ export default function PostgraduatesPage() {
             action={<ActionLink to={model.resetSearchHref}>Показать все</ActionLink>}
           />
         ) : (
-          <StatusBlock
-            title="Записей пока нет"
-            description="Заведите первую — она появится в таблице аспирантов на сайте."
-          />
+          <StatusBlock title="Записей пока нет" />
         ))}
 
       {/* Страница за пределами данных — не ошибка: контракт отвечает на неё
@@ -110,7 +107,7 @@ export default function PostgraduatesPage() {
       {model.deleting && (
         <ConfirmDialog
           title="Удалить запись аспирантуры?"
-          description={`Запись «${model.deleting.studentName}» исчезнет из таблицы на сайте вместе с данными аспиранта. Отменить это будет нельзя.`}
+          description={`Запись «${model.deleting.studentName}» будет удалена навсегда, на сайте её тоже не станет.`}
           confirmLabel="Удалить"
           onConfirm={model.confirmDelete}
           onCancel={model.cancelDelete}

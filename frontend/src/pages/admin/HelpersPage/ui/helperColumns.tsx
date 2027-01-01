@@ -32,6 +32,7 @@ export function helperColumns({
 }) {
   return column.columns([
     column.accessor('lastName', {
+      meta: { minWidth: 14 },
       header: 'ФИО',
       cell: ({ row }) => (
         <div className="flex items-center gap-3">
@@ -42,12 +43,12 @@ export function helperColumns({
             alt=""
             className="size-9 shrink-0 rounded-full object-cover"
           />
-          <span className="font-medium text-text-heading">{helperFullName(row.original)}</span>
+          <span className="min-w-0 font-medium text-text-heading">{helperFullName(row.original)}</span>
         </div>
       ),
     }),
 
-    column.accessor('position', { header: 'Должность' }),
+    column.accessor('position', { meta: { minWidth: 14, phone: 'inset' }, header: 'Должность' }),
 
     column.display({
       id: 'actions',

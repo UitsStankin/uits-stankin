@@ -21,7 +21,7 @@ interface UserFormProps {
   username: string | null;
 }
 
-const SELF_HINT = 'Себе снять нельзя: так в системе не кончится действующий администратор.';
+const SELF_HINT = 'У себя снять нельзя: на портале должен остаться действующий администратор.';
 
 /**
  * Форма учётной записи. Чистая: всё приходит пропсами из
@@ -134,7 +134,7 @@ export function UserForm({
         <CheckboxField
           id="user-teacher"
           label="Преподаватель"
-          hint="С этой ролью можно открыть привязанную карточку в личном кабинете. Доступ к админке зависит от других ролей."
+          hint="Открывает привязанную карточку в личном кабинете. Доступа к админке эта роль не даёт."
           error={fieldErrors.teacher?.message}
           registration={register('teacher')}
         />
@@ -148,7 +148,7 @@ export function UserForm({
           hint={
             isSelf
               ? SELF_HINT
-              : 'Если снять флажок, учётная запись заблокируется и все сеансы завершатся сразу.'
+              : 'Без флажка учётная запись заблокирована, все её сеансы сразу завершаются.'
           }
           disabled={isSelf}
           error={fieldErrors.active?.message}

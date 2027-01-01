@@ -23,7 +23,7 @@ export function useEditablePagesAdmin() {
   const page = parsePage(searchParams.get(PAGE_PARAM));
 
   // В адресе счёт страниц с единицы, в запросе — с нуля. Пересчёт ровно здесь.
-  const query = useQuery(editablePagesListQuery({ page: page - 1 }));
+  const query = useQuery(editablePagesAdminQuery(searchParams));
 
   const data = query.data;
   const totalPages = data?.totalPages ?? 0;
@@ -54,4 +54,8 @@ export function useEditablePagesAdmin() {
 
     hrefForPage: (target: number) => pageHref(ADMIN_PAGES_ROUTE, target),
   };
+}
+
+export function editablePagesAdminQuery(search: URLSearchParams) {
+  return editablePagesListQuery({ page: parsePage(search.get(PAGE_PARAM)) - 1 });
 }

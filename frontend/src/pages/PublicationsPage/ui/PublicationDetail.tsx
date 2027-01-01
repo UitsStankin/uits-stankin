@@ -16,7 +16,7 @@ export function PublicationDetail({ item, canEdit }: { item: Publication; canEdi
       <PageHeading>{item.name}</PageHeading>
       <p className="text-base">{item.authors.join(', ')}</p>
       <p className="text-sm text-text-muted">{[publicationSource(item.source), item.year, item.volN, item.pages && `с. ${item.pages}`, item.isbn && `ISBN ${item.isbn}`]
-        .filter(Boolean).join(' · ')}</p>
+        .filter(Boolean).join(', ')}</p>
       <p className="whitespace-pre-wrap text-base">{item.description}</p>
       <div className="flex flex-wrap gap-2 empty:hidden">
         {url && <a className={secondaryButton} href={url}><ExternalLink aria-hidden className="size-4" />Открыть источник</a>}

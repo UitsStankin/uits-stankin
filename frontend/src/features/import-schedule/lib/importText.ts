@@ -59,10 +59,10 @@ export function checkImportFile(file: File): string | null {
  */
 export function confirmText(kind: ImportKind, fileName: string, currentCount: number | null) {
   const what = KIND_TITLE[kind].toLowerCase();
-  const source = `разобранным из файла «${fileName}»`;
+  const source = `из файла «${fileName}»`;
 
   if (currentCount === 0) {
-    return `Сейчас ${what} не загружено. Оно будет заполнено ${source}.`;
+    return `Сейчас ${what} не загружено. Появится расписание ${source}.`;
   }
 
   const current =
@@ -70,7 +70,7 @@ export function confirmText(kind: ImportKind, fileName: string, currentCount: nu
       ? `Текущее ${what}, если оно загружено,`
       : `Текущее ${what} (${countText(kind, currentCount)})`;
 
-  return `${current} будет удалено и заменено ${source}. Вернуть прежнее можно только повторной загрузкой прежнего файла.`;
+  return `${current} будет удалено, вместо него появится расписание ${source}. Чтобы вернуть прежнее, понадобится старый файл.`;
 }
 
 /**
@@ -97,15 +97,15 @@ export function importErrorMessage(kind: ImportKind, error: unknown): string {
       // Сюда же попадает тело тяжелее 20 МБ: контейнер обрывает его без
       // ответа. До отправки такой файл не доходит (`checkImportFile`),
       // так что остаётся настоящая сеть.
-      return 'Нет связи с сервером. Загрузилось ли расписание, неизвестно — обновите страницу и посмотрите.';
+      return 'Нет связи с сервером. Обновите страницу и проверьте, загрузилось ли расписание.';
     case 400:
       return `Файл не принят: ${sentence(error.message)} ${kept}`;
     case 409:
-      return `Это расписание прямо сейчас загружает кто-то ещё. Подождите и повторите. ${kept}`;
+      return `Это расписание сейчас загружает кто-то ещё. Повторите чуть позже. ${kept}`;
     case 413:
-      return `Файл слишком большой. Можно загрузить файл до 5\u00a0МБ. ${kept}`;
+      return `Файл больше 5\u00a0МБ. ${kept}`;
     case 503:
-      return `Сервис разбора расписаний сейчас недоступен — дело не в файле. Повторите позже; если не пройдёт, сообщите администратору сервера. ${kept}`;
+      return `Загрузка расписаний сейчас не работает, с файлом всё в порядке. Повторите позже, а если не поможет, сообщите администратору сервера. ${kept}`;
     default:
       return `${sentence(error.message)} ${kept}`;
   }

@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type CSSProperties } from 'react';
 import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react';
 import { useTable, type RowData, type SortingState, type Updater } from '@tanstack/react-table';
 
@@ -31,7 +31,7 @@ interface DataTableProps<TData extends RowData> {
  * Колонка действий прибита к правому краю: широкая таблица прокручивается
  * под ней, и кнопки видны всегда.
  */
-const PINNED = 'sticky right-0 bg-white group-hover/row:bg-gray-100';
+const PINNED = 'sticky right-0 bg-white group-hover/row:bg-gray-100 cards:static';
 
 const FLEXIBLE_WIDTH = 10;
 
@@ -91,12 +91,12 @@ export default function DataTable<TData extends RowData>({
   });
 
   const widths = columns.map((column) => column.meta?.width);
-  const minWidth = widths.reduce<number>((sum, width) => sum + (width ?? FLEXIBLE_WIDTH), 0);
+  const minWidth = columns.map(({ meta }) => meta?.width ?? meta?.minWidth ?? FLEXIBLE_WIDTH).reduce((sum, width) => sum + width, 0);
 
   if (isLoading) return <DataTableSkeleton columnCount={columns.length} label={`Загрузка: ${label}`} />;
 
   return (
-    <div className="panel overflow-hidden">
+    <div className="@container panel overflow-hidden">
       {/*
         Прокрутка внутри карточки, а не сжатие колонок, — как в таблице
         аспирантов: колонки на телефоне либо едут вбок внутри себя, либо
@@ -106,7 +106,6 @@ export default function DataTable<TData extends RowData>({
         не попадающей в обход табом, доберётся только тот, у кого есть
         мышь или тачскрин.
       */}
-      <p className="px-4 pt-3 text-sm text-text-muted sm:hidden">Прокрутите таблицу вправо, чтобы увидеть все столбцы →</p>
       <div
         ref={regionRef}
         role="region"
@@ -115,24 +114,26 @@ export default function DataTable<TData extends RowData>({
         className="overflow-x-auto focus-visible:-outline-offset-2"
       >
         <table
+          role="table"
           className={cn(
-            'w-full table-fixed border-separate border-spacing-0 text-base transition-opacity',
-            isSwitching && 'opacity-50',
+            'w-full min-w-(--table-width) table-fixed border-separate border-spacing-0 text-base transition-opacity cards:block cards:min-w-0',
+            isSwitching && 'opacity-50 delay-150',
           )}
           // Иначе диктор прочитает строки прошлой страницы как актуальные.
           aria-busy={isSwitching}
-          style={{ minWidth: `${String(minWidth)}rem` }}
+          style={{ '--table-width': `${String(minWidth)}rem` } as CSSProperties}
         >
-          <colgroup>
+          <colgroup className="cards:hidden">
             {widths.map((width, index) => (
               <col key={index} style={width === undefined ? undefined : { width: `${String(width)}rem` }} />
             ))}
           </colgroup>
-          <thead>
+          <thead role="rowgroup" className={cn(sorting ? 'cards:block' : 'cards:hidden')}>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr
                 key={headerGroup.id}
-                className="h-11 text-left text-sm whitespace-nowrap text-text-muted"
+                role="row"
+                className="h-11 text-left text-sm whitespace-nowrap text-text-muted cards:flex cards:items-center cards:gap-4 cards:border-b cards:border-default cards:px-4 cards:before:content-['Порядок:']"
               >
                 {headerGroup.headers.map((header) => {
                   const sortDirection = header.column.getIsSorted();
@@ -140,9 +141,11 @@ export default function DataTable<TData extends RowData>({
                   return (
                     <th
                       key={header.id}
+                      role="columnheader"
                       scope="col"
                       className={cn(
-                        'border-b border-default px-3.5 font-medium first:pl-5 last:pr-5',
+                        'border-b border-default px-3.5 font-medium first:pl-5 last:pr-5 cards:border-0 cards:p-0 cards:first:pl-0',
+                        !header.column.getCanSort() && 'cards:hidden',
                         header.column.id === 'actions' && [PINNED, 'text-right'],
                       )}
                       // Диктор объявляет направление сортировки колонки
@@ -178,19 +181,41 @@ export default function DataTable<TData extends RowData>({
             ))}
           </thead>
 
-          <tbody>
+          <tbody role="rowgroup" className="cards:block">
             {table.getRowModel().rows.map((row) => (
-              <tr key={row.id} className="group/row h-14 transition-colors hover:bg-gray-100">
-                {row.getAllCells().map((cell) => (
-                  <td key={cell.id} className={cn(
-                      'border-b border-default px-3.5 py-2 leading-snug group-last/row:border-b-0 first:pl-5 last:pr-5',
-                      cell.column.id === 'actions' && PINNED,
-                    )}>
-                    <div className="break-words">
-                      <table.FlexRender cell={cell} />
-                    </div>
-                  </td>
-                ))}
+              <tr
+                key={row.id}
+                role="row"
+                className="group/row h-14 transition-colors hover:bg-gray-100 cards:grid cards:h-auto cards:grid-cols-[minmax(0,1fr)_auto] cards:gap-x-3 cards:gap-y-1 cards:border-b cards:border-default cards:px-4 cards:py-3 cards:last:border-b-0"
+              >
+                {row.getAllCells().map((cell, index) => {
+                  const { header, meta } = cell.column.columnDef;
+                  const isActions = cell.column.id === 'actions';
+                  const isTitle = index === 0;
+
+                  return (
+                    <td
+                      key={cell.id}
+                      role="cell"
+                      data-label={typeof header === 'string' ? header : undefined}
+                      className={cn(
+                        'border-b border-default px-3.5 py-2 leading-snug group-last/row:border-b-0 first:pl-5 last:pr-5 cards:border-0 cards:p-0 cards:first:pl-0 cards:last:pr-0',
+                        isActions && [PINNED, 'cards:col-start-2 cards:row-start-1 cards:bg-transparent'],
+                        isTitle && 'cards:col-start-1 cards:row-start-1 cards:self-center',
+                        !isActions && !isTitle && 'cards:col-span-2 cards:flex cards:gap-2 cards:text-sm',
+                        !isActions &&
+                          !isTitle &&
+                          meta?.phone === undefined &&
+                          'cards:before:shrink-0 cards:before:text-text-muted cards:before:content-[attr(data-label)]',
+                        meta?.phone === 'inset' && 'cards:pl-12',
+                      )}
+                    >
+                      <div className="min-w-0 break-words">
+                        <table.FlexRender cell={cell} />
+                      </div>
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>

@@ -46,9 +46,7 @@ export function usePostgraduatesAdmin() {
   const q = parseSearch(searchParams.get(SEARCH_PARAM));
 
   // В адресе счёт страниц с единицы, в запросе — с нуля. Пересчёт ровно здесь.
-  const query = useQuery(
-    postgraduatesListQuery({ page: page - 1, q: q === '' ? undefined : q }),
-  );
+  const query = useQuery(postgraduatesAdminQuery(searchParams));
 
   const [deleting, setDeleting] = useState<Postgraduate | null>(null);
   const { remove, isPending: isDeleting } = useDeletePostgraduate(() => setDeleting(null));
@@ -98,4 +96,11 @@ export function usePostgraduatesAdmin() {
     },
     isDeleting,
   };
+}
+
+export function postgraduatesAdminQuery(search: URLSearchParams) {
+  return postgraduatesListQuery({
+    page: parsePage(search.get(PAGE_PARAM)) - 1,
+    q: parseSearch(search.get(SEARCH_PARAM)) || undefined,
+  });
 }

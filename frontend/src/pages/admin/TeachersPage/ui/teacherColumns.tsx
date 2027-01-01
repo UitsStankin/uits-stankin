@@ -53,6 +53,7 @@ export function teacherColumns({
 }) {
   return column.columns([
     column.accessor('lastName', {
+      meta: { minWidth: 14 },
       // «ФИО», а не «Фамилия», хотя сортирует колонка по `lastName`:
       // в ячейке стоит имя целиком, и подпись обязана называть то, что
       // в ней лежит. Сортировка по фамилии при этом ровно та, которую
@@ -67,7 +68,7 @@ export function teacherColumns({
             alt=""
             className="size-9 shrink-0 rounded-full object-cover"
           />
-          <span className="font-medium text-text-heading">{teacherFullName(row.original)}</span>
+          <span className="min-w-0 font-medium text-text-heading">{teacherFullName(row.original)}</span>
           {row.original.archived && (
             // Словами, а не цветом строки: «в архиве» — это то, почему
             // карточки нет на сайте, и угадывать это по оттенку модератор
@@ -79,6 +80,7 @@ export function teacherColumns({
     }),
 
     column.accessor('position', {
+      meta: { minWidth: 14, phone: 'inset' },
       // «Должность», хотя в ячейке стоят ещё степень и звание: сортирует
       // колонка по `position`, и подпись обязана называть то, по чему
       // сортирует. Степень со званием в базе — коды словаря, порядок

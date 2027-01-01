@@ -80,7 +80,7 @@ export function Catalog({ state, canEdit, manage }: {
               <li key={item.id} className={`${panelClass} flex flex-col gap-2 break-words`}>
                 <h2 className="text-h5"><Link className="text-text-heading transition-colors hover:text-primary" to={publicationRoute(item.id)}>{item.name}</Link></h2>
                 <p className="text-base">{item.authors.join(', ')}</p>
-                <p className="text-sm text-text-muted">{[publicationSource(item.source), item.year].filter(Boolean).join(' · ')}</p>
+                <p className="text-sm text-text-muted">{[publicationSource(item.source), item.year].filter(Boolean).join(', ')}</p>
                 {item.tags.length > 0 && (
                   <p className="flex flex-wrap gap-1">
                     {item.tags.map((tag) => <Tag key={tag.id}>{tag.name}</Tag>)}

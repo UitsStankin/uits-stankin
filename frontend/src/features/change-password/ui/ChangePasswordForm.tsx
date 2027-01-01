@@ -39,7 +39,7 @@ export function ChangePasswordForm({
       <header className="border-b border-default pb-4">
         <h2 className="text-h5 text-text-heading">Смена пароля</h2>
         <p className="mt-1 text-sm text-text-muted">
-          Новый пароль — не короче восьми символов. После смены нужно будет войти заново.
+          Не короче 8 символов. После смены пароля нужно войти заново.
         </p>
       </header>
 

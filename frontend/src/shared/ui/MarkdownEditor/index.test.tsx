@@ -126,7 +126,7 @@ describe('MarkdownEditor, предпросмотр', () => {
 
     fireEvent.click(screen.getByRole('tab', { name: 'Предпросмотр' }));
 
-    expect(screen.getByText('Текст пуст — показывать нечего.')).toBeInTheDocument();
+    expect(screen.getByText('Текста пока нет.')).toBeInTheDocument();
   });
 
   it('переключает вкладки стрелками и переносит на них фокус', () => {

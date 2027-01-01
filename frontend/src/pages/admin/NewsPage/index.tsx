@@ -98,10 +98,7 @@ export default function AdminNewsPage() {
       )}
 
       {isEmpty && (
-        <StatusBlock
-          title={EMPTY_TITLE[postType ?? 'all']}
-          description="Добавьте первую — она появится на сайте, если оставить её опубликованной."
-        />
+        <StatusBlock title={EMPTY_TITLE[postType ?? 'all']} />
       )}
 
       {/* Страница за пределами данных — не ошибка: контракт отвечает на неё
@@ -143,7 +140,7 @@ export default function AdminNewsPage() {
       {deleting && (
         <ConfirmDialog
           title="Удалить запись?"
-          description={`Запись «${deleting.title}» будет удалена вместе с обложкой. Восстановить её нельзя. Чтобы скрыть запись с сайта, снимите в форме флажок «Опубликовать».`}
+          description={`Запись «${deleting.title}» и её обложка будут удалены навсегда. Чтобы только скрыть её с сайта, снимите в форме флажок «Опубликовать».`}
           confirmLabel="Удалить"
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

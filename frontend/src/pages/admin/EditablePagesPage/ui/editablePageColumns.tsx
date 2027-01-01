@@ -17,10 +17,8 @@ function sectionName(section: EditablePage): string {
 /**
  * Колонки таблицы разделов. Чистая функция: только описание.
  *
- * Слаг стоит под подписью, а не отдельной колонкой: сам по себе он
- * модератору ничего не говорит, но у перенесённых со старого портала
- * строк подписи бывает нет (`title: null`), и тогда различить разделы
- * можно только по нему.
+ * Слаг виден только у раздела без подписи (`title: null`): модератору он
+ * ничего не говорит, но различить такие разделы больше не по чему.
  *
  * «Пуст» и «Заполнен» — главное, что модератору нужно знать о разделе:
  * на чистой базе пусты все тринадцать, и на сайте каждый из них показан
@@ -32,20 +30,16 @@ export function editablePageColumns() {
     column.accessor('title', {
       header: 'Раздел',
       enableSorting: false,
-      cell: ({ row }) => (
-        <span className="flex flex-col gap-0.5">
-          {row.original.title === null ? (
-            <span className="text-text-muted">Без подписи</span>
-          ) : (
-            <span className="font-medium text-text-heading">{row.original.title}</span>
-          )}
-          <span className="font-mono text-sm text-text-muted">{row.original.slug}</span>
-        </span>
-      ),
+      cell: ({ row }) =>
+        row.original.title === null ? (
+          <span className="text-text-muted">Без подписи ({row.original.slug})</span>
+        ) : (
+          <span className="font-medium text-text-heading">{row.original.title}</span>
+        ),
     }),
 
     column.accessor('text', {
-      meta: { width: 8.5 },
+      meta: { width: 8.5, phone: 'plain' },
       header: 'Текст',
       enableSorting: false,
       cell: ({ getValue }) =>

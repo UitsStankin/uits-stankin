@@ -75,13 +75,8 @@ export default function AdminAchievementsPage() {
         />
       )}
 
-      {/* Новое достижение заводится черновиком (разбор в схеме формы),
-          поэтому «появится на сайте» здесь обещать нельзя без оговорки. */}
       {isEmpty && (
-        <StatusBlock
-          title="Достижений пока нет"
-          description="Добавьте первое — на сайте оно появится, когда будет опубликовано."
-        />
+        <StatusBlock title="Достижений пока нет" />
       )}
 
       {isOutOfRange && (
@@ -116,7 +111,7 @@ export default function AdminAchievementsPage() {
       {deleting && (
         <ConfirmDialog
           title="Удалить достижение?"
-          description={`Достижение «${deleting.title}» будет удалено вместе с обложкой. Восстановить его нельзя. Чтобы скрыть достижение с сайта, снимите в форме флажок «Опубликовать».`}
+          description={`Достижение «${deleting.title}» и его обложка будут удалены навсегда. Чтобы только скрыть его с сайта, снимите в форме флажок «Опубликовать».`}
           confirmLabel="Удалить"
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

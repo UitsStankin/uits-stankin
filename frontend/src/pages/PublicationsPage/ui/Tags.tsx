@@ -47,7 +47,7 @@ export function Tags({ state }: { state: ReturnType<typeof useTags> }) {
       {confirmDelete && (
         <ConfirmDialog
           title="Удалить тег?"
-          description={mutationMessage(remove.error) ?? `Тег «${confirmDelete.name}» пропадёт из справочника и всех публикаций.`}
+          description={mutationMessage(remove.error) ?? `Тег «${confirmDelete.name}» пропадёт из всех публикаций.`}
           confirmLabel="Удалить"
           isPending={remove.isPending}
           onConfirm={() => remove.mutate(confirmDelete.id)}

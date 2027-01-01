@@ -24,7 +24,7 @@ export function NewsList({ items, hrefForItem, isSwitching = false }: NewsListPr
         'flex flex-col gap-gutter-sm transition-opacity',
         // Клики блокируются вместе с притушиванием: без этого можно успеть
         // открыть карточку, которая уже уехала с экрана.
-        isSwitching && 'pointer-events-none opacity-50',
+        isSwitching && 'pointer-events-none opacity-50 delay-150',
       )}
       // Диктору сообщается, что список сейчас обновляется, — иначе он
       // прочитает старые заголовки как актуальные.

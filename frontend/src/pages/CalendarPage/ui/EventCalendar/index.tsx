@@ -1,5 +1,6 @@
-import { Suspense, lazy } from 'react';
+import { Suspense } from 'react';
 
+import { preloadable } from '@shared/lib/preloadable';
 import Loader from '@shared/ui/Loader';
 
 import type { EventCalendarProps } from './props';
@@ -13,7 +14,7 @@ import type { EventCalendarProps } from './props';
  * Отложен сам календарь, а не страница: события начинают грузиться сразу,
  * параллельно с куском, а не после него.
  */
-const FullCalendarView = lazy(() => import('./FullCalendarView'));
+const FullCalendarView = preloadable(() => import('./FullCalendarView'), 'staff');
 
 export function EventCalendar(props: EventCalendarProps) {
   return (

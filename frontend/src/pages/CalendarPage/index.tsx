@@ -27,18 +27,13 @@ export default function CalendarPage() {
 
   return (
     <div className="flex w-full flex-col gap-gutter">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-col gap-1">
-          <PageHeading>Календарь событий</PageHeading>
-          <p className="text-base text-text-default">
-            Время указано по Москве.
-          </p>
-        </div>
+      <div className="flex items-center justify-between gap-3">
+        <PageHeading>Календарь событий</PageHeading>
 
         {/* Создать можно и без выдачи: форме она не нужна. */}
-        <Button variant="primary" onClick={state.startCreate}>
-          <Plus aria-hidden="true" className="size-4" />
-          Создать событие
+        <Button variant="primary" onClick={state.startCreate} className="shrink-0 max-sm:w-10 max-sm:px-0">
+          <Plus aria-hidden="true" className="size-4 max-sm:size-5" />
+          <span className="max-sm:sr-only">Создать событие</span>
         </Button>
       </div>
 
@@ -53,7 +48,7 @@ export default function CalendarPage() {
       />
 
       {/* Одна строка постоянной высоты: сетка под ней не прыгает. */}
-      <p role="status" className="-my-4 min-h-5 text-sm text-text-muted">
+      <p role="status" className="-my-5 min-h-5 text-sm text-text-muted">
         {state.isLoading && 'Загружаем события…'}
         {state.isEmpty && state.view !== 'list' && 'За этот период событий нет'}
       </p>
@@ -132,5 +127,5 @@ function deleteDescription(event: UserEvent): string {
       ? ''
       : ` Оно пропадёт и у ${String(count)} ${pluralize(count, ['назначенного', 'назначенных', 'назначенных'])}.`;
 
-  return `Событие «${event.name}» будет удалено. Восстановить его нельзя.${whom}`;
+  return `Событие «${event.name}» будет удалено навсегда.${whom}`;
 }

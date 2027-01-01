@@ -35,7 +35,7 @@ export function TeacherPublications({ state, standalone }: {
           {publications.map((item) => (
             <li key={item.id}>
               <Link className="text-primary hover:underline" to={publicationRoute(item.id)}>{item.name}</Link>
-              <p>{[publicationSource(item.source), item.year].filter(Boolean).join(' · ')}</p>
+              <p>{[publicationSource(item.source), item.year].filter(Boolean).join(', ')}</p>
             </li>
           ))}
         </ul>

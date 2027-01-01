@@ -178,21 +178,12 @@ describe('HomePage', () => {
  * и единственное место, где их видно, — сама главная.
  */
 describe('HomePage, правка блоков', () => {
-  /**
-   * На чистой базе пусты оба блока, посетителю они не рисуются вовсе —
-   * без рамки модератору с главной не до чего было бы дотянуться.
-   */
-  it('пустые блоки модератору показывает рамкой со ссылкой на форму', async () => {
+  it('пустые блоки не показывает и модератору', async () => {
     renderAsModerator();
 
-    expect(await screen.findByText(/Блок над лентой не заполнен/)).toBeInTheDocument();
-    expect(screen.getByText(/Блок под лентой не заполнен/)).toBeInTheDocument();
-
-    const links = screen.getAllByRole('link', { name: 'Заполнить' });
-    expect(links.map((link) => link.getAttribute('href'))).toEqual([
-      '/admin/pages/home-before',
-      '/admin/pages/home-after',
-    ]);
+    await screen.findByText('Новость 1');
+    expect(screen.queryByText(/не заполнен/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Заполнить|Править/ })).not.toBeInTheDocument();
   });
 
   it('у заполненного блока ставит ссылку «Править блок»', async () => {
@@ -205,9 +196,7 @@ describe('HomePage, правка блоков', () => {
       'href',
       '/admin/pages/home-before',
     );
-    // Второй блок пуст — у него рамка, а не вторая ссылка «Править».
     expect(screen.getAllByRole('link', { name: 'Править блок' })).toHaveLength(1);
-    expect(screen.getByText(/Блок под лентой не заполнен/)).toBeInTheDocument();
   });
 
   /**

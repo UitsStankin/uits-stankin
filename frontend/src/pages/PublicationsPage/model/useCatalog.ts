@@ -4,6 +4,8 @@ import { useLocation, useSearchParams } from 'react-router';
 import { authorsQuery, publicationsQuery, tagsQuery } from '@entities/publication';
 import { pageHref, parseId, parsePage } from '@shared/lib';
 
+import { catalogFilters } from './catalogFilters';
+
 export function useCatalog() {
   const { pathname } = useLocation();
   const [params, setParams] = useSearchParams();
@@ -11,12 +13,7 @@ export function useCatalog() {
   const author = params.get('author') ?? '';
   const year = parseId(params.get('year') ?? undefined);
   const tagId = parseId(params.get('tagId') ?? undefined);
-  const catalog = useQuery(publicationsQuery({
-    page: page - 1,
-    author: author || undefined,
-    year: year ?? undefined,
-    tagId: tagId ?? undefined,
-  }));
+  const catalog = useQuery(publicationsQuery({ page: page - 1, ...catalogFilters(params) }));
   const authors = useQuery(authorsQuery);
   const tags = useQuery(tagsQuery);
 

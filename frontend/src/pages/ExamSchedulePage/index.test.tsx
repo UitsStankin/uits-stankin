@@ -135,7 +135,7 @@ describe('ExamSchedulePage (F-56)', () => {
     renderPage(`${ROUTE}?group=ИДБ-99-99`);
 
     expect(await screen.findByText('Экзаменов не найдено')).toBeInTheDocument();
-    expect(screen.getByText(/У группы ИДБ-99-99 экзаменов/)).toBeInTheDocument();
+    expect(screen.getByText('В расписании нет экзаменов группы ИДБ-99-99.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Показать все группы' })).toHaveAttribute(
       'href',
       ROUTE,
@@ -155,7 +155,7 @@ describe('ExamSchedulePage (F-56)', () => {
 
     expect(await screen.findByText('Расписание экзаменов пока не загружено')).toBeInTheDocument();
     expect(
-      await screen.findByText('Ниже — расписания в PDF из карточек преподавателей.'),
+      await screen.findByText('Пока можно открыть расписания в PDF.'),
     ).toBeInTheDocument();
     // Выбирать не из чего — выбора нет.
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
@@ -176,12 +176,13 @@ describe('ExamSchedulePage (F-56)', () => {
     const { queryClient } = renderPage();
 
     expect(
-      await screen.findByText('Оно появится здесь, как только его загрузят.'),
+      await screen.findByText('Расписание экзаменов пока не загружено'),
     ).toBeInTheDocument();
     await waitFor(() => {
       expect(queryClient.getQueryState(scheduleKeys.examFiles())?.status).toBe('success');
     });
     expect(screen.queryByText('Расписания в PDF')).not.toBeInTheDocument();
+    expect(screen.queryByText('Пока можно открыть расписания в PDF.')).not.toBeInTheDocument();
   });
 
   it('PDF из карточек — двумя списками, невыпускные первыми, в новой вкладке', async () => {
@@ -246,6 +247,6 @@ describe('ExamSchedulePage (F-56)', () => {
     await waitFor(() => {
       expect(examNames()).toHaveLength(1);
     });
-    expect(screen.getByText('ИДБ-23-01, ИДБ-23-02 · ауд. 209')).toBeInTheDocument();
+    expect(screen.getByText('ИДБ-23-01, ИДБ-23-02, ауд. 209')).toBeInTheDocument();
   });
 });

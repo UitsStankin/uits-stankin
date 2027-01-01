@@ -1,1 +1,1 @@
-export const LOGO_HEIGHT = 'h-[clamp(28px,9.2vw,36px)] sm:h-[48px]';
+export const LOGO_HEIGHT = 'h-[clamp(26px,8vw,32px)] sm:h-[40px]';

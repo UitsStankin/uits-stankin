@@ -45,7 +45,7 @@ function SkeletonRow({ columnCount, isHeader }: { columnCount: number; isHeader?
   return (
     <div
       className={cn(
-        'flex items-center gap-7 border-b border-default last:border-b-0',
+        'flex items-center justify-between gap-7 border-b border-default last:border-b-0',
         isHeader ? 'h-11' : 'h-14',
       )}
     >
@@ -60,7 +60,7 @@ function SkeletonRow({ columnCount, isHeader }: { columnCount: number; isHeader?
               ? 'h-3 w-40 shrink-0 rounded bg-gray-200'
               : column === columnCount - 1
                 ? 'h-3 w-20 shrink-0 rounded bg-gray-200'
-                : 'h-3 flex-1 rounded bg-gray-200'
+                : 'h-3 flex-1 rounded bg-gray-200 max-sm:hidden'
           }
         />
       ))}

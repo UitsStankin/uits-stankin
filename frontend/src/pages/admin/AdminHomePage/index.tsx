@@ -23,11 +23,6 @@ export default function AdminHomePage() {
     <div className="flex flex-col gap-gutter">
       <PageHeading>Управление порталом</PageHeading>
 
-      <p className="max-w-prose text-base text-text-muted">
-        Администратор и модератор могут редактировать содержимое сайта. Учётными
-        записями управляет администратор.
-      </p>
-
       <ul className="grid gap-gutter-sm sm:grid-cols-2 xl:grid-cols-3">
         {sections.map(({ key, title, icon: Icon, path }) => (
           <li key={key}>

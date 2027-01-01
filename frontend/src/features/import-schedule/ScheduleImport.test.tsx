@@ -77,7 +77,7 @@ describe('ScheduleImport', () => {
 
     const dialog = await screen.findByRole('dialog', { name: 'Заменить расписание пар?' });
     expect(dialog).toHaveTextContent(
-      'Текущее расписание пар (5 занятий) будет удалено и заменено разобранным из файла «весна.pdf».',
+      'Текущее расписание пар (5 занятий) будет удалено, вместо него появится расписание из файла «весна.pdf».',
     );
   });
 
@@ -190,7 +190,7 @@ describe('ScheduleImport', () => {
     );
 
     const alert = await screen.findByRole('alert');
-    expect(alert).toHaveTextContent('дело не в файле');
+    expect(alert).toHaveTextContent('с файлом всё в порядке');
     expect(alert).not.toHaveTextContent('read timed out');
   });
 
@@ -213,7 +213,7 @@ describe('ScheduleImport', () => {
     );
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Это расписание прямо сейчас загружает кто-то ещё. Подождите и повторите. Расписание экзаменов осталось прежним.',
+      'Это расписание сейчас загружает кто-то ещё. Повторите чуть позже. Расписание экзаменов осталось прежним.',
     );
   });
 

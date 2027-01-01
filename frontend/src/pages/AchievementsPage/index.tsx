@@ -63,9 +63,7 @@ export default function AchievementsPage() {
       )}
 
       {isEmpty && (
-        <StatusBlock
-          title="Достижений пока нет"
-        />
+        <StatusBlock title="Достижений пока нет" />
       )}
 
       {/* Страница за пределами данных — не ошибка: контракт отвечает на неё

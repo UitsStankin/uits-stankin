@@ -1,3 +1,5 @@
+import { cn } from '@shared/lib/cn';
+
 import { segmentItem, segmentTrack } from './segmentClass';
 
 interface SegmentedProps<T extends string> {
@@ -5,11 +7,12 @@ interface SegmentedProps<T extends string> {
   options: readonly { value: T; label: string }[];
   current: T;
   onChange: (value: T) => void;
+  className?: string;
 }
 
-export function Segmented<T extends string>({ label, options, current, onChange }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ label, options, current, onChange, className }: SegmentedProps<T>) {
   return (
-    <div role="group" aria-label={label} className={segmentTrack}>
+    <div role="group" aria-label={label} className={cn(segmentTrack, className)}>
       {options.map((option) => (
         <button
           key={option.value}

@@ -278,7 +278,7 @@ describe('AdminConferencesPage, создание', () => {
 
     expect(publish).toBeChecked();
     expect(publish).toHaveAccessibleDescription(
-      'Снятый флажок оставляет объявление черновиком: на сайте его не видно.',
+      'Без флажка это черновик, на сайте его не видно.',
     );
   });
 

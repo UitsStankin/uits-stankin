@@ -87,11 +87,16 @@ export function FieldShell({
 }
 
 /** Атрибуты доступности, одинаковые у всех трёх полей. */
-function ariaProps(id: string, error: string | undefined, isRequired: boolean | undefined) {
+function ariaProps(
+  id: string,
+  error: string | undefined,
+  isRequired: boolean | undefined,
+  hint?: string,
+) {
   return {
     'aria-required': isRequired,
     'aria-invalid': error !== undefined,
-    'aria-describedby': error && errorId(id),
+    'aria-describedby': [hint && hintId(id), error && errorId(id)].filter(Boolean).join(' ') || undefined,
   };
 }
 
@@ -101,14 +106,17 @@ export function TextField({
   error,
   registration,
   isRequired,
+  hint,
   type = 'text',
   ...inputProps
 }: FieldBaseProps & {
+  hint?: string;
   type?: 'text' | 'email' | 'tel' | 'password';
 } & Pick<ComponentProps<'input'>, 'autoComplete' | 'inputMode' | 'placeholder' | 'disabled'>) {
   return (
     <FieldShell id={id} label={label} error={error} isRequired={isRequired}>
-      <Input id={id} type={type} {...ariaProps(id, error, isRequired)} {...inputProps} {...registration} />
+      <Input id={id} type={type} {...ariaProps(id, error, isRequired, hint)} {...inputProps} {...registration} />
+      {hint && <p id={hintId(id)} className="text-sm text-text-muted">{hint}</p>}
     </FieldShell>
   );
 }

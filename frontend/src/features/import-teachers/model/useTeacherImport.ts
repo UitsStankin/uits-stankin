@@ -23,7 +23,7 @@ function importError(error: Error | null) {
       const seconds = error.retryAfter;
       return `Слишком много загрузок. Повторите через ${seconds} ${pluralize(seconds, ['секунду', 'секунды', 'секунд'])}.`;
     }
-    if (error.status === 503) return 'Сервис разбора файлов временно недоступен. Повторите позже.';
+    if (error.status === 503) return 'Импорт сейчас не работает. Повторите позже.';
   }
   return error.message;
 }

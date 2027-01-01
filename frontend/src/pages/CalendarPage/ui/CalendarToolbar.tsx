@@ -45,19 +45,23 @@ export function CalendarToolbar({
 
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex flex-wrap items-center gap-2">
-        <Button onClick={onPrevious} aria-label={labels.previous} className="w-10 px-0">
-          <ChevronLeft size={18} aria-hidden />
-        </Button>
-        <Button onClick={onNext} aria-label={labels.next} className="w-10 px-0">
-          <ChevronRight size={18} aria-hidden />
-        </Button>
-        <Button onClick={onToday} disabled={isShowingToday}>
-          Сегодня
-        </Button>
-        <h2 aria-live="polite" className="ml-2 text-h5 text-text-heading">
+      <div className="flex min-h-10 items-center gap-3">
+        <div className="order-last flex shrink-0 lg:order-none">
+          <Button onClick={onPrevious} aria-label={labels.previous} className="w-10 rounded-r-none px-0">
+            <ChevronLeft size={18} aria-hidden />
+          </Button>
+          <Button onClick={onNext} aria-label={labels.next} className="-ml-px w-10 rounded-l-none px-0">
+            <ChevronRight size={18} aria-hidden />
+          </Button>
+        </div>
+        <h2 aria-live="polite" className="min-w-0 flex-1 text-h5 text-text-heading lg:flex-none">
           {title}
         </h2>
+        {!isShowingToday && (
+          <Button variant="ghost" onClick={onToday} className="shrink-0 px-2 text-primary">
+            Сегодня
+          </Button>
+        )}
       </div>
 
       <Segmented
@@ -65,6 +69,7 @@ export function CalendarToolbar({
         options={CALENDAR_VIEWS.map(({ kind, title: label }) => ({ value: kind, label }))}
         current={view}
         onChange={onViewChange}
+        className="max-sm:w-full max-sm:*:flex-1"
       />
     </div>
   );

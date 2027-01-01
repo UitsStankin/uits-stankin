@@ -20,10 +20,10 @@ export function GradesheetList({ state }: { state: ReturnType<typeof useGradeshe
       <PageHeading>Ведомости</PageHeading>
       <form onSubmit={state.selectFile} className="panel grid gap-3 p-gutter-sm sm:p-gutter">
         <h2 className="text-h5 text-text-heading">Импорт из Excel</h2>
-        <FieldShell id="gradesheet-file" label={'Книга Excel (.xlsx, до 5\u00a0МБ)'}>
+        <FieldShell id="gradesheet-file" label={'Файл Excel (.xlsx, до 5\u00a0МБ)'}>
           <FilePicker id="gradesheet-file" name="file" accept=".xlsx" disabled={upload.isPending} />
         </FieldShell>
-        <Button type="submit" variant="primary" className="w-fit" disabled={upload.isPending}>Загрузить книгу</Button>
+        <Button type="submit" variant="primary" className="w-fit" disabled={upload.isPending}>Загрузить файл</Button>
         <FormError message={uploadError || null} />
         {upload.data && (
           <div aria-live="polite">
@@ -31,9 +31,9 @@ export function GradesheetList({ state }: { state: ReturnType<typeof useGradeshe
             <ul className="grid gap-2">
               {upload.data.sheets.map((sheet) => (
                 <li key={sheet.id}>
-                  Лист «{sheet.sheetName}» · <Link className={linkClass} to={adminGradesheetRoute(sheet.id)}>
-                    {sheet.discipline} · {sheet.group} · {sheet.semester}
-                  </Link> · Студентов: {sheet.studentCount}
+                  Лист «{sheet.sheetName}»: <Link className={linkClass} to={adminGradesheetRoute(sheet.id)}>
+                    {sheet.discipline}, {sheet.group}, {sheet.semester}
+                  </Link>, студентов: {sheet.studentCount}
                   {sheet.warnings.length > 0 && (
                     <ul className="list-disc pl-6">
                       {sheet.warnings.map((warning, index) => <li key={index}>{warning}</li>)}
@@ -47,7 +47,7 @@ export function GradesheetList({ state }: { state: ReturnType<typeof useGradeshe
       </form>
       {file && (
         <ConfirmDialog title="Импортировать ведомости?"
-          description={`Книга «${file.name}» может содержать несколько ведомостей. Повторный импорт для той же дисциплины, группы и семестра заменит состав студентов и оценки.`}
+          description={`Из файла «${file.name}» загрузятся все ведомости. Если ведомость той же дисциплины, группы и семестра уже есть, список студентов и оценки в ней заменятся.`}
           confirmLabel="Импортировать" pendingLabel="Импортируем…" isPending={upload.isPending}
           onConfirm={state.confirmUpload} onCancel={state.cancelUpload} />
       )}
@@ -73,9 +73,9 @@ export function GradesheetList({ state }: { state: ReturnType<typeof useGradeshe
             {query.data.content.map((sheet) => (
               <li key={sheet.id} className="panel p-gutter-sm sm:p-gutter">
                 <h2 className="text-h5 text-text-heading">
-                  <Link className={linkClass} to={adminGradesheetRoute(sheet.id)}>{sheet.discipline} · {sheet.group}</Link>
+                  <Link className={linkClass} to={adminGradesheetRoute(sheet.id)}>{sheet.discipline}, {sheet.group}</Link>
                 </h2>
-                <p>{sheet.semester} · Студентов: {sheet.studentCount}</p>
+                <p>{sheet.semester}, студентов: {sheet.studentCount}</p>
                 {sheet.teachers && <p>{sheet.teachers}</p>}
               </li>
             ))}

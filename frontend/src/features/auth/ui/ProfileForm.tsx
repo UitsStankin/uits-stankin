@@ -88,11 +88,11 @@ export function ProfileForm({
           А совсем убрать их из формы значило бы, что при переходе к правке
           они исчезают со страницы без объяснений. */}
       <div className="flex flex-col gap-4 rounded bg-secondary/40 p-4 sm:flex-row sm:gap-8">
-        <ReadOnlyField label="Имя пользователя" value={username} />
+        <ReadOnlyField label="Логин" value={username} />
         <ReadOnlyField label="Электронная почта" value={email} />
       </div>
       <p className="-mt-3 text-sm text-text-muted">
-        Логин и почту в личном кабинете изменить нельзя — с этим к администратору.
+        Логин и почту меняет администратор.
       </p>
 
       <FormButtons error={formError} isPending={isPending} onCancel={onCancel} />

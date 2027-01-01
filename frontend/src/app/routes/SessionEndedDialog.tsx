@@ -12,7 +12,7 @@ interface SessionEndedDialogProps {
 }
 
 /**
- * Сессия закончилась, пока в форме лежит несохранённое. Форма остаётся
+ * Сеанс закончился, пока в форме лежит несохранённое. Форма остаётся
  * под окном: после входа в соседней вкладке эта получает сессию сама,
  * окно закрывается, и сохранить можно ещё раз.
  */
@@ -23,7 +23,7 @@ export function SessionEndedDialog({ isUnavailable, onRetry }: SessionEndedDialo
   }
 
   return (
-    <Modal title="Сессия закончилась" onClose={leave} placement="center" isClosable={false}>
+    <Modal title="Сеанс закончился" onClose={leave} placement="center" isClosable={false}>
       <p className="text-base text-text-default">
         Изменения не сохранены, но форма осталась открытой. Войдите в новой вкладке, вернитесь
         сюда и сохраните ещё раз.

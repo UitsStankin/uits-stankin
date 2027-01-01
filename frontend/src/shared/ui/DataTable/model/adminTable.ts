@@ -23,6 +23,8 @@ import {
  */
 interface AdminColumnMeta {
   width?: number;
+  minWidth?: number;
+  phone?: 'plain' | 'inset';
 }
 
 export const adminTableFeatures = tableFeatures({

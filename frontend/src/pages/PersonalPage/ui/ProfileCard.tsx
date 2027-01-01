@@ -40,10 +40,7 @@ export function ProfileCard({
   return (
     <section className="panel p-6">
       <header className="border-b border-default pb-4">
-        <h2 className="text-h5 text-text-heading">Информация об аккаунте</h2>
-        <p className="mt-1 text-sm text-text-muted">
-          Здесь находится информация об авторизованном пользователе
-        </p>
+        <h2 className="text-h5 text-text-heading">Учётная запись</h2>
       </header>
 
       <div className="mt-5 flex flex-col gap-6 sm:flex-row">
@@ -59,12 +56,12 @@ export function ProfileCard({
         {/* Список определений, а не таблица: это пары «подпись — значение»,
             и диктор прочитает их парами. */}
         <dl className="flex min-w-0 flex-1 flex-col gap-4">
-          <DefinitionField label="Имя пользователя" value={username} />
-          <DefinitionField label="Фамилия Имя" value={fullName} />
+          <DefinitionField label="Логин" value={username} />
+          <DefinitionField label="Фамилия и имя" value={fullName} />
           <DefinitionField label="Электронная почта" value={email} />
 
           <div className="flex flex-col gap-1 sm:flex-row sm:gap-4">
-            <dt className={definitionLabelClass}>Уровень доступа</dt>
+            <dt className={definitionLabelClass}>Роли</dt>
             <dd className="flex flex-wrap gap-1.5">
               {roles.map((role) => (
                 <Tag key={role}>{role}</Tag>

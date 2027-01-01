@@ -265,7 +265,7 @@ describe('AdminAchievementsPage, создание', () => {
 
     expect(publish).not.toBeChecked();
     expect(publish).toHaveAccessibleDescription(
-      'Снятый флажок оставляет достижение черновиком: на сайте его не видно.',
+      'Без флажка это черновик, на сайте его не видно.',
     );
   });
 

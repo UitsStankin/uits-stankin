@@ -125,7 +125,7 @@ export function PostgraduateForm({
             id="postgraduate-teacher"
             label="Научный руководитель"
             noneLabel="Не назначен"
-            hint="Без руководителя запись остаётся в таблице на сайте с пометкой «не назначен»."
+            hint="Если руководитель не выбран, на сайте будет указано «не назначен»."
             teachers={teachers}
             value={field.value}
             onChange={field.onChange}

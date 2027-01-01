@@ -27,7 +27,7 @@ export function RowMenu({ label, items }: { label: string; items: readonly RowMe
         type="button"
         aria-label={label}
         title={label}
-        className={cn(iconButton, 'aria-expanded:bg-gray-200 aria-expanded:text-text-heading')}
+        className={cn(iconButton, 'pointer-coarse:size-10 aria-expanded:bg-gray-200 aria-expanded:text-text-heading')}
       >
         <Ellipsis aria-hidden className="size-5" />
       </button>

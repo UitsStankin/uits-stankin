@@ -50,7 +50,7 @@ export function TaskCard({
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
             <span>{priorityLabels[task.priority]} приоритет</span>
             {task.assignees.length > 0 && (
-              <span>{`Исполнители · ${String(done)}/${String(task.assignees.length)} выполнено`}</span>
+              <span>{`Выполнили ${String(done)} из ${String(task.assignees.length)}`}</span>
             )}
             {task.audienceLabel && <Tag>{task.audienceLabel}</Tag>}
           </p>
@@ -69,7 +69,7 @@ export function TaskCard({
                   <ul aria-label="Исполнители" className="flex flex-col gap-1 text-sm">
                     {task.assignees.map((person) => (
                       <li key={person.userId}>
-                        {accountName({ ...person, id: person.userId })} ·{' '}
+                        {accountName({ ...person, id: person.userId })}:{' '}
                         {statusLabels[person.status].toLowerCase()}
                       </li>
                     ))}

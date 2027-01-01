@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { preloadInBackground } from '@shared/lib/preloadable';
+
 import { isStaleChunkError, reloadOnStaleChunk } from './staleChunks';
 
 const fail = () => window.dispatchEvent(new Event('vite:preloadError'));
@@ -28,6 +30,17 @@ describe('reloadOnStaleChunk', () => {
     vi.setSystemTime(Date.now() + 120_000);
     fail();
     expect(reload).toHaveBeenCalledTimes(2);
+  });
+
+  it('не перезагружает, когда сорвалась только загрузка про запас', async () => {
+    await preloadInBackground(() => {
+      fail();
+      return Promise.reject(new Error('offline'));
+    });
+    expect(reload).not.toHaveBeenCalled();
+
+    fail();
+    expect(reload).toHaveBeenCalledTimes(1);
   });
 
   it('без хранилища не перезагружает вовсе', () => {
