@@ -57,14 +57,13 @@ function LessonItem({ lesson }: { lesson: ScheduleLesson }) {
   return (
     <article className="flex flex-col gap-0.5">
       <p className="text-sm text-text-muted">
-        <span className="font-bold text-text-default">{lessonTimeRange(lesson)}</span>
-        {' · '}
+        <span className="mr-1.5 font-bold text-text-default">{lessonTimeRange(lesson)}</span>{' '}
         {lesson.type}
       </p>
       <p className="text-base leading-snug text-text-heading">{lesson.name}</p>
       <p className="text-sm text-text-default">
         {group}
-        {lesson.cabinet && <> · ауд. {lesson.cabinet}</>}
+        {lesson.cabinet && <>, ауд. {lesson.cabinet}</>}
       </p>
     </article>
   );

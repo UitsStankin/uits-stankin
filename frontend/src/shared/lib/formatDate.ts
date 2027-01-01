@@ -14,7 +14,7 @@ import { PORTAL_TIME_ZONE } from '@shared/config/time';
  * React Compiler здесь не поможет, он мемоизирует компоненты, а не то,
  * что лежит вне их.
  *
- * Везде используется московская дата, а рядом со временем указан пояс.
+ * Везде используются московские дата и время, пояс в тексте не подписывается.
  */
 
 const dateFormatter = new Intl.DateTimeFormat('ru-RU', {
@@ -44,10 +44,9 @@ export function formatDate(iso: string): string | null {
   return format(iso, dateFormatter);
 }
 
-/** «24 июля 2026 г. в 09:15 мск». */
+/** «24 июля 2026 г. в 09:15» по Москве. */
 export function formatDateTime(iso: string): string | null {
-  const dateTime = format(iso, dateTimeFormatter);
-  return dateTime === null ? null : `${dateTime}\u00a0мск`;
+  return format(iso, dateTimeFormatter);
 }
 
 const shortDateFormatter = new Intl.DateTimeFormat('ru-RU', {

@@ -199,7 +199,7 @@ describe('EditablePageFormPage, правка', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
 
     await waitFor(() =>
-      expect(titleField()).toHaveAccessibleDescription('Подпись раздела длиннее 255 символов'),
+      expect(titleField()).toHaveAccessibleDescription(/Подпись раздела длиннее 255 символов$/),
     );
   });
 

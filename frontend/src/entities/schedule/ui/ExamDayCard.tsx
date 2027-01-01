@@ -72,7 +72,7 @@ function ExamItem({
       <p className="text-sm font-bold text-text-default">{formatExamTimeRange(exam)}</p>
       <p className="text-base leading-snug text-text-heading">{exam.name}</p>
       <p className="text-sm text-text-default">
-        {exam.group} · ауд. {exam.cabinet}
+        {exam.group}, ауд. {exam.cabinet}
       </p>
       {teacherHref && (
         <p className="text-sm">

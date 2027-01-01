@@ -81,13 +81,7 @@ export function useNewsAdmin() {
   const sortInRequest = sortParam(sorting) === DEFAULT_SORT ? null : sortParam(sorting);
 
   // В адресе счёт страниц с единицы, в запросе — с нуля. Пересчёт ровно здесь.
-  const query = useQuery(
-    allNewsListQuery({
-      page: page - 1,
-      sort: sortInRequest ?? undefined,
-      postType: postType ?? undefined,
-    }),
-  );
+  const query = useQuery(newsAdminQuery(searchParams));
 
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<News | null>(null);
@@ -176,4 +170,14 @@ export function useNewsAdmin() {
  */
 function parsePostType(raw: string | null): PostType | null {
   return POST_TYPES.find((type) => type === raw) ?? null;
+}
+
+export function newsAdminQuery(search: URLSearchParams) {
+  const sort = sortParam(parseSort(search.get(SORT_PARAM), SORTABLE_FIELDS, DEFAULT_SORTING));
+
+  return allNewsListQuery({
+    page: parsePage(search.get(PAGE_PARAM)) - 1,
+    sort: sort === DEFAULT_SORT || sort === null ? undefined : sort,
+    postType: parsePostType(search.get(TYPE_PARAM)) ?? undefined,
+  });
 }

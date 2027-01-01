@@ -105,7 +105,7 @@ describe('UsersPage, список', () => {
       'Править учётную запись «abramov»',
       'Ещё действия: «abramov»',
       'Сменить пароль учётной записи «abramov»',
-      'Завершить сессии учётной записи «abramov»',
+      'Завершить сеансы учётной записи «abramov»',
     ]);
   });
 
@@ -225,7 +225,7 @@ describe('UsersPage, создание', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Создать' }));
 
     expect(await within(dialog).findByText('Укажите логин')).toBeInTheDocument();
-    expect(within(dialog).getByText('Пароль должен быть минимум 8 символов')).toBeInTheDocument();
+    expect(within(dialog).getByText('Пароль не короче 8 символов')).toBeInTheDocument();
     expect(bodies).toHaveLength(0);
   });
 
@@ -239,12 +239,12 @@ describe('UsersPage, создание', () => {
     fill(dialog, 'Пароль', 'я'.repeat(37));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Создать' }));
 
-    expect(await within(dialog).findByText(/не больше 72 байт/)).toBeInTheDocument();
+    expect(await within(dialog).findByText(/не длиннее 72 символов/)).toBeInTheDocument();
 
     fill(dialog, 'Пароль', 'я'.repeat(36));
     fireEvent.click(within(dialog).getByRole('button', { name: 'Создать' }));
 
-    await waitFor(() => expect(within(dialog).queryByText(/не больше 72 байт/)).not.toBeInTheDocument());
+    await waitFor(() => expect(within(dialog).queryByText(/не длиннее 72 символов/)).not.toBeInTheDocument());
   });
 
   it('не пускает несовпавший повтор пароля', async () => {
@@ -419,19 +419,19 @@ describe('UsersPage, пароль и сессии', () => {
     );
     renderUsers();
 
-    await clickMenuItem('Завершить сессии учётной записи «abramov»');
+    await clickMenuItem('Завершить сеансы учётной записи «abramov»');
     expect(calls).toBe(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'Завершить' }));
 
-    expect(await screen.findByText('Сессии учётной записи «abramov» завершены')).toBeInTheDocument();
+    expect(await screen.findByText('Сеансы учётной записи «abramov» завершены')).toBeInTheDocument();
     expect(calls).toBe(1);
   });
 
   it('о своей учётке предупреждает, что выйдешь сам', async () => {
     renderUsers();
 
-    await clickMenuItem('Завершить сессии учётной записи «petrov»');
+    await clickMenuItem('Завершить сеансы учётной записи «petrov»');
 
     expect(screen.getByText(/вы выйдете из портала на всех устройствах/)).toBeInTheDocument();
   });
@@ -448,7 +448,7 @@ describe('UsersPage, пароль и сессии', () => {
     );
     renderUsers();
 
-    await clickMenuItem('Завершить сессии учётной записи «abramov»');
+    await clickMenuItem('Завершить сеансы учётной записи «abramov»');
     fireEvent.click(screen.getByRole('button', { name: 'Завершить' }));
 
     expect(await screen.findByText('Пользователь id=101 не найден')).toBeInTheDocument();

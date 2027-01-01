@@ -154,7 +154,7 @@ describe('TeacherFormPage, правка', () => {
 
     const account = await screen.findByLabelText('Учётная запись');
     await waitFor(() =>
-      expect(account).toHaveTextContent('Учётная запись № 105 — нет в справочнике'),
+      expect(account).toHaveTextContent('Учётная запись № 105 (нет в списке)'),
     );
     openPopup(account);
     const list = screen.getByRole('listbox', { hidden: true });
@@ -164,7 +164,7 @@ describe('TeacherFormPage, правка', () => {
         .map((option) => option.textContent),
     ).toEqual([
       'Без учётной записи',
-      'Учётная запись № 105 — нет в справочнике',
+      'Учётная запись № 105 (нет в списке)',
       'Абрамов Никита',
       'Андреева Ольга',
     ]);
@@ -179,7 +179,7 @@ describe('TeacherFormPage, правка', () => {
     openPopup(account);
 
     expect(
-      screen.queryByRole('option', { name: /нет в справочнике/, hidden: true }),
+      screen.queryByRole('option', { name: /нет в списке/, hidden: true }),
     ).not.toBeInTheDocument();
     expect(screen.queryByText(/заблокирована или у неё снята роль/)).not.toBeInTheDocument();
   });
@@ -552,7 +552,7 @@ describe('TeacherFormPage, создание', () => {
 
     renderForm('/admin/teachers/new');
 
-    expect(await screen.findByText(/Словарь дисциплин пуст/)).toBeInTheDocument();
+    expect(await screen.findByText(/Дисциплин пока нет/)).toBeInTheDocument();
   });
 
   /**
@@ -574,7 +574,7 @@ describe('TeacherFormPage, создание', () => {
     renderForm('/admin/teachers/new');
 
     expect(
-      await screen.findByText('Не удалось загрузить справочник учётных записей'),
+      await screen.findByText('Не удалось загрузить список учётных записей'),
     ).toBeInTheDocument();
     expect(screen.getByLabelText('Учётная запись')).toBeDisabled();
 
@@ -667,7 +667,7 @@ describe('TeacherFormPage, архив', () => {
   it('отправляет карточку в архив с формы', async () => {
     renderForm('/admin/teachers/3');
 
-    expect(await screen.findByText(/Карточка действующая/)).toBeInTheDocument();
+    expect(await screen.findByText(/Если преподаватель ушёл с кафедры/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'В архив' }));
     confirmArchive();
 
@@ -718,12 +718,12 @@ describe('TeacherFormPage, архив', () => {
   it('предупреждает о блокировке привязанной учётки', async () => {
     renderForm('/admin/teachers/3');
 
-    await screen.findByText(/Карточка действующая/);
+    await screen.findByText(/Если преподаватель ушёл с кафедры/);
     fireEvent.click(screen.getByRole('button', { name: 'В архив' }));
 
     const dialog = within(screen.getByRole('dialog', { name: 'Отправить карточку в архив?' }));
     expect(dialog.getByText(/Привязанная учётная запись будет заблокирована/)).toBeInTheDocument();
-    expect(dialog.getByText(/Возврат из архива доступ не вернёт/)).toBeInTheDocument();
+    expect(dialog.getByText(/После возврата из архива вход останется закрыт/)).toBeInTheDocument();
   });
 
   it('не пугает блокировкой, если учётка не привязана', async () => {
@@ -731,7 +731,7 @@ describe('TeacherFormPage, архив', () => {
 
     renderForm('/admin/teachers/3');
 
-    await screen.findByText(/Карточка действующая/);
+    await screen.findByText(/Если преподаватель ушёл с кафедры/);
     fireEvent.click(screen.getByRole('button', { name: 'В архив' }));
 
     const dialog = within(screen.getByRole('dialog', { name: 'Отправить карточку в архив?' }));
@@ -747,7 +747,7 @@ describe('TeacherFormPage, архив', () => {
 
     renderForm('/admin/teachers/3');
 
-    await screen.findByText(/Карточка действующая/);
+    await screen.findByText(/Если преподаватель ушёл с кафедры/);
     fireEvent.click(screen.getByRole('button', { name: 'В архив' }));
     fireEvent.click(
       within(screen.getByRole('dialog', { name: 'Отправить карточку в архив?' })).getByRole(
@@ -757,7 +757,7 @@ describe('TeacherFormPage, архив', () => {
     );
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(screen.getByText(/Карточка действующая/)).toBeInTheDocument();
+    expect(screen.getByText(/Если преподаватель ушёл с кафедры/)).toBeInTheDocument();
     expect(archived).toBe(false);
   });
 
@@ -776,7 +776,7 @@ describe('TeacherFormPage, архив', () => {
 
     renderForm('/admin/teachers/3');
 
-    await screen.findByText(/Карточка действующая/);
+    await screen.findByText(/Если преподаватель ушёл с кафедры/);
     await waitFor(() => expect(directoryRequests).toBe(1));
     fireEvent.click(screen.getByRole('button', { name: 'В архив' }));
     confirmArchive();

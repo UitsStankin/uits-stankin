@@ -140,7 +140,7 @@ export function MarkdownEditor({
         >
           {isPreview &&
             (value.trim() === '' ? (
-              <p className="text-base text-text-muted">Текст пуст — показывать нечего.</p>
+              <p className="text-base text-text-muted">Текста пока нет.</p>
             ) : (
               <Markdown text={value} />
             ))}

@@ -32,7 +32,7 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
       <StatusBlock
         tone="danger"
         title="Не удалось проверить вход"
-        description="Сервер не ответил. Возможно, входить заново не понадобится."
+        description="Сервер не ответил. Попробуйте ещё раз."
         action={<RetryButton onClick={retry} />}
       />
     );

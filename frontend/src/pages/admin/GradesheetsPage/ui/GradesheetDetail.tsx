@@ -24,7 +24,7 @@ export function GradesheetDetail({ state }: { state: ReturnType<typeof useGrades
         <>
           <header className="grid gap-1">
             <PageHeading>{sheet.discipline}</PageHeading>
-            <p>{sheet.group} · {sheet.semester}</p>
+            <p>{sheet.group}, {sheet.semester}</p>
             {sheet.department && <p>Кафедра: {sheet.department}</p>}
             {sheet.direction && <p>Направление: {sheet.direction}</p>}
             {sheet.teachers && <p>Преподаватели: {sheet.teachers}</p>}
@@ -54,7 +54,7 @@ export function GradesheetDetail({ state }: { state: ReturnType<typeof useGrades
                             {marks.map((mark) => (
                               <div key={mark.id}>
                                 {[mark.score ?? mark.text, mark.grade, mark.date, mark.teacher]
-                                  .filter((value) => value !== null).join(' · ')}
+                                  .filter((value) => value !== null).join(', ')}
                               </div>
                             ))}
                             {marks.length === 0 && '—'}
@@ -71,7 +71,7 @@ export function GradesheetDetail({ state }: { state: ReturnType<typeof useGrades
           {removal.error && <p role="alert" className="text-danger">{removal.error.message}</p>}
           {state.confirming && (
             <ConfirmDialog title="Удалить ведомость?"
-              description={`«${sheet.discipline}», ${sheet.group}, ${sheet.semester}. Вместе с ведомостью будут удалены список студентов и оценки из этой ведомости.`}
+              description={`«${sheet.discipline}», ${sheet.group}, ${sheet.semester}. Вместе с ней удалятся список студентов и оценки.`}
               confirmLabel="Удалить" isPending={removal.isPending} onConfirm={state.confirm} onCancel={state.cancel} />
           )}
         </>

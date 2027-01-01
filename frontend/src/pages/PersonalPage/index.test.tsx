@@ -82,7 +82,7 @@ describe('PersonalPage, секция карточки ППС', () => {
 
     renderPersonalPage();
 
-    expect(await screen.findByText('Информация о преподавателе')).toBeInTheDocument();
+    expect(await screen.findByText('Карточка преподавателя')).toBeInTheDocument();
     expect(screen.getByText('доцент кафедры')).toBeInTheDocument();
   });
 
@@ -161,7 +161,7 @@ describe('PersonalPage, секция карточки ППС', () => {
     renderPersonalPage(makeProfile());
 
     expect(await screen.findByText('Личный кабинет')).toBeInTheDocument();
-    expect(screen.queryByText('Информация о преподавателе')).not.toBeInTheDocument();
+    expect(screen.queryByText('Карточка преподавателя')).not.toBeInTheDocument();
     expect(asked).toBe(false);
   });
 });
@@ -185,13 +185,13 @@ describe('PersonalPage, секция карточки ППС', () => {
 describe('PersonalPage, правка карточки ППС', () => {
   /** Секция преподавателя: кнопка «Редактировать» на странице не одна. */
   function teacherSection() {
-    return within(screen.getByText('Информация о преподавателе').closest('section')!);
+    return within(screen.getByText('Карточка преподавателя').closest('section')!);
   }
 
   async function openTeacherForm(card = makeTeacher()) {
     server.use(...myTeacherCardHandlers(card));
     renderPersonalPage();
-    await screen.findByText('Информация о преподавателе');
+    await screen.findByText('Карточка преподавателя');
 
     fireEvent.click(teacherSection().getByRole('button', { name: 'Редактировать' }));
 
@@ -410,7 +410,7 @@ describe('PersonalPage, правка профиля', () => {
     expect(screen.queryByDisplayValue('petrov@stankin.ru')).not.toBeInTheDocument();
     expect(screen.queryByDisplayValue('petrov')).not.toBeInTheDocument();
     expect(
-      screen.getByText(/Логин и почту в личном кабинете изменить нельзя/),
+      screen.getByText(/Логин и почту меняет администратор/),
     ).toBeInTheDocument();
   });
 

@@ -1,14 +1,15 @@
-import { lazy, Suspense, useState, type ChangeEvent, type ComponentProps } from 'react';
+import { Suspense, useState, type ChangeEvent, type ComponentProps } from 'react';
 import { CalendarDays } from 'lucide-react';
 
 import { cn } from '@shared/lib';
+import { preloadable } from '@shared/lib/preloadable';
 import { dateToIso, isoToDate, timeToValue, typeDate, typeTime } from '@shared/lib/typedDate';
 import { usePopup } from '@shared/lib/usePopup';
 
 import { iconButton } from './buttonClass';
 import { Input } from './Controls';
 
-const RussianCalendar = lazy(() => import('./RussianCalendar'));
+const RussianCalendar = preloadable(() => import('./RussianCalendar'));
 
 type Props = Pick<ComponentProps<'input'>, 'id' | 'name' | 'required' | 'onBlur' | 'ref' | 'aria-invalid' | 'aria-describedby' | 'aria-required'> & {
   value?: string;

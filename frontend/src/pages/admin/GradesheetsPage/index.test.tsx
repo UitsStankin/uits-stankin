@@ -20,10 +20,10 @@ function renderAt(route = ADMIN_GRADESHEETS_ROUTE) {
 }
 
 function selectWorkbook(name = 'ведомости.xlsx') {
-  fireEvent.change(screen.getByLabelText(/Книга Excel/), {
+  fireEvent.change(screen.getByLabelText(/Файл Excel/), {
     target: { files: [new File(['workbook'], name)] },
   });
-  fireEvent.click(screen.getByRole('button', { name: 'Загрузить книгу' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Загрузить файл' }));
 }
 
 describe('Ведомости', () => {
@@ -40,7 +40,7 @@ describe('Ведомости', () => {
     fireEvent.change(screen.getByLabelText('Группа'), { target: { value: 'идб-25-11' } });
     fireEvent.change(screen.getByLabelText('Семестр'), { target: { value: makeGradesheet().semester } });
     fireEvent.click(screen.getByRole('button', { name: 'Применить' }));
-    expect(await screen.findByRole('link', { name: 'Базы данных · ИДБ-25-11' }))
+    expect(await screen.findByRole('link', { name: 'Базы данных, ИДБ-25-11' }))
       .toHaveAttribute('href', adminGradesheetRoute(1));
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(2);
   });
@@ -65,11 +65,11 @@ describe('Ведомости', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('.xlsx');
     selectWorkbook();
     const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveTextContent('заменит состав студентов и оценки');
+    expect(dialog).toHaveTextContent('список студентов и оценки в ней заменятся');
     fireEvent.click(within(dialog).getByRole('button', { name: 'Импортировать' }));
     const warning = await screen.findByText('Преподаватель не найден в справочнике ППС.');
     expect(warning.closest('ul')?.parentElement).toHaveTextContent('Лист «ИДБ-25-15»');
-    expect(screen.getByRole('link', { name: 'Базы данных · ИДБ-25-15' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Базы данных, ИДБ-25-15' })).toBeInTheDocument();
   });
 
   it('показывает причину отказа сервиса разбора и позволяет повторить импорт', async () => {
@@ -83,7 +83,7 @@ describe('Ведомости', () => {
     await screen.findByText('Ведомости не найдены.');
     selectWorkbook();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Импортировать' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Сервис разбора ведомостей недоступен.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Импорт ведомостей сейчас не работает.');
     selectWorkbook();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Импортировать' }));
     expect(await screen.findByText('Импортировано ведомостей: 2')).toBeInTheDocument();

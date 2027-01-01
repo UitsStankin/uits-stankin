@@ -15,7 +15,7 @@ export function formatFullName(profile: Profile): string {
 }
 
 /**
- * Уровень доступа словами.
+ * Роли словами.
  *
  * Список, а не одна строка: в контракте это три независимых булевых поля,
  * и они сочетаются — модератор бывает преподавателем. Оригинал показывал
@@ -33,7 +33,7 @@ export function formatFullName(profile: Profile): string {
 export function describeRoles(profile: Profile): string[] {
   const roles: string[] = [];
 
-  if (profile.superuser) roles.push('Суперпользователь');
+  if (profile.superuser) roles.push('Администратор');
   if (profile.moderator) roles.push('Модератор');
   if (profile.teacher) roles.push('Преподаватель');
 

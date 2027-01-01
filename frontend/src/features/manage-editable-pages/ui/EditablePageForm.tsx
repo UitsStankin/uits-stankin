@@ -46,6 +46,7 @@ export function EditablePageForm({
         id="editable-page-title"
         isRequired
         label="Подпись раздела"
+        hint="Видна только в админке."
         error={fieldErrors.title?.message}
         registration={register('title')}
       />

@@ -1,5 +1,6 @@
-import { Suspense, lazy } from 'react';
+import { Suspense } from 'react';
 
+import { preloadable } from '@shared/lib/preloadable';
 import { FieldShell } from '@shared/ui/FormFields';
 
 import type { RichTextEditorProps } from './props';
@@ -21,7 +22,7 @@ import type { RichTextEditorProps } from './props';
  * Ленивая загрузка не портит форму: значение живёт в react-hook-form,
  * а не в компоненте, и подмена заглушки на редактор ничего не теряет.
  */
-const Editor = lazy(() => import('./Editor'));
+const Editor = preloadable(() => import('./Editor'), 'staff');
 
 /**
  * Поле rich-text: панель форматирования и область ввода.

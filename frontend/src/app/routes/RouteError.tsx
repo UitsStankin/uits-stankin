@@ -37,7 +37,7 @@ export default function RouteError() {
 }
 
 function describe(error: unknown, isStale: boolean): string {
-  if (isStale) return 'Вышла новая версия, и эту страницу нужно загрузить заново.';
+  if (isStale) return 'Обновите страницу, чтобы открыть новую версию.';
   if (import.meta.env.DEV && error instanceof Error) return error.message;
 
   return 'Обновите страницу или вернитесь на главную.';

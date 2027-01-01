@@ -48,8 +48,8 @@ function ImportReport({ report }: { report: TeacherImportReport }) {
   return (
     <section aria-label={report.dryRun ? 'Предпросмотр импорта' : 'Результат импорта'} className="grid gap-2">
       <h3 className="font-bold">{report.dryRun ? 'Предпросмотр импорта' : 'Результат импорта'}</h3>
-      <p>Всего: {report.totalRows} · Создание: {report.created} · Обновление: {report.updated} · Пропуск: {report.skipped} · Ошибки: {report.failed}</p>
-      {report.dryRun && <p>Изменения будут записаны после подтверждения импорта.</p>}
+      <p>Всего: {report.totalRows}, создание: {report.created}, обновление: {report.updated}, пропуск: {report.skipped}, ошибки: {report.failed}</p>
+      {report.dryRun && <p>Пока ничего не записано: проверьте строки и подтвердите импорт.</p>}
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead><tr><th scope="col" className="p-2">Строка</th><th scope="col" className="p-2">Преподаватель</th><th scope="col" className="p-2">Результат</th></tr></thead>

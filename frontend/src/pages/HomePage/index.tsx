@@ -1,9 +1,16 @@
-import { ArrowRight } from 'lucide-react';
+import { CalendarDays, GraduationCap, Library, Users } from 'lucide-react';
 import { Link } from 'react-router';
 import { PUBLICATIONS_ROUTE, SCHEDULE_SUMMARY_ROUTE, TEACHERS_ROUTE } from '@shared/config/routes';
 import { useHomeContent } from './model/useHomeContent';
 import { HomeBlock } from './ui/HomeBlock';
 import { HomeFeed } from './ui/HomeFeed';
+
+const QUICK_LINKS = [
+  { to: SCHEDULE_SUMMARY_ROUTE, label: 'Расписание', icon: CalendarDays },
+  { to: TEACHERS_ROUTE, label: 'Преподаватели', icon: Users },
+  { to: '/educational-activities/bachelor/edu-plans', label: 'Учебные планы', icon: GraduationCap },
+  { to: PUBLICATIONS_ROUTE, label: 'Публикации', icon: Library },
+];
 
 /**
  * Титульная страница портала. Сборка: состояние из модели, разметка
@@ -35,25 +42,30 @@ export default function HomePage() {
 
   return (
     <div className="flex w-full flex-col gap-gutter">
-      <section className="@container rounded-xl bg-primary px-[min(1.5rem,5vw)] py-7 text-white sm:p-9">
-        <h1 className="max-w-3xl text-[min(1.875rem,8.5vw)] leading-tight font-semibold">Кафедра управления и информатики в технических системах</h1>
-        <p className="mt-3">Учебные материалы, расписание и научные работы кафедры МГТУ «СТАНКИН».</p>
-        <nav aria-label="Основные разделы" className="mt-5 grid grid-cols-1 gap-2 @min-[22.5rem]:grid-cols-2 @min-[45.5rem]:grid-cols-4">
-          {[[SCHEDULE_SUMMARY_ROUTE, 'Расписание'], [TEACHERS_ROUTE, 'Преподаватели'],
-            ['/educational-activities/bachelor/edu-plans', 'Учебные планы'], [PUBLICATIONS_ROUTE, 'Публикации']].map(([to, label]) => (
-            <Link key={to} to={to} className="flex items-center justify-between gap-2 rounded bg-white px-[min(0.875rem,3vw)] py-2.5 font-medium text-primary transition-colors duration-120 hover:bg-selected">
+      <section className="@container overflow-hidden rounded-xl border border-default bg-default">
+        <div className="bg-primary px-[min(1.5rem,5vw)] py-6 text-white sm:py-9">
+          <h1 className="max-w-3xl text-[min(1.875rem,7vw)] leading-tight font-semibold">Кафедра управления и информатики в технических системах</h1>
+          <p className="mt-3">МГТУ «СТАНКИН»</p>
+        </div>
+        <nav aria-label="Основные разделы" className="grid gap-px @min-[18rem]:grid-cols-2 @min-[45.5rem]:grid-cols-4">
+          {QUICK_LINKS.map(({ to, label, icon: Icon }) => (
+            <Link
+              key={to}
+              to={to}
+              className="flex items-center gap-2.5 bg-white px-[min(1.5rem,5vw)] py-3.5 font-medium text-text-heading transition-colors duration-120 hover:bg-selected hover:text-primary focus-visible:-outline-offset-2 @min-[18rem]:flex-col @min-[18rem]:items-start @min-[28rem]:flex-row @min-[28rem]:items-center"
+            >
+              <Icon aria-hidden className="size-5 shrink-0 text-primary" />
               {label}
-              <ArrowRight aria-hidden className="size-4 shrink-0" />
             </Link>
           ))}
         </nav>
       </section>
-      <HomeBlock block={before} name="Блок над лентой" returnTo={returnTo} />
+      <HomeBlock block={before} returnTo={returnTo} />
 
       <HomeFeed postType="news" feed={news} hrefForItem={hrefForItem} />
       <HomeFeed postType="announcements" feed={announcements} hrefForItem={hrefForItem} />
 
-      <HomeBlock block={after} name="Блок под лентой" returnTo={returnTo} />
+      <HomeBlock block={after} returnTo={returnTo} />
     </div>
   );
 }

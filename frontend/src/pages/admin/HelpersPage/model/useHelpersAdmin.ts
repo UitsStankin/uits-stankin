@@ -65,7 +65,7 @@ export function useHelpersAdmin() {
   const sortInRequest = sortParam(sorting) === DEFAULT_SORT ? null : sortParam(sorting);
 
   // В адресе счёт страниц с единицы, в запросе — с нуля. Пересчёт ровно здесь.
-  const query = useQuery(helpersListQuery({ page: page - 1, sort: sortInRequest ?? undefined }));
+  const query = useQuery(helpersAdminQuery(searchParams));
 
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Helper | null>(null);
@@ -126,4 +126,13 @@ export function useHelpersAdmin() {
     },
     isDeleting,
   };
+}
+
+export function helpersAdminQuery(search: URLSearchParams) {
+  const sort = sortParam(parseSort(search.get(SORT_PARAM), SORTABLE_FIELDS, DEFAULT_SORTING));
+
+  return helpersListQuery({
+    page: parsePage(search.get(PAGE_PARAM)) - 1,
+    sort: sort === DEFAULT_SORT || sort === null ? undefined : sort,
+  });
 }

@@ -257,7 +257,7 @@ describe('RichTextEditor, ссылки', () => {
     fireEvent.change(address, { target: { value: 'tel:+74959721920' } });
     fireEvent.click(screen.getByRole('button', { name: 'Применить' }));
 
-    expect(screen.getByText(/Такой адрес не сохранится/)).toBeInTheDocument();
+    expect(screen.getByText(/Такой адрес не подойдёт/)).toBeInTheDocument();
     // Ссылка не поставлена: молча потерять `href` хуже, чем отказать.
     expect(savedHtml()).toBe('<p>Телефон</p>');
     expect(address).toHaveAttribute('aria-invalid', 'true');

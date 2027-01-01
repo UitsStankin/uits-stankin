@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
 import { cn } from '@shared/lib';
+import { usePrefetch } from '@shared/lib/prefetch';
+import { useMediaQuery } from '@shared/lib/useMediaQuery';
 
 import { pageRange } from './pageRange';
 
@@ -33,45 +35,41 @@ interface PaginationProps {
  * и публикации (FRONTEND_BACKLOG, блок 2).
  */
 export default function Pagination({ page, totalPages, buildHref, linkState, className }: PaginationProps) {
+  const isWide = useMediaQuery('(min-width: 576px)');
+  usePrefetch(page < totalPages ? [buildHref(page + 1)] : []);
+
   // Одна страница — это не «пагинатор из одной кнопки», а его отсутствие.
   if (totalPages <= 1) return null;
 
   return (
-    <nav aria-label="Постраничная навигация" className={cn('flex', className)}>
-      <ul className="flex flex-wrap items-center gap-1">
+    <nav
+      aria-label="Постраничная навигация"
+      className={cn('flex justify-center sm:justify-start', className)}
+    >
+      <ul className="flex divide-x divide-default overflow-hidden rounded-lg border border-default bg-white">
         <li>
           <Arrow
             href={buildHref(page - 1)}
             state={linkState}
             disabled={page <= 1}
             label="Предыдущая страница"
-            icon={<ChevronLeft size={16} aria-hidden />}
+            icon={<ChevronLeft size={18} aria-hidden />}
           />
         </li>
 
-        <li>
-          <Arrow
-            href={buildHref(page + 1)}
-            state={linkState}
-            disabled={page >= totalPages}
-            label="Следующая страница"
-            icon={<ChevronRight size={16} aria-hidden />}
-          />
-        </li>
-
-        {pageRange(page, totalPages).map((slot, index) =>
+        {pageRange(page, totalPages, isWide ? 1 : 0).map((slot, index) =>
           slot === 'gap' ? (
             // Многоточие не интерактивно и ничего не сообщает диктору —
             // счёт страниц он уже услышал в номерах вокруг.
             // Ключом может быть только позиция: у пропуска нет своего
             // значения, а порядок слотов детерминирован номером страницы.
-            <li key={`gap-${index}`} aria-hidden className="px-2 text-text-muted">
+            <li key={`gap-${index}`} aria-hidden className={cn(slotClass, 'text-text-muted')}>
               …
             </li>
           ) : (
             <li key={slot}>
               {slot === page ? (
-                <span aria-current="page" className={cn(slotClass, 'bg-selected text-primary')}>
+                <span aria-current="page" className={cn(slotClass, 'bg-primary text-white')}>
                   {slot}
                 </span>
               ) : (
@@ -79,7 +77,7 @@ export default function Pagination({ page, totalPages, buildHref, linkState, cla
                   to={buildHref(slot)}
                   state={linkState}
                   aria-label={`Страница ${slot}`}
-                  className={cn(slotClass, 'hover:bg-track')}
+                  className={cn(slotClass, 'hover:bg-gray-200')}
                 >
                   {slot}
                 </Link>
@@ -87,13 +85,23 @@ export default function Pagination({ page, totalPages, buildHref, linkState, cla
             </li>
           ),
         )}
+
+        <li>
+          <Arrow
+            href={buildHref(page + 1)}
+            state={linkState}
+            disabled={page >= totalPages}
+            label="Следующая страница"
+            icon={<ChevronRight size={18} aria-hidden />}
+          />
+        </li>
       </ul>
     </nav>
   );
 }
 
 const slotClass =
-  'flex h-10 min-w-10 items-center justify-center rounded px-2.5 text-base font-medium text-text-heading transition-colors duration-120';
+  'flex h-10 min-w-10 items-center justify-center px-2 text-base font-medium text-text-heading transition-colors duration-120 focus-visible:-outline-offset-2';
 
 /**
  * Стрелка «туда-сюда». На краю списка это `span`, а не ссылка
@@ -115,7 +123,7 @@ function Arrow({
 }) {
   if (disabled) {
     return (
-      <span aria-hidden className={cn(slotClass, 'opacity-35')}>
+      <span aria-hidden className={cn(slotClass, 'text-gray-400')}>
         {icon}
       </span>
     );
@@ -126,7 +134,7 @@ function Arrow({
       to={href}
       state={state}
       aria-label={label}
-      className={cn(slotClass, 'hover:bg-track')}
+      className={cn(slotClass, 'hover:bg-gray-200')}
     >
       {icon}
     </Link>

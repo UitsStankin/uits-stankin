@@ -41,7 +41,7 @@ describe('Задачи кафедры', () => {
 
     fireEvent.change(personal, { target: { value: 'DONE' } });
     await waitFor(() => expect(screen.getByLabelText('Общий статус')).toHaveValue('DONE'));
-    expect(screen.getByText('Исполнители · 1/1 выполнено')).toBeInTheDocument();
+    expect(screen.getByText('Выполнили 1 из 1')).toBeInTheDocument();
   });
 
   it('модератор назначает сотрудника из общего справочника и архивирует задачу', async () => {
@@ -54,7 +54,7 @@ describe('Задачи кафедры', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Сохранить задачу' }));
 
     expect(await screen.findByRole('heading', { name: 'Подготовить отчёт' })).toBeInTheDocument();
-    expect(screen.getByText('Исполнители · 0/1 выполнено')).toBeInTheDocument();
+    expect(screen.getByText('Выполнили 0 из 1')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Общий статус'), { target: { value: 'ARCHIVED' } });
     await screen.findByText('Задачи не найдены');
 

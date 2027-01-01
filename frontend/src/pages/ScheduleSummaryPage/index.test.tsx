@@ -246,7 +246,7 @@ describe("ScheduleSummaryPage (F-57)", () => {
     const wednesday = screen.getByRole("region", { name: "Среда, 18 марта" });
     expect(wednesday).toHaveAttribute("aria-current", "date");
     expect(
-      within(wednesday).getByText(/ИДБ-23-01, подгруппа А · ауд\. 302/),
+      within(wednesday).getByText(/ИДБ-23-01, подгруппа А, ауд\. 302/),
     ).toBeInTheDocument();
     expect(
       within(

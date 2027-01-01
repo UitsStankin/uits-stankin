@@ -66,7 +66,7 @@ describe('массовый импорт преподавателей', () => {
     renderWithProviders(<ImportTeachersDialog onClose={() => undefined} />);
     choose();
     fireEvent.click(screen.getByRole('button', { name: 'Проверить файл' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Сервис разбора файлов временно недоступен.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Импорт сейчас не работает.');
     expect(screen.queryByRole('button', { name: 'Подтвердить импорт' })).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Проверить файл' }));

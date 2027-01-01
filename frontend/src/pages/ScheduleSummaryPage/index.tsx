@@ -108,10 +108,7 @@ export default function ScheduleSummaryPage() {
       )}
 
       {isEmpty && (
-        <StatusBlock
-          title="Сводное расписание пока не загружено"
-          description="Оно появится здесь, как только расписания преподавателей загрузят."
-        />
+        <StatusBlock title="Сводное расписание пока не загружено" />
       )}
 
       {/* Ссылка с преподавателем, которого нет: опечатка, архив или
@@ -119,7 +116,7 @@ export default function ScheduleSummaryPage() {
       {isSelectionUnknown && (
         <StatusBlock
           title="Расписание выбранных преподавателей не найдено"
-          description="Возможно, оно ещё не загружено. Можно посмотреть расписание всех."
+          description="Возможно, его ещё не загрузили."
           action={
             <Button onClick={clearTeachers}>Показать всех</Button>
           }

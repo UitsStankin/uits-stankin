@@ -84,10 +84,7 @@ export default function SubjectsPage() {
       )}
 
       {isEmpty && (
-        <StatusBlock
-          title="Дисциплин пока нет"
-          description="Добавьте первую — она появится в форме карточки преподавателя."
-        />
+        <StatusBlock title="Дисциплин пока нет" />
       )}
 
       {/* Страница за пределами данных — не ошибка: контракт отвечает на неё
@@ -129,7 +126,7 @@ export default function SubjectsPage() {
       {deleting && (
         <ConfirmDialog
           title="Удалить дисциплину?"
-          description={`Дисциплина «${deleting.name}» будет удалена. Если она назначена преподавателям, сервер откажет — сначала снимите её с карточек.`}
+          description={`Дисциплина «${deleting.name}» будет удалена. Если она указана у преподавателей, сначала уберите её из их карточек.`}
           confirmLabel="Удалить"
           onConfirm={confirmDelete}
           onCancel={cancelDelete}

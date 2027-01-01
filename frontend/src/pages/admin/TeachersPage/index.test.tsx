@@ -292,7 +292,7 @@ describe('AdminTeachersPage, удаление', () => {
     expect(
       dialog.getByText(/Достижения, записи аспирантуры и ведомости останутся/),
     ).toBeInTheDocument();
-    expect(dialog.getByText(/Учётная запись.*продолжит работать/)).toBeInTheDocument();
+    expect(dialog.getByText(/Привязанная учётная запись продолжит работать/)).toBeInTheDocument();
   });
 
   /**
@@ -585,7 +585,7 @@ describe('AdminTeachersPage, архив', () => {
     expect(
       dialog.getByText(/Если к карточке привязана учётная запись, она будет заблокирована/),
     ).toBeInTheDocument();
-    expect(dialog.getByText(/Возврат из архива доступ не вернёт/)).toBeInTheDocument();
+    expect(dialog.getByText(/После возврата из архива вход останется закрыт/)).toBeInTheDocument();
     fireEvent.click(dialog.getByRole('button', { name: 'Отмена' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

@@ -230,7 +230,7 @@ export function useTeacherAdminForm(card: Teacher | null, onSaved: () => void) {
     /** Отказ сохранения поверх несостоявшейся загрузки — как у фото. */
     subjectsError:
       fieldErrors.subjectIds ??
-      (subjectsQuery.isError ? 'Не удалось загрузить словарь дисциплин' : null),
+      (subjectsQuery.isError ? 'Не удалось загрузить список дисциплин' : null),
 
     accounts: accountsQuery.data?.content ?? [],
     userId,
@@ -241,7 +241,7 @@ export function useTeacherAdminForm(card: Teacher | null, onSaved: () => void) {
     isLoadingAccounts: accountsQuery.isLoading,
     accountsError:
       fieldErrors.userId ??
-      (accountsQuery.isError ? 'Не удалось загрузить справочник учётных записей' : null),
+      (accountsQuery.isError ? 'Не удалось загрузить список учётных записей' : null),
     /**
      * Не удалось загрузить учётные записи — отдельным признаком, а не по тексту ошибки:
      * от него зависит, заперт ли выбор, а место под сообщением может

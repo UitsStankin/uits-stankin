@@ -1,14 +1,14 @@
 import EditLink from '@shared/ui/EditLink';
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
+
+import { preloadable } from '@shared/lib/preloadable';
 
 import type { HomeBlockState } from '../model/useHomeContent';
 
-const Markdown = lazy(() => import('@shared/ui/Markdown'));
+const Markdown = preloadable(() => import('@shared/ui/Markdown'));
 
 interface HomeBlockProps {
   block: HomeBlockState;
-  /** Как назвать блок модератору, когда он пуст: «Блок над лентой». */
-  name: string;
   /** Куда форме блока вернуться после сохранения. */
   returnTo: string;
 }
@@ -25,18 +25,14 @@ interface HomeBlockProps {
  * незачем; у страницы, в отличие от раздела из F-23, собственного адреса
  * у блока нет, и пустое место здесь честнее подписи.
  *
- * **Модератору** пустой блок показан пунктирной рамкой со ссылкой
- * «Заполнить» (F-52): иначе на чистой базе, где пусты оба блока, с главной
- * было бы нечем попасть в их правку, а само существование блоков — неочевидно.
- * Рамка, а не белая карточка: она не притворяется содержимым и не выглядит
- * так, как увидит её посетитель.
+ * Заполняется пустой блок из админки, раздел «Разделы сайта».
  *
  * Карточка та же, что у статьи новости (`panel`, те же
  * отступы): фон портала серый, и текст, положенный прямо на него,
  * выглядел бы потерянным куском вёрстки.
  */
-export function HomeBlock({ block, name, returnTo }: HomeBlockProps) {
-  const { text, isEmpty, editHref } = block;
+export function HomeBlock({ block, returnTo }: HomeBlockProps) {
+  const { text, editHref } = block;
 
   if (text !== null) {
     return (
@@ -57,18 +53,6 @@ export function HomeBlock({ block, name, returnTo }: HomeBlockProps) {
           </Suspense>
         </section>
       </>
-    );
-  }
-
-  if (isEmpty && editHref) {
-    return (
-      <section className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded border border-dashed border-gray-300 px-6 py-4 text-base text-text-muted">
-        <p>{name} не заполнен — посетители его не видят.</p>
-
-        <EditLink to={editHref} returnTo={returnTo}>
-          Заполнить
-        </EditLink>
-      </section>
     );
   }
 

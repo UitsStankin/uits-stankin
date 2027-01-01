@@ -85,8 +85,6 @@ export function EventForm({
         registration={register('allDay')}
       />
 
-      {!allDay && <p className="text-sm text-text-default">Укажите время по Москве.</p>}
-
       <div className="grid gap-5 sm:grid-cols-2">
         <Controller control={control} name="startDate" render={({ field }) => (
           <FieldShell id="event-start-date" isRequired label="Дата начала" error={fieldErrors.startDate?.message}>
@@ -141,7 +139,7 @@ export function EventForm({
           />
           {replacedColor && (
             <p id={hintId(colorId)} className="text-sm text-text-muted">
-              {`Сохранённый цвет «${replacedColor}» записан не по формату — показан цвет по умолчанию, он и сохранится, если не выбрать другой.`}
+              {`Прежний цвет «${replacedColor}» не распознан. Если не выбрать другой, сохранится цвет по умолчанию.`}
             </p>
           )}
         </FieldShell>

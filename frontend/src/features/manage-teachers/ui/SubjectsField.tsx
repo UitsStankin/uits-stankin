@@ -46,14 +46,14 @@ export function SubjectsField({
 
   return (
     <FieldShell id={id} label="Дисциплины" error={error ?? undefined} labelAsText>
-      {isLoading && <p className="text-base text-text-muted">Загружаем словарь дисциплин…</p>}
+      {isLoading && <p className="text-base text-text-muted">Загружаем список дисциплин…</p>}
 
       {/* Словарь пуст — это не сбой формы, а состояние кафедры: дисциплины
           заводятся своим разделом админки, и отправлять туда полезнее,
           чем показывать пустую рамку. */}
       {!isLoading && error === null && subjects.length === 0 && (
         <p className="text-base text-text-muted">
-          Словарь дисциплин пуст. Заполните его в разделе «Дисциплины» — здесь появятся флажки.
+          Дисциплин пока нет. Добавьте их в разделе «Дисциплины».
         </p>
       )}
 

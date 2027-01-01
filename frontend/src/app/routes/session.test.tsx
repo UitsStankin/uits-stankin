@@ -157,7 +157,7 @@ describe('закрытая страница', () => {
     fireEvent.change(screen.getByLabelText('Имя'), { target: { value: 'Павел' } });
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
 
-    expect(await screen.findByRole('dialog', { name: 'Сессия закончилась' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Сеанс закончился' })).toBeInTheDocument();
     expect(screen.getByLabelText('Имя')).toHaveValue('Павел');
 
     isExpired = false;

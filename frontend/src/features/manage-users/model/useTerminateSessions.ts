@@ -18,13 +18,13 @@ export function useTerminateSessions(onDone: () => void) {
     mutationFn: (user: AdminUser) => terminateSessions(user.id),
 
     onSuccess: (_result, user) => {
-      toast.success(`Сессии учётной записи «${user.username}» завершены`);
+      toast.success(`Сеансы учётной записи «${user.username}» завершены`);
       onDone();
     },
 
     onError: (error) => {
       toast.error(
-        isApiError(error) ? error.message : 'Не удалось завершить сессии. Попробуйте ещё раз.',
+        isApiError(error) ? error.message : 'Не удалось завершить сеансы. Попробуйте ещё раз.',
       );
       onDone();
     },

@@ -72,15 +72,7 @@ export function useUsersAdmin() {
 
   const sortInRequest = sortParam(sorting) === DEFAULT_SORT ? null : sortParam(sorting);
 
-  const query = useQuery(
-    usersListQuery({
-      page: page - 1,
-      sort: sortInRequest ?? undefined,
-      q: q === '' ? undefined : q,
-      role: role ?? undefined,
-      active: active === null ? undefined : active === 'true',
-    }),
-  );
+  const query = useQuery(usersAdminQuery(searchParams));
 
   const [editing, setEditing] = useState<Editing>(null);
   const [resetting, setResetting] = useState<AdminUser | null>(null);
@@ -190,4 +182,17 @@ function parseRole(raw: string | null): UserRole | null {
 
 function parseActive(raw: string | null): ActiveFilter | null {
   return raw === 'true' || raw === 'false' ? raw : null;
+}
+
+export function usersAdminQuery(search: URLSearchParams) {
+  const sort = sortParam(parseSort(search.get(SORT_PARAM), SORTABLE_FIELDS, DEFAULT_SORTING));
+  const active = parseActive(search.get(ACTIVE_PARAM));
+
+  return usersListQuery({
+    page: parsePage(search.get(PAGE_PARAM)) - 1,
+    sort: sort === DEFAULT_SORT || sort === null ? undefined : sort,
+    q: parseSearch(search.get(SEARCH_PARAM)) || undefined,
+    role: parseRole(search.get(ROLE_PARAM)) ?? undefined,
+    active: active === null ? undefined : active === 'true',
+  });
 }

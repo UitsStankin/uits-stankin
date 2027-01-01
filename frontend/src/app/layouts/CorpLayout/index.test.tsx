@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -6,6 +6,7 @@ import { clearSession } from '@shared/api';
 import { makeProfile } from '@shared/api/mocks';
 import { CALENDAR_ROUTE, PERSONAL_ROUTE } from '@shared/config/routes';
 import type { Profile } from '@shared/types';
+import { openPopup } from '@/test/popup';
 import { renderWithProviders } from '@/test/render';
 import { signInAs } from '@/test/session';
 
@@ -57,5 +58,19 @@ describe('CorpLayout', () => {
     expect(screen.getByRole('link', { name: 'Полезные ссылки' })).toHaveAttribute('href', '/corp/links');
     expect(screen.getByRole('link', { name: 'Задачи кафедры' })).toHaveAttribute('href', '/corp/tasks');
     expect(screen.queryByRole('link', { name: 'Календарь событий' })).not.toBeInTheDocument();
+  });
+
+  it('на узком экране те же разделы стоят в раскрывающемся списке', () => {
+    renderCorp(makeProfile({ teacher: true }));
+    const trigger = screen.getByRole('button', { name: 'Личный кабинет' });
+    openPopup(trigger);
+
+    const popup = document.getElementById(trigger.getAttribute('popovertarget') ?? '')!;
+    expect(within(popup).getAllByRole('link', { hidden: true }).map((link) => link.textContent)).toEqual([
+      'Личный кабинет',
+      'Полезные ссылки',
+      'Задачи кафедры',
+      'Календарь событий',
+    ]);
   });
 });

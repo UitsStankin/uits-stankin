@@ -118,13 +118,7 @@ export function useTeachersAdmin() {
   const sortInRequest = sortParam(sorting) === DEFAULT_SORT ? null : sortParam(sorting);
 
   // В адресе счёт страниц с единицы, в запросе — с нуля. Пересчёт ровно здесь.
-  const query = useQuery(
-    adminTeachersListQuery({
-      page: page - 1,
-      sort: sortInRequest ?? undefined,
-      archived: ARCHIVE_REQUEST_VALUE[view],
-    }),
-  );
+  const query = useQuery(teachersAdminQuery(searchParams));
 
   const [deleting, setDeleting] = useState<TeacherListItem | null>(null);
   const [archiving, setArchiving] = useState<TeacherListItem | null>(null);
@@ -227,4 +221,14 @@ export function useTeachersAdmin() {
     },
     unarchive,
   };
+}
+
+export function teachersAdminQuery(search: URLSearchParams) {
+  const sort = sortParam(parseSort(search.get(SORT_PARAM), SORTABLE_FIELDS, DEFAULT_SORTING));
+
+  return adminTeachersListQuery({
+    page: parsePage(search.get(PAGE_PARAM)) - 1,
+    sort: sort === DEFAULT_SORT || sort === null ? undefined : sort,
+    archived: ARCHIVE_REQUEST_VALUE[parseArchiveView(search.get(ARCHIVE_PARAM))],
+  });
 }

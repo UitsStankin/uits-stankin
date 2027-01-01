@@ -4,6 +4,8 @@
 @plugin "@tailwindcss/forms";
 @plugin "@tailwindcss/typography";
 
+@custom-variant cards (@container (width < 36rem));
+
 @theme {
   --color-gray-100: #f3f3f4;
   --color-gray-200: #ececef;
@@ -109,9 +111,14 @@
   --z-index-tooltip: 1070;
   --z-index-toast: 1090;
 
+  --animate-pulse: fade-in 0.15s 0.1s both, pulse 2s cubic-bezier(0.4, 0, 0.6, 1) 0.25s infinite;
   --animate-fade-in: fade-in 0.3s ease-out;
   --animate-fade-in-up: fade-in-up 0.3s ease-out;
   --animate-slide-in-right: slide-in-right 0.3s ease-out;
+
+  @keyframes pulse {
+    50% { opacity: 0.5; }
+  }
 
   @keyframes fade-in {
     from { opacity: 0; }
@@ -258,4 +265,9 @@
 
     .select option::checkmark { color: var(--color-primary); }
   }
+}
+
+/* Поле мельче 16 пикселей iOS приближает при нажатии. */
+@media (pointer: coarse) {
+  input, select, textarea, [contenteditable="true"] { font-size: max(1rem, 16px); }
 }

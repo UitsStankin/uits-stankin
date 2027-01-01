@@ -25,12 +25,12 @@ export default function Header({ className, variant = 'portal' }: HeaderProps) {
         className,
       )}
     >
-      <div className="mx-auto flex h-full max-w-7xl items-center gap-[6px] sm:gap-[16px]">
+      <div className="mx-auto flex h-full max-w-7xl items-center gap-[10px] sm:gap-[16px]">
         {variant === 'portal' && (
           <BurgerButton isNavOpen={isMobileNavOpen} onClick={openMobileNav} />
         )}
-        <UniversityLogo />
-        <Logo className="shrink-0 border-l border-gray-300 pl-[7px] sm:pl-4" emblemClassName={LOGO_HEIGHT} />
+        <Logo className="min-h-[44px] shrink-0" emblemClassName={LOGO_HEIGHT} />
+        <UniversityLogo className="border-l border-gray-300 pl-[10px] sm:pl-4" />
         <ReadingSettings />
         {variant === 'portal' && <AccountMenu />}
       </div>

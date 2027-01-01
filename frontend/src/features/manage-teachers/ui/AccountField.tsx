@@ -72,7 +72,7 @@ export function AccountField({
   const options: PickerOption<number | null>[] = [
     { value: null, label: emptyLabel(isLoading, hasFailed) },
     ...(isOutsideDirectory
-      ? [{ value, label: `Учётная запись № ${String(value)} — нет в справочнике` }]
+      ? [{ value, label: `Учётная запись № ${String(value)} (нет в списке)` }]
       : []),
     ...accounts.map((account) => ({ value: account.id, label: accountName(account) })),
   ];
@@ -97,15 +97,14 @@ export function AccountField({
       )}
 
       <p className="text-sm text-text-muted">
-        Привязанная учётная запись даёт преподавателю доступ к карточке из личного кабинета.
-        К каждой учётной записи можно привязать одну карточку.
+        Преподаватель сможет править карточку в личном кабинете. К одной учётной записи привязывается только одна карточка.
       </p>
     </FieldShell>
   );
 }
 
 function emptyLabel(isLoading: boolean, hasFailed: boolean): string {
-  if (isLoading) return 'Загружаем справочник…';
+  if (isLoading) return 'Загружаем список…';
   if (hasFailed) return 'Не удалось загрузить учётные записи';
 
   return 'Без учётной записи';

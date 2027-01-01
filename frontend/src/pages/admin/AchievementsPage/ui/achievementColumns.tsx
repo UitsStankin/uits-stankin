@@ -47,7 +47,7 @@ export function achievementColumns({
     }),
 
     column.accessor('display', {
-      meta: { width: 9.5 },
+      meta: { width: 9.5, phone: 'plain' },
       header: 'Состояние',
       enableSorting: false,
       cell: ({ getValue }) => <PublicationStatus display={getValue()} publishedLabel="Опубликовано" />,

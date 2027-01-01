@@ -111,7 +111,7 @@ export function PublicationForm({ item, draft, state, onCancel }: {
       {item && confirmDelete && (
         <ConfirmDialog
           title="Удалить публикацию?"
-          description={mutationMessage(remove.error) ?? `Публикация «${item.name}» будет удалена. Восстановить её нельзя.`}
+          description={mutationMessage(remove.error) ?? `Публикация «${item.name}» будет удалена навсегда.`}
           confirmLabel="Удалить"
           isPending={remove.isPending}
           onConfirm={() => remove.mutate(item.id)}

@@ -49,9 +49,7 @@ export function useSubjectsAdmin() {
   const sorting = parseSort(searchParams.get(SORT_PARAM), SORTABLE_FIELDS, DEFAULT_SORTING);
 
   // В адресе счёт страниц с единицы, в запросе — с нуля. Пересчёт ровно здесь.
-  const query = useQuery(
-    subjectsListQuery({ page: page - 1, sort: sortParam(sorting) ?? undefined }),
-  );
+  const query = useQuery(subjectsAdminQuery(searchParams));
 
   const [editing, setEditing] = useState<Editing>(null);
   const [deleting, setDeleting] = useState<Subject | null>(null);
@@ -117,4 +115,11 @@ export function useSubjectsAdmin() {
     },
     isDeleting,
   };
+}
+
+export function subjectsAdminQuery(search: URLSearchParams) {
+  return subjectsListQuery({
+    page: parsePage(search.get(PAGE_PARAM)) - 1,
+    sort: sortParam(parseSort(search.get(SORT_PARAM), SORTABLE_FIELDS, DEFAULT_SORTING)) ?? undefined,
+  });
 }
