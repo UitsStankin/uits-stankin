@@ -5,7 +5,7 @@ import { PageHeading } from '@shared/ui/PageHeading';
 
 export default function NotFoundPage() {
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-gutter">
+    <div className="flex w-full flex-col gap-gutter">
       <PageHeading>Страница не найдена</PageHeading>
       <StatusBlock
         title="Такой страницы нет"

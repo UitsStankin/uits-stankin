@@ -31,7 +31,7 @@ export function Catalog({ state, canEdit, manage }: {
   }
 
   return (
-    <PublicationsLayout isWide>
+    <PublicationsLayout>
       {manage && <CatalogLink />}
       <PageHeading>{manage ? 'Управление публикациями' : 'Научные публикации'}</PageHeading>
       {canEdit && (

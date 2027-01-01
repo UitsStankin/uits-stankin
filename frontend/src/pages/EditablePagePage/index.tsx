@@ -33,7 +33,7 @@ interface EditablePagePageProps {
  */
 export default function EditablePagePage({ slug, heading }: EditablePagePageProps) {
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-gutter">
+    <div className="flex w-full flex-col gap-gutter">
       <PageHeading>{heading}</PageHeading>
 
       <EditableSection slug={slug} />

@@ -17,7 +17,7 @@ export default function RouteError() {
   const isStale = isStaleChunkError(error);
 
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-gutter">
+    <div className="flex w-full flex-col gap-gutter">
       <StatusBlock
         tone={isStale ? undefined : 'danger'}
         title={isStale ? 'Портал обновился' : 'Страница не открылась'}
