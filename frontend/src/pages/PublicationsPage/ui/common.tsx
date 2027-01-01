@@ -12,7 +12,7 @@ import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
 import { mutationMessage } from '../lib/mutationMessage';
 
 export const linkClass = 'text-primary hover:underline';
-export const panelClass = 'rounded bg-white p-gutter-sm shadow-sm sm:p-gutter';
+export const panelClass = 'panel p-gutter-sm sm:p-gutter';
 
 export function PublicationsLayout({ children }: { children: ReactNode }) {
   return <div className="flex w-full flex-col gap-gutter">{children}</div>;

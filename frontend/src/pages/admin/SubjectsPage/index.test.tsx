@@ -7,6 +7,7 @@ import { problemResponse, subjectHandlers, subjectsFixture } from '@shared/api/m
 import { server } from '@shared/api/mocks/server';
 import { useToastStore } from '@shared/store';
 import ToastViewport from '@shared/ui/Toast';
+import { clickMenuItem } from '@/test/popup';
 import { renderWithProviders } from '@/test/render';
 
 import SubjectsPage from './index';
@@ -270,11 +271,7 @@ describe('SubjectsPage, удаление', () => {
   it('спрашивает подтверждение и удаляет', async () => {
     renderSubjects();
 
-    fireEvent.click(
-      within(await screen.findByRole('table')).getByRole('button', {
-        name: 'Удалить дисциплину «Базы данных»',
-      }),
-    );
+    await clickMenuItem('Удалить дисциплину «Базы данных»');
 
     const dialog = screen.getByRole('dialog', { name: 'Удалить дисциплину?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Удалить' }));
@@ -288,11 +285,7 @@ describe('SubjectsPage, удаление', () => {
   it('ничего не удаляет по «Отмене»', async () => {
     renderSubjects();
 
-    fireEvent.click(
-      within(await screen.findByRole('table')).getByRole('button', {
-        name: 'Удалить дисциплину «Базы данных»',
-      }),
-    );
+    await clickMenuItem('Удалить дисциплину «Базы данных»');
     fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -317,11 +310,7 @@ describe('SubjectsPage, удаление', () => {
 
     renderSubjects();
 
-    fireEvent.click(
-      within(await screen.findByRole('table')).getByRole('button', {
-        name: 'Удалить дисциплину «Базы данных»',
-      }),
-    );
+    await clickMenuItem('Удалить дисциплину «Базы данных»');
     fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
 
     expect(

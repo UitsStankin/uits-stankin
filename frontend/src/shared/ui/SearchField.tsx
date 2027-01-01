@@ -3,6 +3,8 @@ import { Search, X } from 'lucide-react';
 
 import { cn } from '@shared/lib';
 
+import { iconButton } from './buttonClass';
+
 interface SearchFieldProps {
   id: string;
   /** Имя поля для диктора. Видимой подписи нет — разбор ниже. */
@@ -76,9 +78,7 @@ export function SearchField({
           placeholder={placeholder}
           className={cn(
             // pr-10 держит место под свою кнопку очистки, pl-9 — под лупу.
-            'w-full rounded border border-gray-300 bg-white py-2 pr-10 pl-9',
-            'text-base text-text-default transition-colors placeholder:text-text-muted',
-            'focus:border-primary focus:ring-0',
+            'pr-10 pl-9',
             // Родные украшения поля поиска в WebKit: крестик очистки
             // и «лупа» слева. Оба дублируют то, что уже нарисовано рядом.
             '[&::-webkit-search-cancel-button]:appearance-none',
@@ -91,7 +91,7 @@ export function SearchField({
             type="button"
             onClick={onClear}
             aria-label="Очистить поиск"
-            className="absolute top-1/2 right-2 -translate-y-1/2 rounded p-1.5 text-text-muted transition-colors hover:text-text-default"
+            className={cn(iconButton, 'absolute top-1/2 right-1 -translate-y-1/2')}
           >
             <X size={16} aria-hidden />
           </button>

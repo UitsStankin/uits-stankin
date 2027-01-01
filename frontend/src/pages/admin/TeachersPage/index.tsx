@@ -9,6 +9,8 @@ import DataTable from '@shared/ui/DataTable';
 import Pagination from '@shared/ui/Pagination';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { Button } from '@shared/ui/Button';
+import { primaryButton } from '@shared/ui/buttonClass';
 import { PageHeading } from '@shared/ui/PageHeading';
 
 import { type ArchiveView, useTeachersAdmin } from './model/useTeachersAdmin';
@@ -90,14 +92,12 @@ export default function TeachersPage() {
         <PageHeading>Преподаватели</PageHeading>
 
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={openImport} className="rounded border px-4 py-2 font-bold">
-            Импорт из файла
-          </button>
+          <Button onClick={openImport}>Импорт из файла</Button>
           {/* Ссылка, а не кнопка: заведение новой карточки — это переход
               на свой адрес, и открыть его в новой вкладке должно быть можно. */}
           <Link
             to={adminTeacherRoute('new')}
-            className="flex items-center gap-2 rounded bg-primary px-4 py-2 text-base font-bold text-white transition-colors hover:bg-primary/90"
+            className={primaryButton}
           >
             <Plus aria-hidden="true" className="size-4" />
             Добавить

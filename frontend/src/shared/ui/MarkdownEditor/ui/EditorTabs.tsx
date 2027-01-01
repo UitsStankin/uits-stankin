@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from 'react';
 
-import { cn } from '@shared/lib';
+import { segmentItem, segmentTrack } from '@shared/ui/segmentClass';
 
 import { panelId, tabId, type EditorTab } from '../lib/tabIds';
 
@@ -26,7 +26,7 @@ export function EditorTabs({ fieldId, fieldLabel, tab, onSelect, onKeyDown }: Ed
       role="tablist"
       aria-label={`Вид: ${fieldLabel}`}
       onKeyDown={onKeyDown}
-      className="flex gap-1"
+      className={segmentTrack}
     >
       {TABS.map(({ value, label }) => (
         <button
@@ -39,13 +39,8 @@ export function EditorTabs({ fieldId, fieldLabel, tab, onSelect, onKeyDown }: Ed
           aria-controls={panelId(fieldId, value)}
           tabIndex={tab === value ? 0 : -1}
           onClick={() => onSelect(value)}
-          className={cn(
-            'rounded px-3 py-1 text-sm font-bold transition-colors',
-            'focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
-            tab === value
-              ? 'bg-white text-text-heading shadow-sm'
-              : 'text-text-muted hover:text-text-heading',
-          )}
+          data-text={label}
+          className={segmentItem(tab === value)}
         >
           {label}
         </button>

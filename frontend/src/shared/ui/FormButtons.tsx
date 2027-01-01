@@ -1,6 +1,4 @@
-import { LoaderCircle } from 'lucide-react';
-
-import { cn } from '@shared/lib';
+import { Button } from './Button';
 
 interface FormButtonsProps {
   submitLabel?: string;
@@ -30,31 +28,13 @@ export function FormButtons({
       <FormError message={error} />
 
       <div className="flex flex-wrap gap-3">
-        <button
-          type="submit"
-          disabled={isPending}
-          className={cn(
-            'flex items-center justify-center gap-2 rounded bg-primary px-4 py-2.5',
-            'text-base font-bold text-white transition',
-            'hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
-          {isPending && <LoaderCircle size={18} className="animate-spin" aria-hidden />}
-          {isPending ? pendingLabel : submitLabel}
-        </button>
+        <Button type="submit" variant="primary" isPending={isPending} pendingLabel={pendingLabel}>
+          {submitLabel}
+        </Button>
 
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isPending}
-          className={cn(
-            'rounded border border-default px-4 py-2.5 text-base font-bold text-text-heading',
-            'transition hover:border-primary hover:text-primary',
-            'disabled:cursor-not-allowed disabled:opacity-60',
-          )}
-        >
+        <Button onClick={onCancel} disabled={isPending}>
           Отмена
-        </button>
+        </Button>
       </div>
     </div>
   );

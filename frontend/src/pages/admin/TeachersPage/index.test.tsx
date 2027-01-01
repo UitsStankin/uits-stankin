@@ -7,6 +7,7 @@ import { makeTeacher, problemResponse, teacherHandlers } from '@shared/api/mocks
 import { server } from '@shared/api/mocks/server';
 import { useToastStore } from '@shared/store';
 import ToastViewport from '@shared/ui/Toast';
+import { clickMenuItem, openPopup } from '@/test/popup';
 import { renderWithProviders } from '@/test/render';
 
 import AdminTeachersPage from './index';
@@ -257,11 +258,7 @@ describe('AdminTeachersPage, удаление', () => {
     renderTeachers();
 
     await screen.findByRole('cell', { name: 'Абрамов Никита Сергеевич' });
-    fireEvent.click(
-      rowOf('Абрамов Никита Сергеевич').getByRole('button', {
-        name: 'Удалить карточку «Абрамов Никита Сергеевич»',
-      }),
-    );
+    await clickMenuItem('Удалить карточку «Абрамов Никита Сергеевич»');
 
     const dialog = within(screen.getByRole('dialog', { name: 'Удалить карточку преподавателя?' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Удалить' }));
@@ -287,11 +284,7 @@ describe('AdminTeachersPage, удаление', () => {
     renderTeachers();
 
     await screen.findByRole('cell', { name: 'Абрамов Никита Сергеевич' });
-    fireEvent.click(
-      rowOf('Абрамов Никита Сергеевич').getByRole('button', {
-        name: 'Удалить карточку «Абрамов Никита Сергеевич»',
-      }),
-    );
+    await clickMenuItem('Удалить карточку «Абрамов Никита Сергеевич»');
 
     const dialog = within(screen.getByRole('dialog', { name: 'Удалить карточку преподавателя?' }));
 
@@ -316,11 +309,7 @@ describe('AdminTeachersPage, удаление', () => {
     renderTeachers();
 
     await screen.findByRole('cell', { name: 'Абрамов Никита Сергеевич' });
-    fireEvent.click(
-      rowOf('Абрамов Никита Сергеевич').getByRole('button', {
-        name: 'Удалить карточку «Абрамов Никита Сергеевич»',
-      }),
-    );
+    await clickMenuItem('Удалить карточку «Абрамов Никита Сергеевич»');
 
     const dialog = within(screen.getByRole('dialog', { name: 'Удалить карточку преподавателя?' }));
     expect(dialog.getByText(/отправьте карточку в архив/)).toBeInTheDocument();
@@ -355,9 +344,7 @@ describe('AdminTeachersPage, удаление', () => {
     renderTeachers('/admin/teachers?archived=true');
 
     await screen.findByRole('cell', { name: /^Абрамов Никита Сергеевич/ });
-    fireEvent.click(
-      screen.getByRole('button', { name: 'Удалить карточку «Абрамов Никита Сергеевич»' }),
-    );
+    await clickMenuItem('Удалить карточку «Абрамов Никита Сергеевич»');
 
     const dialog = within(screen.getByRole('dialog', { name: 'Удалить карточку преподавателя?' }));
     expect(dialog.queryByRole('button', { name: 'В архив' })).not.toBeInTheDocument();
@@ -368,11 +355,7 @@ describe('AdminTeachersPage, удаление', () => {
     renderTeachers();
 
     await screen.findByRole('cell', { name: 'Абрамов Никита Сергеевич' });
-    fireEvent.click(
-      rowOf('Абрамов Никита Сергеевич').getByRole('button', {
-        name: 'Удалить карточку «Абрамов Никита Сергеевич»',
-      }),
-    );
+    await clickMenuItem('Удалить карточку «Абрамов Никита Сергеевич»');
     fireEvent.click(
       within(screen.getByRole('dialog', { name: 'Удалить карточку преподавателя?' })).getByRole(
         'button',
@@ -402,11 +385,7 @@ describe('AdminTeachersPage, удаление', () => {
     renderTeachers();
 
     await screen.findByRole('cell', { name: 'Абрамов Никита Сергеевич' });
-    fireEvent.click(
-      rowOf('Абрамов Никита Сергеевич').getByRole('button', {
-        name: 'Удалить карточку «Абрамов Никита Сергеевич»',
-      }),
-    );
+    await clickMenuItem('Удалить карточку «Абрамов Никита Сергеевич»');
     fireEvent.click(
       within(screen.getByRole('dialog', { name: 'Удалить карточку преподавателя?' })).getByRole(
         'button',
@@ -481,13 +460,12 @@ describe('AdminTeachersPage, архив', () => {
     expect(within(cell).getByText('В архиве')).toBeInTheDocument();
     expect(screen.queryByRole('cell', { name: /Абрамов/ })).not.toBeInTheDocument();
     expect(urls.at(-1)?.searchParams.get('archived')).toBe('true');
+    openPopup(screen.getByLabelText('Ещё действия: «Белова Екатерина Андреевна»'));
     expect(
-      screen.getByRole('button', {
-        name: 'Вернуть из архива карточку «Белова Екатерина Андреевна»',
-      }),
+      screen.getByLabelText('Вернуть из архива карточку «Белова Екатерина Андреевна»'),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole('button', { name: /Отправить в архив/ }),
+      screen.queryByRole('button', { name: /Отправить в архив/, hidden: true }),
     ).not.toBeInTheDocument();
   });
 
@@ -541,11 +519,7 @@ describe('AdminTeachersPage, архив', () => {
     renderTeachers();
 
     await screen.findByRole('cell', { name: 'Абрамов Никита Сергеевич' });
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Отправить в архив карточку «Абрамов Никита Сергеевич»',
-      }),
-    );
+    await clickMenuItem('Отправить в архив карточку «Абрамов Никита Сергеевич»');
     confirmArchive();
 
     expect(await screen.findByText('Карточка «Абрамов Никита» в архиве')).toBeInTheDocument();
@@ -561,11 +535,7 @@ describe('AdminTeachersPage, архив', () => {
     renderTeachers('/admin/teachers?archived=true');
 
     await screen.findByRole('cell', { name: /^Белова Екатерина Андреевна/ });
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Вернуть из архива карточку «Белова Екатерина Андреевна»',
-      }),
-    );
+    await clickMenuItem('Вернуть из архива карточку «Белова Екатерина Андреевна»');
 
     expect(
       await screen.findByText('Карточка «Белова Екатерина» возвращена из архива'),
@@ -588,11 +558,7 @@ describe('AdminTeachersPage, архив', () => {
     renderTeachers();
 
     await screen.findByRole('cell', { name: 'Абрамов Никита Сергеевич' });
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Отправить в архив карточку «Абрамов Никита Сергеевич»',
-      }),
-    );
+    await clickMenuItem('Отправить в архив карточку «Абрамов Никита Сергеевич»');
     confirmArchive();
 
     expect(await screen.findByText('Преподаватель не найден')).toBeInTheDocument();
@@ -613,11 +579,7 @@ describe('AdminTeachersPage, архив', () => {
     renderTeachers();
 
     await screen.findByRole('cell', { name: 'Абрамов Никита Сергеевич' });
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Отправить в архив карточку «Абрамов Никита Сергеевич»',
-      }),
-    );
+    await clickMenuItem('Отправить в архив карточку «Абрамов Никита Сергеевич»');
 
     const dialog = within(screen.getByRole('dialog', { name: 'Отправить карточку в архив?' }));
     expect(
@@ -636,11 +598,7 @@ describe('AdminTeachersPage, архив', () => {
     renderTeachers('/admin/teachers?archived=true');
 
     await screen.findByRole('cell', { name: /^Белова Екатерина Андреевна/ });
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Вернуть из архива карточку «Белова Екатерина Андреевна»',
-      }),
-    );
+    await clickMenuItem('Вернуть из архива карточку «Белова Екатерина Андреевна»');
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(
@@ -663,11 +621,7 @@ describe('AdminTeachersPage, архив', () => {
     renderTeachers();
 
     await screen.findByRole('cell', { name: 'Абрамов Никита Сергеевич' });
-    fireEvent.click(
-      screen.getByRole('button', {
-        name: 'Отправить в архив карточку «Абрамов Никита Сергеевич»',
-      }),
-    );
+    await clickMenuItem('Отправить в архив карточку «Абрамов Никита Сергеевич»');
     confirmArchive();
 
     expect(await screen.findByText(/Нельзя архивировать собственную карточку/)).toBeInTheDocument();

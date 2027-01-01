@@ -5,17 +5,17 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --color-gray-100: #F6F8FB;
-  --color-gray-200: #ebf3f8;
-  --color-gray-300: #dce6ed;
-  --color-gray-400: #ccdfea;
-  --color-gray-500: #a7c1d2;
-  --color-gray-600: #58697c;
-  --color-gray-700: #486f88;
-  --color-gray-800: #343a40;
-  --color-gray-900: #0F2A56;
+  --color-gray-100: #f3f3f4;
+  --color-gray-200: #ececef;
+  --color-gray-300: #e3e3e7;
+  --color-gray-400: #cfd0d6;
+  --color-gray-500: #8b8d98;
+  --color-gray-600: #63656f;
+  --color-gray-700: #3a3c44;
+  --color-gray-800: #2a2b31;
+  --color-gray-900: #17181c;
 
-  --color-blue: #163A70;
+  --color-blue: #052891;
   --color-indigo: #5a75f9;
   --color-purple: #6f42c1;
   --color-pink: #e83e8c;
@@ -27,14 +27,20 @@
   --color-cyan: #5dcebc;
 
   --color-primary: var(--color-blue);
-  --color-secondary: #e4eef5;
-  --color-success: #0b7a43;
+  --color-primary-hover: #1740bd;
+  --color-primary-active: #031b66;
+  --color-danger-hover: #b92542;
+  --color-selected: #e8edfc;
+  --color-field: var(--color-gray-500);
+  --color-track: #e6e6e9;
+  --color-secondary: #efeff1;
+  --color-success: #0b6b3a;
   --color-info: var(--color-indigo);
-  --color-warning: var(--color-orange);
+  --color-warning: #8a4b00;
   --color-danger: var(--color-red);
   --color-light: var(--color-gray-100);
   --color-dark: var(--color-gray-800);
-  --color-default: #e0e6ee;
+  --color-default: var(--color-gray-300);
   --color-background-default: var(--color-gray-100);
   --color-text-default: var(--color-gray-700);
   --color-text-heading: var(--color-gray-900);
@@ -44,19 +50,19 @@
   --font-weight-bold: 600;
   --font-weight-bolder: 700;
 
-  --text-sm: 0.8125rem;
-  --text-sm--line-height: 1.25;
-  --text-base: 0.875rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.4;
+  --text-base: 0.9375rem;
   --text-base--line-height: 1.5;
-  --text-lg: 1.094rem;
-  --text-lg--line-height: 2;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6;
   /* `vw` — для крупного шрифта на телефоне: длинное слово помещается в строку. */
-  --text-h1: min(2.188rem, 8.5vw);
-  --text-h2: min(1.75rem, 8.5vw);
-  --text-h3: min(1.531rem, 8.5vw);
-  --text-h4: min(1.313rem, 8.5vw);
-  --text-h5: 1.05rem;
-  --text-h6: 0.875rem;
+  --text-h1: min(2.125rem, 8.5vw);
+  --text-h2: min(1.875rem, 8.5vw);
+  --text-h3: min(1.625rem, 8.5vw);
+  --text-h4: min(1.375rem, 8.5vw);
+  --text-h5: 1.0625rem;
+  --text-h6: 0.9375rem;
   --text-h1--line-height: 1.2;
   --text-h2--line-height: 1.2;
   --text-h3--line-height: 1.2;
@@ -83,13 +89,15 @@
   --spacing-gutter-sm: 0.9375rem;
   --spacing-footer: 4.0625rem;
 
-  --radius: 0.375rem;
-  --radius-sm: 0.2rem;
-  --radius-lg: 0.5rem;
+  --radius: 0.5rem;
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.75rem;
   --radius-pill: 50rem;
-  --shadow: 0 0.5rem 1rem rgb(0 0 0 / 15%);
-  --shadow-sm: 0 2px 8px rgb(15 42 86 / 6%);
-  --shadow-lg: 0 1rem 3rem rgb(0 0 0 / 17.5%);
+  --shadow: 0 12px 32px rgb(15 20 35 / 16%);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 16%);
+  --shadow-lg: 0 24px 64px rgb(15 20 35 / 28%);
   --shadow-inner: inset 0 1px 2px rgb(0 0 0 / 7.5%);
 
   --z-index-dropdown: 1000;
@@ -122,6 +130,132 @@
 }
 
 @layer base {
+  html { overflow-y: scroll; background-color: var(--color-background-default); }
   body { font-variant-numeric: tabular-nums; }
   article { border-radius: var(--radius-xl); }
+  button:not(:disabled), summary, [type="checkbox"], [type="radio"] { cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"], input[type="radio"] {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-color: var(--color-field);
+    color: var(--color-primary);
+    transition: border-color 0.12s, background-color 0.12s;
+  }
+
+  input[type="checkbox"] { border-radius: var(--radius-sm); }
+  input:is([type="checkbox"], [type="radio"]):hover { border-color: var(--color-text-heading); }
+  input:is([type="checkbox"], [type="radio"]):checked { border-color: transparent; }
+
+  input:is([type="checkbox"], [type="radio"]):focus {
+    box-shadow: none;
+    --tw-ring-offset-shadow: 0 0 #0000;
+    --tw-ring-shadow: 0 0 #0000;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after { transition-duration: 0s !important; }
+  }
+}
+
+@utility panel {
+  border: 1px solid var(--color-default);
+  border-radius: var(--radius-xl);
+  background-color: #fff;
+}
+
+@utility steady {
+  display: inline-grid;
+
+  &::after {
+    content: attr(data-text);
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 600;
+  }
+}
+
+@utility popup {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  border: 1px solid var(--color-default);
+  border-radius: var(--radius-lg);
+  background-color: #fff;
+  color: var(--color-text-heading);
+  box-shadow: var(--shadow);
+  transition: opacity 0.12s;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@utility popup-item {
+  display: flex;
+  width: 100%;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.625rem;
+  border-radius: var(--radius-md);
+  padding: 0.375rem 0.75rem;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  text-align: left;
+  color: var(--color-text-heading);
+
+  &:hover { background-color: var(--color-gray-100); }
+}
+
+@layer components {
+  .select:open { border-color: var(--color-text-heading); }
+
+  @supports (appearance: base-select) {
+    .select, .select::picker(select) { appearance: base-select; }
+
+    .select {
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .select::picker-icon { display: none; }
+
+    .select::picker(select) {
+      max-height: 20rem;
+      margin-block: 4px;
+      padding: 6px;
+      border: 1px solid var(--color-default);
+      border-radius: var(--radius-lg);
+      background-color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .select option {
+      display: flex;
+      min-height: 2.5rem;
+      align-items: center;
+      gap: 0.625rem;
+      border-radius: var(--radius-md);
+      padding: 0.375rem 0.75rem;
+      background-color: transparent;
+      color: var(--color-text-heading);
+      line-height: 1.3;
+      white-space: normal;
+    }
+
+    .select option:is(:hover, :focus-visible) {
+      outline: none;
+      background-color: var(--color-gray-100);
+    }
+
+    .select option::checkmark { color: var(--color-primary); }
+  }
 }

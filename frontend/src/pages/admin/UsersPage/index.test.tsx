@@ -13,6 +13,7 @@ import {
 import { server } from '@shared/api/mocks/server';
 import { useToastStore } from '@shared/store';
 import ToastViewport from '@shared/ui/Toast';
+import { clickMenuItem, openPopup } from '@/test/popup';
 import { createTestQueryClient, renderWithProviders } from '@/test/render';
 
 import UsersPage from './index';
@@ -94,8 +95,18 @@ describe('UsersPage, список', () => {
 
     const row = (await screen.findByText('abramov')).closest('tr')!;
 
-    expect(within(row).getAllByRole('button')).toHaveLength(3);
-    expect(within(row).queryByRole('button', { name: /Удалить/ })).not.toBeInTheDocument();
+    openPopup(within(row).getByLabelText('Ещё действия: «abramov»'));
+
+    expect(
+      within(row)
+        .getAllByRole('button', { hidden: true })
+        .map((button) => button.getAttribute('aria-label')),
+    ).toEqual([
+      'Править учётную запись «abramov»',
+      'Ещё действия: «abramov»',
+      'Сменить пароль учётной записи «abramov»',
+      'Завершить сессии учётной записи «abramov»',
+    ]);
   });
 
   it('отбирает по роли на сервере, а не на клиенте', async () => {
@@ -373,9 +384,7 @@ describe('UsersPage, пароль и сессии', () => {
     const bodies = captureBodies('post', '*/api/users/:id/reset-password');
     renderUsers();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Сменить пароль учётной записи «abramov»' }),
-    );
+    await clickMenuItem('Сменить пароль учётной записи «abramov»');
     const dialog = screen.getByRole('dialog', { name: 'Новый пароль для «abramov»' });
 
     fireEvent.change(within(dialog).getByLabelText('Новый пароль'), {
@@ -410,9 +419,7 @@ describe('UsersPage, пароль и сессии', () => {
     );
     renderUsers();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Завершить сессии учётной записи «abramov»' }),
-    );
+    await clickMenuItem('Завершить сессии учётной записи «abramov»');
     expect(calls).toBe(0);
 
     fireEvent.click(screen.getByRole('button', { name: 'Завершить' }));
@@ -424,9 +431,7 @@ describe('UsersPage, пароль и сессии', () => {
   it('о своей учётке предупреждает, что выйдешь сам', async () => {
     renderUsers();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Завершить сессии учётной записи «petrov»' }),
-    );
+    await clickMenuItem('Завершить сессии учётной записи «petrov»');
 
     expect(screen.getByText(/вы выйдете из портала на всех устройствах/)).toBeInTheDocument();
   });
@@ -443,9 +448,7 @@ describe('UsersPage, пароль и сессии', () => {
     );
     renderUsers();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Завершить сессии учётной записи «abramov»' }),
-    );
+    await clickMenuItem('Завершить сессии учётной записи «abramov»');
     fireEvent.click(screen.getByRole('button', { name: 'Завершить' }));
 
     expect(await screen.findByText('Пользователь id=101 не найден')).toBeInTheDocument();

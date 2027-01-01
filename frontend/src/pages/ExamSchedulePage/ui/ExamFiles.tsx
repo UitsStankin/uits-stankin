@@ -51,7 +51,7 @@ function FileList({ title, links }: { title: string; links: readonly ExamFileLin
   if (links.length === 0) return null;
 
   return (
-    <section className="rounded bg-white p-6 shadow-sm md:p-8">
+    <section className="panel p-6 md:p-8">
       <h3 className="text-base font-bold text-text-heading">{title}</h3>
       <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {links.map((link) => (

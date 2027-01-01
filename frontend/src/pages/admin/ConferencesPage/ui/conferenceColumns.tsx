@@ -6,6 +6,7 @@ import type { Conference } from '@shared/types';
 import { adminColumns } from '@shared/ui/DataTable/model/adminTable';
 import { PublicationStatus } from '@shared/ui/PublicationStatus';
 import { RowAction } from '@shared/ui/RowAction';
+import { RowMenu } from '@shared/ui/RowMenu';
 
 const column = adminColumns<Conference>();
 
@@ -40,6 +41,7 @@ export function conferenceColumns({
      */
     column.display({
       id: 'dates',
+      meta: { width: 14 },
       header: 'Даты проведения',
       cell: ({ row }) => (
         <span className="whitespace-nowrap">
@@ -49,12 +51,14 @@ export function conferenceColumns({
     }),
 
     column.accessor('display', {
+      meta: { width: 9.5 },
       header: 'Состояние',
       enableSorting: false,
       cell: ({ getValue }) => <PublicationStatus display={getValue()} publishedLabel="Опубликована" />,
     }),
 
     column.accessor('createdAt', {
+      meta: { width: 11 },
       header: 'Добавлена',
       cell: ({ getValue }) => (
         <span className="whitespace-nowrap">{formatDate(getValue()) ?? '—'}</span>
@@ -63,6 +67,7 @@ export function conferenceColumns({
 
     column.display({
       id: 'actions',
+      meta: { width: 7 },
       header: 'Действия',
       cell: ({ row }) => (
         <div className="flex justify-end gap-1">
@@ -72,11 +77,17 @@ export function conferenceColumns({
             icon={<Pencil aria-hidden="true" className="size-4" />}
           />
 
-          <RowAction
-            label={`Удалить конференцию «${row.original.title}»`}
-            onClick={() => onDelete(row.original)}
-            tone="danger"
-            icon={<Trash2 aria-hidden="true" className="size-4" />}
+          <RowMenu
+            label={`Ещё действия: «${row.original.title}»`}
+            items={[
+              {
+                text: 'Удалить',
+                label: `Удалить конференцию «${row.original.title}»`,
+                icon: <Trash2 aria-hidden="true" className="size-4" />,
+                onClick: () => onDelete(row.original),
+                tone: 'danger',
+              },
+            ]}
           />
         </div>
       ),

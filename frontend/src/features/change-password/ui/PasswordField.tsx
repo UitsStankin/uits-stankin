@@ -3,6 +3,8 @@ import { Eye, EyeOff } from 'lucide-react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 
 import { cn } from '@shared/lib';
+import { iconButton } from '@shared/ui/buttonClass';
+import { fieldLabel } from '@shared/ui/FormFields';
 
 interface PasswordFieldProps {
   id: string;
@@ -20,13 +22,6 @@ interface PasswordFieldProps {
   /** Результат `register(...)` из react-hook-form. */
   registration: UseFormRegisterReturn;
 }
-
-const inputClass = cn(
-  'w-full rounded border border-gray-300 bg-white px-3 py-2 pr-10',
-  'text-base text-text-default placeholder:text-text-muted',
-  'transition-colors focus:border-primary focus:ring-0',
-  'aria-invalid:border-danger',
-);
 
 /**
  * Поле ввода пароля с кнопкой «показать». Чистое: видимость приходит
@@ -51,7 +46,7 @@ export function PasswordField({
 
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-base font-bold text-text-heading">
+      <label htmlFor={id} className={fieldLabel}>
         {label}
       </label>
 
@@ -62,7 +57,7 @@ export function PasswordField({
           autoComplete={autoComplete}
           aria-invalid={error !== undefined}
           aria-describedby={error && errorId}
-          className={inputClass}
+          className="pr-10"
           {...registration}
         />
         <button
@@ -71,7 +66,7 @@ export function PasswordField({
           // Кнопка внутри формы: без type="button" она отправляла бы форму.
           aria-label={isVisible ? 'Скрыть пароль' : 'Показать пароль'}
           aria-pressed={isVisible}
-          className="absolute inset-y-0 right-0 flex items-center px-3 text-text-muted transition-colors hover:text-primary"
+          className={cn(iconButton, 'absolute top-1 right-1')}
         >
           {isVisible ? <EyeOff size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
         </button>

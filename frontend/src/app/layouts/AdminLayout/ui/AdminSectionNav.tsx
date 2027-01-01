@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router';
 import type { AdminSection } from '@shared/config/adminNavigation';
 import { PUBLICATIONS_BASE } from '@shared/config/routes';
 import { cn } from '@shared/lib';
+import { useActiveInView } from '@shared/lib/useActiveInView';
 
 interface AdminSectionNavProps {
   sections: readonly AdminSection[];
@@ -20,29 +21,32 @@ interface AdminSectionNavProps {
  */
 export function AdminSectionNav({ sections }: AdminSectionNavProps) {
   // Публикации правятся по своим адресам, вне `/admin`.
-  const isPublications = useLocation().pathname.startsWith(PUBLICATIONS_BASE);
+  const { pathname } = useLocation();
+  const isPublications = pathname.startsWith(PUBLICATIONS_BASE);
+  const navRef = useActiveInView<HTMLElement>(pathname);
 
   return (
     <nav
+      ref={navRef}
       aria-label="Разделы админки"
-      className="-mx-gutter-sm overflow-x-auto [scrollbar-width:none] px-gutter-sm lg:mx-0 lg:w-64 lg:shrink-0 lg:overflow-visible lg:px-0"
+      className="-mx-gutter-sm overflow-x-auto [scrollbar-width:none] px-gutter-sm lg:mx-0 lg:w-64 lg:shrink-0 lg:self-start lg:overflow-visible lg:rounded-xl lg:border lg:border-default lg:bg-white lg:p-1.5"
     >
-      <ul className="flex gap-1 lg:flex-col">
+      <ul className="flex gap-0.5 lg:flex-col">
         {sections.map(({ key, title, icon: Icon, path }) => (
           <li key={key}>
             <NavLink
               to={path}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-2 whitespace-nowrap rounded px-3 py-2 text-base transition-colors lg:whitespace-normal',
+                  'flex min-h-11 items-center gap-2.5 rounded px-3 py-1.5 text-base leading-tight whitespace-nowrap transition-colors duration-120 focus-visible:-outline-offset-2 lg:whitespace-normal',
                   isActive || (key === 'publications' && isPublications)
-                    ? 'bg-primary font-bold text-white'
-                    : 'text-text-default hover:bg-white',
+                    ? 'bg-selected font-bold text-primary'
+                    : 'text-text-heading hover:bg-gray-200',
                 )
               }
             >
               <Icon aria-hidden="true" className="size-4 shrink-0" />
-              <span>{title}</span>
+              <span data-text={title} className="steady">{title}</span>
             </NavLink>
           </li>
         ))}

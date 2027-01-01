@@ -1,7 +1,7 @@
+import { fieldLabel } from '@shared/ui/FormFields';
 import { Input } from '@shared/ui/Controls';
 import type { KeyboardEvent } from 'react';
 
-import { cn } from '@shared/lib';
 
 import { barActionClass } from './barActionClass';
 
@@ -58,7 +58,7 @@ export function LinkBar({
   return (
     <div className="flex flex-col gap-1.5 border-b border-default bg-light px-2 py-2">
       <div className="flex flex-wrap items-center gap-2">
-        <label htmlFor={id} className="text-sm font-bold text-text-heading">
+        <label htmlFor={id} className={fieldLabel}>
           Адрес
         </label>
 
@@ -75,11 +75,7 @@ export function LinkBar({
           placeholder="https://stankin.ru или /about/news"
           aria-invalid={error !== null}
           aria-describedby={error ? errorId : undefined}
-          className={cn(
-            'min-w-0 flex-1 rounded border border-gray-300 bg-white px-2 py-1',
-            'text-base text-text-default placeholder:text-text-muted',
-            'focus:border-primary focus:ring-0 aria-invalid:border-danger',
-          )}
+          className="h-8 min-w-0 flex-1 px-2.5"
         />
 
         <button type="button" onClick={onApply} className={barActionClass}>

@@ -1,6 +1,7 @@
 import type { FocusEvent, KeyboardEvent } from 'react';
 
 import { cn } from '@shared/lib';
+import { iconButton } from '@shared/ui/buttonClass';
 
 import type { ToolbarButton } from '../model/toolbarButtons';
 import type { ToolbarAction, ToolbarState } from '../model/useRichTextEditor';
@@ -65,14 +66,12 @@ export function EditorToolbar({
             {...stateAttribute(action, state, isLinkFormOpen)}
             tabIndex={index === activeIndex ? 0 : -1}
             className={cn(
-              'rounded p-1.5 text-text-default transition-colors',
-              'hover:bg-gray-200 hover:text-text-heading',
-              'focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
-              'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent',
+              iconButton,
+              'text-text-default',
               // Нажатое состояние — не только рамкой: цвет фона читается
               // быстрее, а рамка занимала бы место и дёргала раскладку.
               (state[action] || (action === 'link' && isLinkFormOpen)) &&
-                'bg-primary/10 text-primary',
+                'bg-selected text-primary hover:bg-selected hover:text-primary',
             )}
           >
             <Icon aria-hidden="true" className="size-4" />

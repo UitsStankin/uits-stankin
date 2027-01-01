@@ -17,7 +17,7 @@ export default function ReadingSettings() {
         aria-label={title}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="ml-auto flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-2 rounded text-sm text-gray-900 hover:bg-gray-100"
+        className="ml-auto flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-2 rounded text-sm text-gray-900 hover:bg-gray-100 lg:px-2.5"
         onClick={show}
       >
         <Eye size={24} aria-hidden />

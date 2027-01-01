@@ -5,7 +5,7 @@
  */
 export function NewsArticleSkeleton() {
   return (
-    <div role="status" className="animate-pulse rounded bg-white p-6 shadow-sm md:p-8">
+    <div role="status" className="panel animate-pulse p-6 md:p-8">
       <span className="sr-only">Загрузка новости</span>
 
       <div aria-hidden className="mx-auto flex max-w-4xl flex-col gap-4">

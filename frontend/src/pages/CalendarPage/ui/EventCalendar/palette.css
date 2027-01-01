@@ -9,41 +9,41 @@
  */
 :root {
   /* кнопки — своей панели у календаря нет, но «ещё N» и список их рисуют */
-  --fc-classic-button: #163a70;
-  --fc-classic-button-border: #163a70;
-  --fc-classic-button-strong: #0b8ad8;
-  --fc-classic-button-strong-border: #0b8ad8;
-  --fc-classic-button-outline: #163a7080;
+  --fc-classic-button: var(--color-primary);
+  --fc-classic-button-border: var(--color-primary);
+  --fc-classic-button-strong: var(--color-primary-hover);
+  --fc-classic-button-strong-border: var(--color-primary-hover);
+  --fc-classic-button-outline: color-mix(in srgb, var(--color-primary) 50%, transparent);
   --fc-classic-button-foreground: #fff;
 
   /* основной — primary портала */
-  --fc-classic-primary: #163a70;
+  --fc-classic-primary: var(--color-primary);
   --fc-classic-primary-foreground: #fff;
 
   /* содержимое: цвет события задаёт само событие, это запасной */
   --fc-classic-event: var(--fc-classic-primary);
   --fc-classic-event-contrast: var(--fc-classic-primary-foreground);
-  --fc-classic-background-event: #163a70;
+  --fc-classic-background-event: var(--color-primary);
   --fc-classic-background-event-opacity: 15%;
   --fc-classic-background-event-foreground-opacity: 50%;
-  --fc-classic-highlight: #163a701a;
-  --fc-classic-today: #163a7014;
-  --fc-classic-now: #f46363;
+  --fc-classic-highlight: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  --fc-classic-today: color-mix(in srgb, var(--color-primary) 8%, transparent);
+  --fc-classic-now: var(--color-danger);
   --fc-classic-small-dot-width: 8px;
   --fc-classic-large-dot-width: 10px;
 
   /* фоны */
   --fc-classic-background: #fff;
-  --fc-classic-faint: #f3f7f9;
-  --fc-classic-muted: #edf4f9;
-  --fc-classic-strong: #dde7ef;
+  --fc-classic-faint: var(--color-gray-100);
+  --fc-classic-muted: var(--color-secondary);
+  --fc-classic-strong: var(--color-default);
 
   /* текст: основной, приглушённый, совсем бледный — как у портала */
-  --fc-classic-foreground: #00174c;
-  --fc-classic-faint-foreground: #7d9eb5;
-  --fc-classic-muted-foreground: #486f88;
+  --fc-classic-foreground: var(--color-text-heading);
+  --fc-classic-faint-foreground: var(--color-field);
+  --fc-classic-muted-foreground: var(--color-text-muted);
 
   /* границы */
-  --fc-classic-border: #dde7ef;
-  --fc-classic-strong-border: #7d9eb5;
+  --fc-classic-border: var(--color-default);
+  --fc-classic-strong-border: var(--color-field);
 }

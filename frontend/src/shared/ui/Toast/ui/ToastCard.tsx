@@ -15,18 +15,11 @@ export function ToastCard({ tone, text, onClose }: ToastCardProps) {
 
   return (
     <div
-      className={cn(
-        'pointer-events-auto flex w-full items-start gap-3 rounded px-4 py-3 shadow-lg',
-        'bg-white text-base text-text-default',
-        // Полоса слева, а не заливка всей плашки: длинный текст отказа
-        // на цветном фоне читается хуже, а отличить успех от ошибки
-        // достаточно и по ней с иконкой.
-        tone === 'success' ? 'border-l-4 border-success' : 'border-l-4 border-danger',
-      )}
+      className="pointer-events-auto flex w-full items-start gap-3 rounded border border-transparent bg-text-heading px-4 py-3 text-base text-white shadow-lg"
     >
       <Icon
         aria-hidden="true"
-        className={cn('mt-0.5 size-5 shrink-0', tone === 'success' ? 'text-success' : 'text-danger')}
+        className={cn('mt-0.5 size-5 shrink-0', tone === 'success' ? 'text-[#7fd6a6]' : 'text-[#ff9aa9]')}
       />
 
       <p className="min-w-0 flex-1 break-words">{text}</p>
@@ -39,7 +32,7 @@ export function ToastCard({ tone, text, onClose }: ToastCardProps) {
         type="button"
         onClick={onClose}
         aria-label="Закрыть сообщение"
-        className="-mr-1 -mt-1 rounded p-1 text-text-muted transition-colors hover:text-text-heading"
+        className="-my-0.5 -mr-1.5 grid size-7 shrink-0 place-items-center rounded text-white/80 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-white"
       >
         <X aria-hidden="true" className="size-4" />
       </button>

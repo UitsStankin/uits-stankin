@@ -2,7 +2,7 @@ import type { FormEventHandler } from 'react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
 import { FormButtons } from '@shared/ui/FormButtons';
-import { CheckboxField, TextField } from '@shared/ui/FormFields';
+import { CheckboxField, fieldLabel, TextField } from '@shared/ui/FormFields';
 
 import type { UserFormValues } from '../model/userSchema';
 
@@ -112,7 +112,7 @@ export function UserForm({
       />
 
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-3 text-base font-bold text-text-heading">Роли</legend>
+        <legend className={`mb-2 ${fieldLabel}`}>Роли</legend>
 
         <CheckboxField
           id="user-superuser"

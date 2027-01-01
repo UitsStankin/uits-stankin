@@ -44,8 +44,8 @@ export default function Navbar({ items = NAVIGATION, className }: NavbarProps) {
   const { schedule, cancel } = useHoverIntent();
 
   // Мобильное: множество раскрытых групп + сама выдвижная панель.
-  const accordion = useNavAccordion(items, pathname);
   const drawer = useDrawer(pathname);
+  const accordion = useNavAccordion(items, pathname, drawer.isOpen);
 
   // Переход по ссылке закрывает меню через onNavigate, но кнопками «назад»
   // и «вперёд» оно осталось бы висеть. Приём «правка состояния во время
@@ -112,7 +112,7 @@ export default function Navbar({ items = NAVIGATION, className }: NavbarProps) {
           // depth+1: в мобильной панели даже верхний уровень — это список,
           // а не строка навбара, поэтому стиль всегда «внутри панели».
           depth={depth + 1}
-          indent={depth}
+          mobileDepth={depth}
           onNavigate={drawer.close}
         />
       );

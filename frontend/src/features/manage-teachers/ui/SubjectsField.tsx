@@ -1,4 +1,5 @@
 import { cn } from '@shared/lib';
+import { Checkbox } from '@shared/ui/Checkbox';
 import { FieldShell } from '@shared/ui/FormFields';
 import type { Subject } from '@shared/types';
 
@@ -59,22 +60,21 @@ export function SubjectsField({
       {subjects.length > 0 && (
         <fieldset
           className={cn(
-            'max-h-64 overflow-y-auto rounded border border-default p-3',
-            'flex flex-col gap-2',
+            'max-h-64 overflow-y-auto rounded border border-field px-3.5 py-2',
+            'flex flex-col gap-1',
           )}
         >
           <legend className="sr-only">Дисциплины преподавателя</legend>
 
           {subjects.map((subject) => (
-            <label key={subject.id} className="flex items-center gap-2 text-base">
-              <input
-                type="checkbox"
-                className="size-4 shrink-0 rounded border-gray-300 text-primary focus:ring-primary"
+            <Checkbox
+              key={subject.id}
+              className="w-full shrink-0"
                 checked={value.includes(subject.id)}
                 onChange={() => onToggle(subject.id)}
-              />
+            >
               {subject.name}
-            </label>
+            </Checkbox>
           ))}
         </fieldset>
       )}

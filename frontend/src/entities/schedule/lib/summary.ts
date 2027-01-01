@@ -76,3 +76,8 @@ export function lessonSlots<L extends ScheduleLesson>(lessons: readonly L[]): Le
     .sort(([a], [b]) => a - b)
     .map(([classTime, slotLessons]) => ({ classTime, lessons: slotLessons }));
 }
+
+export function shortTeacherName(name: string): string {
+  const [lastName, ...rest] = name.trim().split(/\s+/);
+  return [lastName, ...rest.map((part) => `${part[0]}.`)].join('\u00a0');
+}

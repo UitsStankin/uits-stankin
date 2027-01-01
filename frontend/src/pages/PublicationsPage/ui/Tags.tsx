@@ -1,7 +1,7 @@
 import { Pencil, Trash2 } from 'lucide-react';
 
 import { errorId } from '@shared/lib';
-import { primaryButton, secondaryButton } from '@shared/ui/buttonClass';
+import { Button } from '@shared/ui/Button';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
 import { Input } from '@shared/ui/Controls';
 import { FieldShell } from '@shared/ui/FormFields';
@@ -27,13 +27,13 @@ export function Tags({ state }: { state: ReturnType<typeof useTags> }) {
         </FieldShell>
         <MutationError error={save.error} />
         <div className="flex flex-wrap gap-2">
-          <button className={primaryButton} disabled={busy}>{editing ? 'Сохранить' : 'Добавить тег'}</button>
-          {editing && <button type="button" className={secondaryButton} onClick={() => edit(null)} disabled={busy}>Отмена</button>}
+          <Button type="submit" variant="primary" disabled={remove.isPending} isPending={save.isPending}>{editing ? 'Сохранить' : 'Добавить тег'}</Button>
+          {editing && <Button onClick={() => edit(null)} disabled={busy}>Отмена</Button>}
         </div>
       </form>
       <QueryStatus pending={tags.isPending} error={tags.error} retry={tags.refetch} />
       {tags.data?.length === 0 && <p>Тегов пока нет.</p>}
-      <ul className="divide-y divide-default overflow-hidden rounded bg-white shadow-sm empty:hidden">
+      <ul className="panel divide-y divide-default overflow-hidden empty:hidden">
         {tags.data?.map((tag) => (
           <li key={tag.id} className="flex items-center justify-between gap-3 px-gutter-sm py-2 sm:px-gutter">
             <span className="min-w-0 break-words text-base text-text-heading">{tag.name}</span>

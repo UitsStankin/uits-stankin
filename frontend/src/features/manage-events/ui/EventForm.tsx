@@ -134,7 +134,7 @@ export function EventForm({
           <input
             id={colorId}
             type="color"
-            className="h-10 w-20 cursor-pointer rounded border border-gray-300 bg-white p-1"
+            className="h-10 w-20 cursor-pointer rounded border border-field bg-white p-1"
             aria-invalid={colorError !== undefined}
             aria-describedby={colorDescribedBy === '' ? undefined : colorDescribedBy}
             {...register('color')}

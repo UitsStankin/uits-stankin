@@ -122,7 +122,7 @@ function ProfileEditor({
   const form = useProfileForm(profile, onSaved);
 
   return (
-    <section className="rounded bg-white p-6 shadow-sm">
+    <section className="panel p-6">
       <header className="border-b border-default pb-4">
         <h2 className="text-h5 text-text-heading">Информация об аккаунте</h2>
         <p className="mt-1 text-sm text-text-muted">
@@ -160,11 +160,7 @@ function TeacherCardSection({
   section: ReturnType<typeof useTeacherCardSection>;
 }) {
   if (section.isLoading) {
-    return (
-      <div className="flex justify-center rounded bg-white p-6 shadow-sm">
-        <Loader />
-      </div>
-    );
+    return <Loader />;
   }
 
   if (section.isOffline) {
@@ -253,7 +249,7 @@ function TeacherCardEditor({
   const form = useMyTeacherCardForm(card, onSaved);
 
   return (
-    <section className="rounded bg-white p-6 shadow-sm">
+    <section className="panel p-6">
       <header className="border-b border-default pb-4">
         <h2 className="text-h5 text-text-heading">Информация о преподавателе</h2>
         <p className="mt-1 text-sm text-text-muted">

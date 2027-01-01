@@ -1,4 +1,4 @@
-import { primaryButton, secondaryButton } from '@shared/ui/buttonClass';
+import { Button } from '@shared/ui/Button';
 import { Select } from '@shared/ui/Controls';
 import { FilePicker } from '@shared/ui/FilePicker';
 import { FieldShell } from '@shared/ui/FormFields';
@@ -27,13 +27,13 @@ export function ImportTeachersForm({ state }: { state: ReturnType<typeof useTeac
           </Select>
         </FieldShell>
         <div className="flex flex-wrap gap-2">
-          <button type="submit" disabled={!state.canPreview} className={secondaryButton}>
+          <Button type="submit" disabled={!state.canPreview}>
             Проверить файл
-          </button>
+          </Button>
           {state.canCommit && (
-            <button type="button" onClick={state.commit} className={primaryButton}>
+            <Button variant="primary" onClick={state.commit}>
               Подтвердить импорт
-            </button>
+            </Button>
           )}
         </div>
       </fieldset>

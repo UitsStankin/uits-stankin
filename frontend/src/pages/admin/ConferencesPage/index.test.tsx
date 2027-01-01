@@ -15,6 +15,7 @@ import { server } from '@shared/api/mocks/server';
 import { useToastStore } from '@shared/store';
 import type { ConferenceRequest } from '@shared/types';
 import ToastViewport from '@shared/ui/Toast';
+import { clickMenuItem } from '@/test/popup';
 import { renderWithProviders } from '@/test/render';
 
 import AdminConferencesPage from './index';
@@ -592,15 +593,15 @@ describe('AdminConferencesPage, правка', () => {
 });
 
 describe('AdminConferencesPage, удаление', () => {
-  function askDelete(title: string) {
-    fireEvent.click(screen.getByRole('button', { name: `Удалить конференцию «${title}»` }));
+  async function askDelete(title: string) {
+    await clickMenuItem(`Удалить конференцию «${title}»`);
   }
 
   it('спрашивает подтверждение и удаляет', async () => {
     renderConferences();
     await screen.findByRole('table');
 
-    askDelete('Конференция 1');
+    await askDelete('Конференция 1');
 
     const dialog = within(screen.getByRole('dialog', { name: 'Удалить конференцию?' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Удалить' }));
@@ -615,7 +616,7 @@ describe('AdminConferencesPage, удаление', () => {
     renderConferences();
     await screen.findByRole('table');
 
-    askDelete('Конференция 1');
+    await askDelete('Конференция 1');
     fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -637,7 +638,7 @@ describe('AdminConferencesPage, удаление', () => {
     renderConferences();
     await screen.findByRole('table');
 
-    askDelete('Конференция 1');
+    await askDelete('Конференция 1');
     fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
 
     expect(await screen.findByText('Конференция id=1 не найдена')).toBeInTheDocument();

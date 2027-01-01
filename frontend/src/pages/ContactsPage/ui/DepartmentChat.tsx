@@ -28,7 +28,7 @@ import telegramIcon from '@shared/assets/telegram.png';
  */
 export function DepartmentChat() {
   return (
-    <section className="rounded bg-white p-6 shadow-sm md:p-8">
+    <section className="panel p-6 md:p-8">
       <h2 className="mb-3 text-h6 text-text-heading">Связаться с кафедрой</h2>
 
       <a

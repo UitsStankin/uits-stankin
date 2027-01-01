@@ -39,8 +39,8 @@ export function StatusSelect<T extends TaskStatus>({ label, value, options, isBu
   }
 
   return (
-    <label className="grid gap-1 text-sm text-text-default">
-      {label}
+    <label className="grid gap-1 text-sm text-text-muted">
+      <span className="@min-[56rem]:sr-only">{label}</span>
       <Select
         value={draft ?? value}
         aria-busy={isBusy}

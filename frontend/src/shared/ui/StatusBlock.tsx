@@ -36,7 +36,7 @@ export default function StatusBlock({
     <div
       role={tone === 'danger' ? 'alert' : undefined}
       className={cn(
-        'flex flex-col items-center gap-3 rounded bg-white px-6 py-12 text-center shadow-sm',
+        'panel flex flex-col items-center gap-3 px-6 py-12 text-center',
         className,
       )}
     >

@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
+import { Home, User } from 'lucide-react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAppStore } from '@shared/store';
@@ -8,6 +9,7 @@ import { renderWithProviders } from '@/test/render';
 import Navbar from './index';
 
 const ITEMS: NavItem[] = [
+  { key: 'home', title: 'Главная', path: '/', icon: Home },
   {
     key: 'about',
     title: 'О кафедре',
@@ -15,7 +17,7 @@ const ITEMS: NavItem[] = [
       {
         key: 'staff',
         title: 'Сотрудники',
-        children: [{ key: 'teachers', title: 'Преподаватели', path: '/teachers' }],
+        children: [{ key: 'teachers', title: 'Преподаватели', path: '/teachers', icon: User }],
       },
       { key: 'contacts', title: 'Контакты', path: '/contacts' },
     ],
@@ -90,13 +92,34 @@ describe('меню на телефоне', () => {
     expect(screen.getByRole('button', { name: 'Бургер' })).toHaveFocus();
   });
 
-  it('ставит ссылку правее её раздела', () => {
+  it('вкладывает страницы в раскрытый раздел и не показывает у них значков', () => {
     renderWithProviders(<Navbar items={ITEMS} />, { route: '/teachers' });
     act(() => useAppStore.getState().openMobileNav());
-    const indent = (element: HTMLElement) => parseFloat(element.style.paddingLeft);
 
-    expect(indent(screen.getByRole('link', { name: 'Преподаватели' }))).toBeGreaterThan(
-      indent(screen.getByRole('button', { name: 'Сотрудники' })),
-    );
+    const staff = screen.getByRole('button', { name: 'Сотрудники' });
+    expect(staff).toHaveAttribute('aria-expanded', 'true');
+    const nested = document.getElementById(staff.getAttribute('aria-controls')!)!;
+    const teachers = screen.getByRole('link', { name: 'Преподаватели' });
+    expect(nested).toContainElement(teachers);
+    expect(nested).not.toContainElement(screen.getByRole('link', { name: 'Контакты' }));
+    expect(teachers.querySelector('svg')).toBeNull();
+    expect(screen.getByRole('link', { name: 'Главная' }).querySelector('svg')).not.toBeNull();
+  });
+
+  it('при новом открытии раскрывает только ветку текущей страницы', () => {
+    renderWithProviders(<Navbar items={ITEMS} />, { route: '/contacts' });
+    act(() => useAppStore.getState().openMobileNav());
+    const expanded = (name: string) =>
+      screen.getByRole('button', { name }).getAttribute('aria-expanded');
+    expect(expanded('О кафедре')).toBe('true');
+    expect(expanded('Сотрудники')).toBe('false');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Сотрудники' }));
+    expect(expanded('Сотрудники')).toBe('true');
+
+    act(() => useAppStore.getState().closeMobileNav());
+    act(() => useAppStore.getState().openMobileNav());
+    expect(expanded('О кафедре')).toBe('true');
+    expect(expanded('Сотрудники')).toBe('false');
   });
 });

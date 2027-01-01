@@ -1,5 +1,8 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
+import { cn } from '@shared/lib';
+import { buttonClass, textButton } from '@shared/ui/buttonClass';
+
 import type { NearestWeekHint } from '../model/useScheduleWeek';
 
 interface WeekNavigationProps {
@@ -10,8 +13,7 @@ interface WeekNavigationProps {
   onCurrent: () => void;
 }
 
-const navButtonClass =
-  'inline-flex items-center gap-1 rounded border border-gray-300 justify-center whitespace-nowrap bg-white px-1.5 sm:px-3 py-1.5 text-sm text-text-default transition-colors hover:border-primary hover:text-primary disabled:pointer-events-none disabled:opacity-50';
+const navButtonClass = cn(buttonClass('secondary'), 'px-2.5 sm:px-3.5');
 
 /**
  * Подпись недели и листание: предыдущая, текущая, следующая. Чистый —
@@ -29,11 +31,11 @@ export function WeekNavigation({
       {/* Подпись недели объявляется при листании: без этого читалка
           экрана после нажатия «Следующая неделя» молчит, и понять,
           что сетка сменилась, можно только перечитав её. */}
-      <p aria-live="polite" className="text-base font-bold text-text-heading">
+      <p aria-live="polite" className="text-h5 text-text-heading">
         {weekLabel}
       </p>
 
-      <div className="grid grid-cols-[auto_1fr_auto] gap-1 sm:flex sm:gap-2">
+      <div className="grid grid-cols-[auto_1fr_auto] gap-2 sm:flex">
         <button type="button" onClick={onPrevious} className={navButtonClass}>
           <ChevronLeft size={16} aria-hidden />
           <span className="sr-only sm:not-sr-only">Предыдущая</span>
@@ -63,7 +65,7 @@ interface NearestWeekNoticeProps {
 /** «На этой неделе пар нет» и переход к ближайшей неделе с парами. */
 export function NearestWeekNotice({ hint, onShow }: NearestWeekNoticeProps) {
   return (
-    <div className="flex flex-col gap-2 rounded border border-default bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-2 panel p-4 sm:flex-row sm:items-center sm:justify-between">
       <p className="text-base text-text-default">
         На этой неделе пар нет. {hint.isAhead ? 'Ближайшие — ' : 'Последние были — '}
         {hint.label}
@@ -71,7 +73,7 @@ export function NearestWeekNotice({ hint, onShow }: NearestWeekNoticeProps) {
       <button
         type="button"
         onClick={onShow}
-        className="w-fit shrink-0 text-base font-bold text-primary hover:underline"
+        className={cn(textButton, 'shrink-0')}
       >
         Перейти к {hint.label.replace(/ г\.$/, '')}
       </button>

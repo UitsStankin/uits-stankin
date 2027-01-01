@@ -81,6 +81,7 @@ export default function FullCalendarView({
         // Событие — кнопка: фокус с клавиатуры, Enter открывает его,
         // как клик. Без этого события без адреса достижимы только мышью.
         eventInteractive
+        eventTitleClass="truncate"
         eventClick={(info) => {
           info.jsEvent.preventDefault();
           onItemClick(Number(info.event.id));

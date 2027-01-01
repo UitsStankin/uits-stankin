@@ -9,8 +9,8 @@ interface HistoryEventCardProps {
 /**
  * Одно событие ленты. Чистая: всё приходит пропсом, состояния нет.
  *
- * Карточка та же, что у блоков главной и статьи новости (`bg-white`,
- * `rounded`, `shadow-sm`, те же отступы). В оригинале у неё были ещё
+ * Карточка та же, что у блоков главной и статьи новости (`panel`, те же
+ * отступы). В оригинале у неё были ещё
  * подъём на восемь пикселей при наведении и тень в 60 пикселей — эффект
  * для кликабельного элемента, а карточка никуда не ведёт: нажать на неё
  * можно, и ничего не произойдёт.
@@ -22,9 +22,9 @@ export function HistoryEventCard({ event }: HistoryEventCardProps) {
   const { period, title, icon: Icon, text, photo, highlights } = event;
 
   return (
-    <article className="rounded border-l-4 border-primary bg-white p-5 shadow-sm md:p-8">
+    <article className="panel p-5 md:p-8">
       <header className="flex items-start gap-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-secondary text-primary">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded bg-selected text-primary">
           <Icon size={20} aria-hidden />
         </span>
 
@@ -34,7 +34,7 @@ export function HistoryEventCard({ event }: HistoryEventCardProps) {
               с подобранными пикселями (`left: 225px`, `top: -80px`),
               и на планшете плашка наезжала на карточку. Внутри заголовка
               он не разъезжается вовсе. */}
-          <p className="rounded-pill bg-primary px-3 py-0.5 text-sm font-bolder text-white">
+          <p className="rounded-md bg-selected px-2.5 py-0.5 text-sm font-medium text-primary">
             {period}
           </p>
           <h2 className="text-h5 text-text-heading md:text-h4">{title}</h2>
@@ -63,7 +63,7 @@ export function HistoryEventCard({ event }: HistoryEventCardProps) {
           {highlights.map((highlight) => (
             <li
               key={highlight}
-              className="rounded-pill bg-secondary px-3 py-1 text-sm font-medium text-text-heading"
+              className="rounded-md bg-secondary px-2.5 py-0.5 text-sm text-text-default"
             >
               {highlight}
             </li>

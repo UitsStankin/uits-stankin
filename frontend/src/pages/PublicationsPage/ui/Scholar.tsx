@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { isApiError } from '@shared/api';
 import { PUBLICATION_NEW_ROUTE } from '@shared/config/routes';
 import { errorId } from '@shared/lib';
-import { primaryButton, secondaryButton } from '@shared/ui/buttonClass';
+import { Button } from '@shared/ui/Button';
 import { Input } from '@shared/ui/Controls';
 import { FieldShell } from '@shared/ui/FormFields';
 import { PageHeading } from '@shared/ui/PageHeading';
@@ -25,7 +25,7 @@ export function Scholar({ state }: { state: ReturnType<typeof useScholar> }) {
           <Input id="scholar-author" name="q" aria-required aria-invalid={inputError !== ''}
             aria-describedby={inputError ? errorId('scholar-author') : undefined} maxLength={200} />
         </FieldShell>
-        <button className={`${primaryButton} w-fit`} disabled={results.isFetching}>Найти</button>
+        <Button type="submit" variant="primary" className="w-fit" disabled={results.isFetching}>Найти</Button>
       </form>
       {q && (
         <>
@@ -55,11 +55,11 @@ export function Scholar({ state }: { state: ReturnType<typeof useScholar> }) {
             })}
           </ul>
           <nav aria-label="Страницы Google Scholar" className="flex flex-wrap items-center gap-3">
-            <button className={secondaryButton} disabled={page === 0 || results.isFetching}
-              onClick={() => setPage(page - 1)}>Предыдущая</button>
+            <Button disabled={page === 0 || results.isFetching}
+              onClick={() => setPage(page - 1)}>Предыдущая</Button>
             <span>Страница {page + 1} из 3</span>
-            <button className={secondaryButton} disabled={page === 2 || results.isFetching || !results.data?.length}
-              onClick={() => setPage(page + 1)}>Следующая</button>
+            <Button disabled={page === 2 || results.isFetching || !results.data?.length}
+              onClick={() => setPage(page + 1)}>Следующая</Button>
           </nav>
         </>
       )}

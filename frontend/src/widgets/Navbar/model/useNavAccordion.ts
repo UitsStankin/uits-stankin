@@ -9,19 +9,23 @@ import { collectOpenKeys } from '../lib/navTree';
  * пользователь может держать открытыми сразу несколько разделов и
  * сравнивать их, ничто не мешает.
  */
-export function useNavAccordion(items: readonly NavItem[], pathname: string) {
+export function useNavAccordion(
+  items: readonly NavItem[],
+  pathname: string,
+  isMenuOpen: boolean,
+) {
   const routeOpenKeys = collectOpenKeys(items, pathname);
 
   const [openKeys, setOpenKeys] = useState<ReadonlySet<string>>(routeOpenKeys);
 
-  // Раскрытие — состояние пользователя, но при переходе нужно дораскрыть
-  // цепочку до активного пункта. Приём «правка состояния во время рендера»
-  // из документации React: дешевле эффекта, React перезапускает рендер
-  // сразу, не показывая промежуточный кадр.
-  const [prevPathname, setPrevPathname] = useState(pathname);
-  if (prevPathname !== pathname) {
-    setPrevPathname(pathname);
-    setOpenKeys((prev) => new Set([...prev, ...routeOpenKeys]));
+  // Каждое открытие меню начинается с ветки текущей страницы. Разделы,
+  // раскрытые в прошлый раз, иначе копились бы, и за ними терялся бы
+  // нужный. Приём «правка состояния во время рендера» из документации
+  // React: дешевле эффекта, React перезапускает рендер сразу.
+  const [wasMenuOpen, setWasMenuOpen] = useState(isMenuOpen);
+  if (wasMenuOpen !== isMenuOpen) {
+    setWasMenuOpen(isMenuOpen);
+    if (isMenuOpen) setOpenKeys(routeOpenKeys);
   }
 
   const isOpen = (key: string) => openKeys.has(key);

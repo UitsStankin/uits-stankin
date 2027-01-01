@@ -1,3 +1,5 @@
+import { Tag } from './Tag';
+
 interface PublicationStatusProps {
   /** Признак публикации — поле `display` контракта. */
   display: boolean;
@@ -22,13 +24,5 @@ interface PublicationStatusProps {
  * плашки — это три разных оттенка серого в соседних разделах.
  */
 export function PublicationStatus({ display, publishedLabel }: PublicationStatusProps) {
-  return display ? (
-    <span className="whitespace-nowrap rounded bg-success/10 px-2 py-1 text-sm text-success">
-      {publishedLabel}
-    </span>
-  ) : (
-    <span className="whitespace-nowrap rounded bg-gray-300 px-2 py-1 text-sm text-text-heading">
-      Черновик
-    </span>
-  );
+  return display ? <Tag tone="success">{publishedLabel}</Tag> : <Tag>Черновик</Tag>;
 }

@@ -32,7 +32,7 @@ export function TeacherExams({ state, graduationPdf, nonGraduationPdf }: Teacher
   if (days.length === 0 && !hasFiles && !isOffline && !isError) return null;
 
   return (
-    <section className="flex flex-col gap-4 rounded bg-white p-6 shadow-sm md:p-8">
+    <section className="panel flex flex-col gap-4 p-6 md:p-8">
       <h2 className="text-h5 text-text-heading">Расписание экзаменов</h2>
 
       {isOffline && (

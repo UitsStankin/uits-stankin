@@ -1,5 +1,6 @@
 import { DEFAULT_AVATAR_URL } from '@shared/config/avatar';
-import { cn } from '@shared/lib';
+import { Button } from '@shared/ui/Button';
+import { Tag } from '@shared/ui/Tag';
 
 import { DefinitionField, definitionLabelClass } from './DefinitionField';
 
@@ -37,7 +38,7 @@ export function ProfileCard({
   onEdit,
 }: ProfileCardProps) {
   return (
-    <section className="rounded bg-white p-6 shadow-sm">
+    <section className="panel p-6">
       <header className="border-b border-default pb-4">
         <h2 className="text-h5 text-text-heading">Информация об аккаунте</h2>
         <p className="mt-1 text-sm text-text-muted">
@@ -66,12 +67,7 @@ export function ProfileCard({
             <dt className={definitionLabelClass}>Уровень доступа</dt>
             <dd className="flex flex-wrap gap-1.5">
               {roles.map((role) => (
-                <span
-                  key={role}
-                  className="rounded-pill bg-secondary px-2.5 py-0.5 text-sm font-bold text-text-heading"
-                >
-                  {role}
-                </span>
+                <Tag key={role}>{role}</Tag>
               ))}
             </dd>
           </div>
@@ -82,16 +78,7 @@ export function ProfileCard({
           ниже по странице: две соседние карточки с одинаковым действием,
           разложенным по-разному, читаются как два разных действия. */}
       <div className="mt-5">
-        <button
-          type="button"
-          onClick={onEdit}
-          className={cn(
-            'rounded bg-primary px-4 py-2.5 text-base font-bold text-white transition',
-            'hover:brightness-95',
-          )}
-        >
-          Редактировать
-        </button>
+        <Button onClick={onEdit}>Редактировать</Button>
       </div>
     </section>
   );

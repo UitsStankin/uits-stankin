@@ -1,10 +1,10 @@
 import { Pencil, Trash2 } from 'lucide-react';
-import { Link } from 'react-router';
 
 import { adminPostgraduateRoute } from '@shared/config/routes';
 import type { Postgraduate } from '@shared/types';
 import { adminColumns } from '@shared/ui/DataTable/model/adminTable';
-import { RowAction } from '@shared/ui/RowAction';
+import { RowLink } from '@shared/ui/RowAction';
+import { RowMenu } from '@shared/ui/RowMenu';
 
 const column = adminColumns<Postgraduate>();
 
@@ -29,7 +29,7 @@ export function postgraduateColumns({ onDelete }: { onDelete: (postgraduate: Pos
       cell: ({ getValue }) => <span className="font-medium text-text-heading">{getValue()}</span>,
     }),
 
-    column.accessor('admissionYear', { header: 'Год поступления' }),
+    column.accessor('admissionYear', { meta: { width: 10.5 }, header: 'Год поступления' }),
 
     column.accessor('speciality', {
       header: 'Специальность',
@@ -46,23 +46,27 @@ export function postgraduateColumns({ onDelete }: { onDelete: (postgraduate: Pos
 
     column.display({
       id: 'actions',
+      meta: { width: 7 },
       header: 'Действия',
       cell: ({ row }) => (
         <div className="flex justify-end gap-1">
-          <Link
+          <RowLink
             to={adminPostgraduateRoute(row.original.id)}
-            aria-label={`Править запись «${row.original.studentName}»`}
-            title={`Править запись «${row.original.studentName}»`}
-            className="rounded p-2 text-text-muted transition-colors hover:bg-background-default hover:text-primary"
-          >
-            <Pencil aria-hidden="true" className="size-4" />
-          </Link>
+            label={`Править запись «${row.original.studentName}»`}
+            icon={<Pencil aria-hidden="true" className="size-4" />}
+          />
 
-          <RowAction
-            label={`Удалить запись «${row.original.studentName}»`}
-            onClick={() => onDelete(row.original)}
-            tone="danger"
-            icon={<Trash2 aria-hidden="true" className="size-4" />}
+          <RowMenu
+            label={`Ещё действия: «${row.original.studentName}»`}
+            items={[
+              {
+                text: 'Удалить',
+                label: `Удалить запись «${row.original.studentName}»`,
+                icon: <Trash2 aria-hidden="true" className="size-4" />,
+                onClick: () => onDelete(row.original),
+                tone: 'danger',
+              },
+            ]}
           />
         </div>
       ),

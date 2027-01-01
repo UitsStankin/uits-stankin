@@ -103,7 +103,7 @@ export default function EditableSection({ slug }: EditableSectionProps) {
       )}
 
       {text !== null && (
-        <section className="rounded bg-white p-6 shadow-sm md:p-8">
+        <section className="panel p-6 md:p-8">
           <Markdown text={text} />
         </section>
       )}

@@ -130,7 +130,7 @@ function TeacherEditor({ card, onDone }: { card: Teacher | null; onDone: () => v
   const form = useTeacherAdminForm(card, onDone);
 
   return (
-    <section className="rounded bg-white p-6 shadow-sm">
+    <section className="panel p-6">
       <TeacherCardForm
         register={form.register}
         control={form.control}

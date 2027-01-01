@@ -1,6 +1,6 @@
-import { Select } from '@shared/ui/Controls';
-import { cn, errorId, hintId } from '@shared/lib';
+import { errorId, hintId } from '@shared/lib';
 import { FieldShell } from '@shared/ui/FormFields';
+import { Picker, type PickerOption } from '@shared/ui/Picker';
 import type { TeacherListItem } from '@shared/types';
 
 import { teacherFullName } from '../lib/teacherPresenters';
@@ -79,31 +79,31 @@ export function TeacherSelect({
     value !== null && !isLoading && !teachers.some((teacher) => teacher.id === value);
 
   // Объяснение и ошибку диктор услышит только через `aria-describedby`.
+  const options: PickerOption<number | null>[] = [
+    { value: null, label: emptyLabel(isLoading, hasFailed, noneLabel) },
+    ...(isMissing ? [{ value, label: currentName ?? `Карточка № ${String(value)}` }] : []),
+    ...teachers.map((teacher) => ({
+      value: teacher.id,
+      label: teacher.archived
+        ? `${teacherFullName(teacher)} (в архиве)`
+        : teacherFullName(teacher),
+    })),
+  ];
   const describedBy = [hintId(id), error && errorId(id)].filter(Boolean).join(' ');
 
   return (
     <FieldShell id={id} label={label} error={error}>
-      <Select
+      <Picker
         id={id}
-        className={cn(
-          'w-full rounded border border-gray-300 bg-white px-3 py-2',
-          'text-base text-text-default transition-colors focus:border-primary focus:ring-0',
-          'aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-60',
-        )}
+        listLabel={label}
+        options={options}
+        selected={[value]}
+        onPick={onChange}
+        text={options.find((option) => option.value === value)?.label ?? options[0].label}
         disabled={isLoading || hasFailed}
         aria-invalid={error !== undefined}
         aria-describedby={describedBy}
-        value={value === null ? '' : String(value)}
-        onChange={(event) => onChange(event.target.value === '' ? null : Number(event.target.value))}
-      >
-        <option value="">{emptyLabel(isLoading, hasFailed, noneLabel)}</option>
-        {isMissing && <option value={value}>{currentName ?? `Карточка № ${value}`}</option>}
-        {teachers.map((teacher) => (
-          <option key={teacher.id} value={teacher.id}>
-            {teacher.archived ? `${teacherFullName(teacher)} (в архиве)` : teacherFullName(teacher)}
-          </option>
-        ))}
-      </Select>
+      />
 
       <p id={hintId(id)} className="text-sm text-text-muted">
         {hint}

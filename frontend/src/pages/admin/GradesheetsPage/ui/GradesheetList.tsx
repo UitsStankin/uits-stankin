@@ -1,4 +1,5 @@
-import { primaryButton, secondaryButton } from '@shared/ui/buttonClass';
+import { Button } from '@shared/ui/Button';
+import { buttonClass } from '@shared/ui/buttonClass';
 import { Input } from '@shared/ui/Controls';
 import { FormError } from '@shared/ui/FormButtons';
 import { FilePicker } from '@shared/ui/FilePicker';
@@ -17,12 +18,12 @@ export function GradesheetList({ state }: { state: ReturnType<typeof useGradeshe
   return (
     <section className="grid gap-5">
       <PageHeading>Ведомости</PageHeading>
-      <form onSubmit={state.selectFile} className="grid gap-3 rounded bg-white p-gutter-sm shadow-sm sm:p-gutter">
+      <form onSubmit={state.selectFile} className="panel grid gap-3 p-gutter-sm sm:p-gutter">
         <h2 className="text-h5 text-text-heading">Импорт из Excel</h2>
         <FieldShell id="gradesheet-file" label={'Книга Excel (.xlsx, до 5\u00a0МБ)'}>
           <FilePicker id="gradesheet-file" name="file" accept=".xlsx" disabled={upload.isPending} />
         </FieldShell>
-        <button className={`w-fit ${primaryButton}`} disabled={upload.isPending}>Загрузить книгу</button>
+        <Button type="submit" variant="primary" className="w-fit" disabled={upload.isPending}>Загрузить книгу</Button>
         <FormError message={uploadError || null} />
         {upload.data && (
           <div aria-live="polite">
@@ -51,15 +52,15 @@ export function GradesheetList({ state }: { state: ReturnType<typeof useGradeshe
           onConfirm={state.confirmUpload} onCancel={state.cancelUpload} />
       )}
       <form key={state.formKey} onSubmit={state.applyFilters}
-        className="grid gap-3 rounded bg-white p-gutter-sm shadow-sm sm:p-gutter sm:grid-cols-3">
+        className="panel grid gap-3 p-gutter-sm sm:p-gutter sm:grid-cols-3">
         {Object.entries(gradesheetFilters).map(([name, label]) => (
           <FieldShell key={name} id={`gradesheet-${name}`} label={label}>
             <Input id={`gradesheet-${name}`} name={name} defaultValue={filters[name] ?? ''} />
           </FieldShell>
         ))}
         <div className="flex items-center gap-3 sm:col-span-3">
-          <button className={primaryButton}>Применить</button>
-          <Link className={secondaryButton} to={ADMIN_GRADESHEETS_ROUTE} onClick={state.resetFilters}>Сбросить</Link>
+          <Button type="submit" variant="primary">Применить</Button>
+          <Link className={buttonClass('ghost')} to={ADMIN_GRADESHEETS_ROUTE} onClick={state.resetFilters}>Сбросить</Link>
         </div>
       </form>
       <LoadStatus pending={query.isPending} error={query.error} retry={query.refetch} />
@@ -70,7 +71,7 @@ export function GradesheetList({ state }: { state: ReturnType<typeof useGradeshe
           )}
           <ul className="grid gap-3">
             {query.data.content.map((sheet) => (
-              <li key={sheet.id} className="rounded bg-white p-gutter-sm shadow-sm sm:p-gutter">
+              <li key={sheet.id} className="panel p-gutter-sm sm:p-gutter">
                 <h2 className="text-h5 text-text-heading">
                   <Link className={linkClass} to={adminGradesheetRoute(sheet.id)}>{sheet.discipline} · {sheet.group}</Link>
                 </h2>

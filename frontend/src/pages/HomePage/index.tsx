@@ -41,9 +41,9 @@ export default function HomePage() {
         <nav aria-label="Основные разделы" className="mt-5 grid grid-cols-1 gap-2 @min-[22.5rem]:grid-cols-2 @min-[45.5rem]:grid-cols-4">
           {[[SCHEDULE_SUMMARY_ROUTE, 'Расписание'], [TEACHERS_ROUTE, 'Преподаватели'],
             ['/educational-activities/bachelor/edu-plans', 'Учебные планы'], [PUBLICATIONS_ROUTE, 'Публикации']].map(([to, label]) => (
-            <Link key={to} to={to} className="group flex items-center justify-between gap-2 rounded-lg bg-white px-[min(0.75rem,3vw)] py-2.5 font-semibold text-primary transition-colors hover:bg-secondary">
+            <Link key={to} to={to} className="flex items-center justify-between gap-2 rounded bg-white px-[min(0.875rem,3vw)] py-2.5 font-medium text-primary transition-colors duration-120 hover:bg-selected">
               {label}
-              <ArrowRight aria-hidden className="size-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight aria-hidden className="size-4 shrink-0" />
             </Link>
           ))}
         </nav>

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { scheduleKeys } from '@entities/schedule';
 import { examHandlers, makeExam, problemResponse, teachersFixture } from '@shared/api/mocks';
 import { server } from '@shared/api/mocks/server';
+import { openPopup, pickOption } from '@/test/popup';
 import { renderWithProviders } from '@/test/render';
 
 import ExamSchedulePage from './index';
@@ -80,10 +81,11 @@ describe('ExamSchedulePage (F-56)', () => {
     renderPage();
 
     const select = await screen.findByRole('combobox', { name: 'Группа' });
+    openPopup(select);
     await waitFor(() => {
       expect(
-        within(select)
-          .getAllByRole('option')
+        screen
+          .getAllByRole('option', { hidden: true })
           .map((option) => option.textContent),
       ).toEqual(['Все группы', 'ИДБ-23-01', 'ИДБ-23-02', 'ИДМ-25-01']);
     });
@@ -101,8 +103,8 @@ describe('ExamSchedulePage (F-56)', () => {
     renderPage();
 
     const select = await screen.findByRole('combobox', { name: 'Группа' });
-    await screen.findByRole('option', { name: 'ИДБ-23-02' });
-    fireEvent.change(select, { target: { value: 'ИДБ-23-02' } });
+    openPopup(select);
+    fireEvent.click(await screen.findByRole('option', { name: 'ИДБ-23-02', hidden: true }));
 
     expect(locationSearch()).toBe('?group=ИДБ-23-02');
     // Экзамен потока «ИДБ-23-01, ИДБ-23-02» найден по одному коду — это
@@ -119,11 +121,9 @@ describe('ExamSchedulePage (F-56)', () => {
     await waitFor(() => {
       expect(examNames()).toEqual(['Системы реального времени']);
     });
-    expect(screen.getByRole('combobox', { name: 'Группа' })).toHaveValue('ИДМ-25-01');
+    expect(screen.getByRole('combobox', { name: 'Группа' })).toHaveTextContent('ИДМ-25-01');
 
-    fireEvent.change(screen.getByRole('combobox', { name: 'Группа' }), {
-      target: { value: '' },
-    });
+    pickOption(screen.getByRole('combobox', { name: 'Группа' }), 'Все группы');
 
     expect(locationSearch()).toBe('');
     await waitFor(() => {
@@ -142,7 +142,7 @@ describe('ExamSchedulePage (F-56)', () => {
     );
     // Группы нет в списке, но в выборе она стоит: иначе над пустой выдачей
     // висело бы «Все группы».
-    expect(screen.getByRole('combobox', { name: 'Группа' })).toHaveValue('ИДБ-99-99');
+    expect(screen.getByRole('combobox', { name: 'Группа' })).toHaveTextContent('ИДБ-99-99');
   });
 
   it('пустая сессия при PDF в карточках — отсылает к ним', async () => {

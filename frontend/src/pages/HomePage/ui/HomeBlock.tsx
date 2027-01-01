@@ -31,7 +31,7 @@ interface HomeBlockProps {
  * Рамка, а не белая карточка: она не притворяется содержимым и не выглядит
  * так, как увидит её посетитель.
  *
- * Карточка та же, что у статьи новости (`bg-white`, `shadow-sm`, те же
+ * Карточка та же, что у статьи новости (`panel`, те же
  * отступы): фон портала серый, и текст, положенный прямо на него,
  * выглядел бы потерянным куском вёрстки.
  */
@@ -51,7 +51,7 @@ export function HomeBlock({ block, name, returnTo }: HomeBlockProps) {
           </div>
         )}
 
-        <section className="rounded bg-white p-6 shadow-sm md:p-8">
+        <section className="panel p-6 md:p-8">
           <Suspense fallback={null}>
             <Markdown text={text} />
           </Suspense>

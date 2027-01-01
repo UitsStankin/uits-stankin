@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import { cn, formatDate } from '@shared/lib';
+import { Tag } from '@shared/ui/Tag';
 import type { News } from '@shared/types';
 
 import { coverSources } from '../lib/coverSources';
@@ -33,8 +34,8 @@ export function NewsCard({ news, href, className }: NewsCardProps) {
     // и дату, и анонс — диктор читал бы абзац вместо заголовка.
     <article
       className={cn(
-        'relative flex flex-col overflow-hidden rounded bg-white shadow-sm transition-shadow',
-        'hover:shadow focus-within:shadow sm:flex-row',
+        'panel relative flex flex-col overflow-hidden transition-colors',
+        'hover:border-field focus-within:border-field sm:flex-row',
         className,
       )}
     >
@@ -58,9 +59,7 @@ export function NewsCard({ news, href, className }: NewsCardProps) {
 
       <div className="flex min-w-0 flex-1 flex-col gap-2 p-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
-          <span className="rounded-pill bg-secondary px-2.5 py-0.5 font-bold text-text-heading">
-            {postTypeLabel(news.postType)}
-          </span>
+          <Tag>{postTypeLabel(news.postType)}</Tag>
 
           {/* dateTime — машиночитаемая форма: пользователь видит «24 июля
               2026 г.», а поисковик и диктор получают исходный ISO. */}

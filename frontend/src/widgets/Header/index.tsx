@@ -10,6 +10,7 @@ import { LoginLink } from './ui/LoginLink';
 import { SessionSkeleton } from './ui/SessionSkeleton';
 import { UserMenu } from './ui/UserMenu';
 import { useDropdownState } from './model/useDropdownState';
+import { LOGO_HEIGHT } from './lib/logoHeight';
 import { buildProfileMenu } from './lib/profileMenu';
 import type { HeaderProps } from './Header.types';
 
@@ -29,7 +30,7 @@ export default function Header({ className, variant = 'portal' }: HeaderProps) {
           <BurgerButton isNavOpen={isMobileNavOpen} onClick={openMobileNav} />
         )}
         <UniversityLogo />
-        <Logo className="shrink-0 border-l border-gray-300 pl-[7px] sm:pl-4" emblemClassName="h-[40px] sm:h-[52px]" />
+        <Logo className="shrink-0 border-l border-gray-300 pl-[7px] sm:pl-4" emblemClassName={LOGO_HEIGHT} />
         <ReadingSettings />
         {variant === 'portal' && <AccountMenu />}
       </div>

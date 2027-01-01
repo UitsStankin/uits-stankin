@@ -1,3 +1,4 @@
+import { Button } from './Button';
 import Modal from './Modal';
 
 interface ConfirmDialogProps {
@@ -53,34 +54,24 @@ export default function ConfirmDialog({
       <p className="text-base text-text-default">{description}</p>
 
       <div className="mt-gutter flex flex-wrap justify-end gap-2">
-        <button
-          type="button"
-          onClick={onCancel}
-          disabled={isPending}
-          className="rounded border border-default px-4 py-2 text-base font-bold text-text-default transition-colors hover:bg-background-default disabled:opacity-50"
-        >
+        <Button onClick={onCancel} disabled={isPending}>
           Отмена
-        </button>
+        </Button>
 
         {alternative && (
-          <button
-            type="button"
-            onClick={alternative.onClick}
-            disabled={isPending}
-            className="rounded border border-primary px-4 py-2 text-base font-bold text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
-          >
+          <Button onClick={alternative.onClick} disabled={isPending}>
             {alternative.label}
-          </button>
+          </Button>
         )}
 
-        <button
-          type="button"
+        <Button
+          variant="confirm-danger"
           onClick={onConfirm}
-          disabled={isPending}
-          className="rounded bg-danger px-4 py-2 text-base font-bold text-white transition-colors hover:bg-danger/90 disabled:opacity-50"
+          isPending={isPending}
+          pendingLabel={pendingLabel}
         >
-          {isPending ? pendingLabel : confirmLabel}
-        </button>
+          {confirmLabel}
+        </Button>
       </div>
     </Modal>
   );

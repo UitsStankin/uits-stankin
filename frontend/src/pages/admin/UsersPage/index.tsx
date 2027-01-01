@@ -8,10 +8,11 @@ import Pagination from '@shared/ui/Pagination';
 import { SearchField } from '@shared/ui/SearchField';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { Button } from '@shared/ui/Button';
+import { LinkFilter } from '@shared/ui/LinkFilter';
 import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useUsersAdmin, type ActiveFilter } from './model/useUsersAdmin';
-import { FilterLinks } from './ui/FilterLinks';
 import { userColumns } from './ui/userColumns';
 
 const ROLE_OPTIONS: readonly { value: UserRole | null; label: string }[] = [
@@ -44,14 +45,10 @@ export default function UsersPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageHeading>Учётные записи</PageHeading>
 
-        <button
-          type="button"
-          onClick={model.startCreate}
-          className="flex items-center gap-2 rounded bg-primary px-4 py-2 text-base font-bold text-white transition-colors hover:bg-primary/90"
-        >
+        <Button variant="primary" onClick={model.startCreate}>
           <Plus aria-hidden="true" className="size-4" />
           Добавить
-        </button>
+        </Button>
       </div>
 
       <div className="flex flex-col gap-3">
@@ -67,14 +64,14 @@ export default function UsersPage() {
           }
         />
 
-        <FilterLinks
+        <LinkFilter
           label="Роль"
           current={model.role}
           options={ROLE_OPTIONS}
           hrefFor={model.hrefForRole}
         />
 
-        <FilterLinks
+        <LinkFilter
           label="Состояние"
           current={model.active}
           options={ACTIVE_OPTIONS}

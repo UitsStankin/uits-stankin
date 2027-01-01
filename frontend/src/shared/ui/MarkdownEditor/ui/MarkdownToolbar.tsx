@@ -1,6 +1,7 @@
 import type { FocusEvent, KeyboardEvent } from 'react';
 
 import { cn } from '@shared/lib';
+import { iconButton } from '@shared/ui/buttonClass';
 
 import type { ToolbarAction, ToolbarButton } from '../model/toolbarButtons';
 
@@ -61,10 +62,8 @@ export function MarkdownToolbar({
             aria-label={label}
             tabIndex={index === activeIndex ? 0 : -1}
             className={cn(
-              'rounded p-1.5 text-text-default transition-colors',
-              'hover:bg-gray-200 hover:text-text-heading',
-              'focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
-              'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent',
+              iconButton,
+              'text-text-default',
             )}
           >
             <Icon aria-hidden="true" className="size-4" />

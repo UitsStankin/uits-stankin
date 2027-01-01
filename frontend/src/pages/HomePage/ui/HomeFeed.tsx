@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 import { ChevronRight } from 'lucide-react';
 
 import { NewsCard, NewsCardSkeleton } from '@entities/news';
+import { RetryButton } from '@shared/ui/StatusAction';
 import StatusBlock from '@shared/ui/StatusBlock';
 import type { PostType } from '@shared/types';
 
@@ -96,18 +97,5 @@ export function HomeFeed({ postType, feed, hrefForItem }: HomeFeedProps) {
         </>
       )}
     </section>
-  );
-}
-
-/** Одинаковая кнопка у сбоя и у обрыва связи — как на ленте. */
-function RetryButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="rounded bg-primary px-4 py-2 text-base font-bold text-white transition-colors hover:bg-primary/90"
-    >
-      Повторить
-    </button>
   );
 }

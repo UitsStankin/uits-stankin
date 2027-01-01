@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { makeLesson } from '@shared/api/mocks';
 import type { TeacherSchedule } from '@shared/types';
 
-import { lessonSlots, summaryLessons, summaryTeachers } from './summary';
+import { lessonSlots, shortTeacherName, summaryLessons, summaryTeachers } from './summary';
 
 const schedules: TeacherSchedule[] = [
   {
@@ -59,5 +59,13 @@ describe('lessonSlots', () => {
 
   it('пустой день — пустой список, без номеров-заглушек', () => {
     expect(lessonSlots([])).toEqual([]);
+  });
+});
+
+describe('shortTeacherName', () => {
+  it('сокращает имя и отчество до инициалов', () => {
+    expect(shortTeacherName('Абрамов Никита Сергеевич')).toBe('Абрамов\u00a0Н.\u00a0С.');
+    expect(shortTeacherName('Ли Вэй')).toBe('Ли\u00a0В.');
+    expect(shortTeacherName('Иванов')).toBe('Иванов');
   });
 });

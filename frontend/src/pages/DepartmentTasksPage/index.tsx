@@ -3,13 +3,14 @@ import { Plus } from 'lucide-react';
 import { isApiError } from '@shared/api';
 import { usePortalDay } from '@shared/lib/usePortalDay';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
-import { primaryButton, secondaryButton } from '@shared/ui/buttonClass';
+import { Button } from '@shared/ui/Button';
 import FormModal from '@shared/ui/FormModal';
 import Modal from '@shared/ui/Modal';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { RetryButton } from '@shared/ui/StatusAction';
 import type { DepartmentTask } from '@shared/types/departmentTask.types';
 import { PageHeading } from '@shared/ui/PageHeading';
+import { Segmented } from '@shared/ui/Segmented';
 
 import { useDepartmentTasks } from './model/useDepartmentTasks';
 import { useTaskEditor } from './model/useTaskEditor';
@@ -17,10 +18,11 @@ import { TaskCard } from './ui/TaskCard';
 import { TaskFilters } from './ui/TaskFilters';
 import { TaskForm } from './ui/TaskForm';
 import { TaskGantt } from './ui/TaskGantt';
+import { taskGrid } from './ui/taskGrid';
 
 const VIEWS = [
-  { kind: 'list', title: 'Список' },
-  { kind: 'gantt', title: 'Диаграмма Ганта' },
+  { value: 'list', label: 'Список' },
+  { value: 'gantt', label: 'Диаграмма Ганта' },
 ] as const;
 
 type Model = ReturnType<typeof useDepartmentTasks>;
@@ -55,8 +57,8 @@ export default function DepartmentTasksPage() {
   const selected = tasks.find(({ id }) => id === detailId);
   const totalPages = state.query.data?.totalPages ?? 0;
 
-  function renderCard(task: DepartmentTask) {
-    return <TaskCard task={task} today={today} userId={state.profile?.id}
+  function renderCard(task: DepartmentTask, isExpanded = false) {
+    return <TaskCard task={task} isExpanded={isExpanded} today={today} userId={state.profile?.id}
             canManage={state.canManage} busy={state.mutation.isPending} onChange={state.act}
             onEdit={(item) => { setDetailId(null); state.edit(item); }}
             onDelete={(item) => { setDetailId(null); state.askDelete(item); }} />;
@@ -66,39 +68,36 @@ export default function DepartmentTasksPage() {
     <div className="grid w-full gap-gutter">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageHeading>Задачи кафедры</PageHeading>
-        {state.canCreate && <button type="button" onClick={() => state.edit(null)}
-          className={primaryButton}><Plus aria-hidden="true" className="size-4" />Создать задачу</button>}
+        {state.canCreate && <Button variant="primary" onClick={() => state.edit(null)}><Plus aria-hidden="true" className="size-4" />Создать задачу</Button>}
       </div>
       <TaskFilters filters={state.filters} staff={state.directory.data ?? []} onChange={state.changeFilters} />
-      <div role="group" aria-label="Вид задач" className="flex flex-wrap gap-2">
-        {VIEWS.map(({ kind, title }) => (
-          <button key={kind} type="button" onClick={() => state.setView(kind)} aria-pressed={state.view === kind}
-            className={state.view === kind ? primaryButton : secondaryButton}>{title}</button>
-        ))}
-      </div>
+      <Segmented label="Вид задач" options={VIEWS} current={state.view} onChange={state.setView} />
       {state.query.isPaused && !state.query.data && <StatusBlock title="Нет связи с сервером" action={<RetryButton onClick={() => void state.query.refetch()} />} />}
       {state.query.isLoading && <p role="status">Загружаем задачи…</p>}
       {state.query.isError && <StatusBlock tone="danger" title="Не удалось загрузить задачи"
         description={state.query.error.message} action={<RetryButton onClick={() => void state.query.refetch()} />} />}
       {state.query.isSuccess && tasks.length === 0 && (
         <StatusBlock title={state.page > 1 ? 'На этой странице задач нет' : 'Задачи не найдены'}
-          action={state.page > 1 ? <button type="button" className="underline" onClick={() => state.setPage(1)}>На первую страницу</button> : undefined} />
+          action={state.page > 1 ? <Button onClick={() => state.setPage(1)}>На первую страницу</Button> : undefined} />
       )}
       {tasks.length > 0 && (state.view === 'gantt' ? <TaskGantt tasks={tasks} today={today} onSelect={(task) => setDetailId(task.id)} /> : (
-        <ul className="grid gap-3">
-          {tasks.map((task) => <li key={task.id}>{renderCard(task)}</li>)}
-        </ul>
+        <div className="panel @container">
+          <div aria-hidden="true" className={`hidden h-11 items-center border-b border-default px-5 text-sm font-medium text-text-muted @min-[59rem]:grid ${taskGrid}`}>
+            <span>Задача</span><span>Срок</span><span>Мой статус</span><span>Общий статус</span>
+          </div>
+          <ul className="divide-y divide-default">
+            {tasks.map((task) => <li key={task.id} className="px-5 py-4">{renderCard(task)}</li>)}
+          </ul>
+        </div>
       ))}
       {totalPages > 1 && (
         <nav aria-label="Страницы задач" className="flex flex-wrap items-center gap-3">
-          <button type="button" disabled={state.page === 1} className={secondaryButton}
-            onClick={() => state.setPage(state.page - 1)}>Назад</button>
+          <Button disabled={state.page === 1} onClick={() => state.setPage(state.page - 1)}>Назад</Button>
           <span>Страница {state.page} из {totalPages}</span>
-          <button type="button" disabled={state.page >= totalPages} className={secondaryButton}
-            onClick={() => state.setPage(state.page + 1)}>Дальше</button>
+          <Button disabled={state.page >= totalPages} onClick={() => state.setPage(state.page + 1)}>Дальше</Button>
         </nav>
       )}
-      {selected && <Modal title="Подробности задачи" onClose={() => setDetailId(null)}>{renderCard(selected)}</Modal>}
+      {selected && <Modal title="Подробности задачи" onClose={() => setDetailId(null)}>{renderCard(selected, true)}</Modal>}
       {state.editor && <Editor task={state.editor.task} today={today} state={state} />}
       {state.deleting && <ConfirmDialog title="Удалить задачу?"
         description={state.mutation.error?.message ?? `Задача «${state.deleting.title}» и отметки исполнителей будут удалены.`}

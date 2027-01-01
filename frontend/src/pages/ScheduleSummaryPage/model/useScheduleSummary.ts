@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 
 import {
+  type ScheduleDay,
   type ScheduleWeekState,
   type SummaryLesson,
   type SummaryTeacher,
@@ -13,21 +14,32 @@ import {
 } from "@entities/schedule";
 import { teacherRoute } from "@shared/config/routes";
 
+import { shownDay } from "../lib/shownDay";
+
 /** Имя query-параметра — контрактное, как у самой ручки. */
 export const TEACHER_PARAM = "teacherId";
 
 /** Отбор «Только с аудиторией». */
 export const CABINET_PARAM = "cabinet";
 
+export const VIEW_PARAM = "view";
+
+export const DAY_PARAM = "day";
+
+export type SummaryView = "day" | "week";
+
 /** Что странице сводного расписания нужно знать о запросе, адресе и неделе. */
 export type ScheduleSummaryState = {
   week: ScheduleWeekState<SummaryLesson>;
+  view: SummaryView;
+  setView: (view: SummaryView) => void;
+  day: ScheduleDay<SummaryLesson>;
+  setDay: (weekDay: number) => void;
   /** Все, у кого есть пары, — для выбора. */
   teachers: readonly SummaryTeacher[];
   /** Выбранные и известные по ответу, в порядке выбора. */
   selected: readonly SummaryTeacher[];
-  addTeacher: (id: number) => void;
-  removeTeacher: (id: number) => void;
+  setTeachers: (ids: readonly number[]) => void;
   clearTeachers: () => void;
   onlyWithCabinet: boolean;
   setOnlyWithCabinet: (value: boolean) => void;
@@ -91,12 +103,17 @@ export function useScheduleSummary(): ScheduleSummaryState {
   );
   const week = useScheduleWeek(lessons);
 
-  const setOnlyWithCabinet = (value: boolean) => {
+  const defaultView: SummaryView = selected.length > 0 ? "week" : "day";
+  const chosenView = searchParams.get(VIEW_PARAM);
+  const view =
+    chosenView === "day" || chosenView === "week" ? chosenView : defaultView;
+
+  const setParam = (name: string, value: string | null) => {
     setSearchParams(
       (current) => {
         const next = new URLSearchParams(current);
-        if (value) next.set(CABINET_PARAM, "1");
-        else next.delete(CABINET_PARAM);
+        if (value === null) next.delete(name);
+        else next.set(name, value);
         return next;
       },
       { replace: true, preventScrollReset: true },
@@ -126,27 +143,20 @@ export function useScheduleSummary(): ScheduleSummaryState {
 
   return {
     week,
+    view,
+    setView: (next) => setParam(VIEW_PARAM, next === defaultView ? null : next),
+    day: shownDay(week.days, week.today, searchParams.get(DAY_PARAM)),
+    setDay: (weekDay) => setParam(DAY_PARAM, String(weekDay)),
     teachers,
     selected,
     // Выбор строится от известных: неизвестный `id` из адреса пропадает
     // при первой же правке выбора, а не тянется за ним вечно.
-    addTeacher: (id) => {
-      if (!selected.some((teacher) => teacher.id === id)) {
-        setTeacherIds([...selected.map((teacher) => teacher.id), id]);
-      }
-    },
-    removeTeacher: (id) => {
-      setTeacherIds(
-        selected
-          .filter((teacher) => teacher.id !== id)
-          .map((teacher) => teacher.id),
-      );
-    },
+    setTeachers: setTeacherIds,
     clearTeachers: () => {
       setTeacherIds([]);
     },
     onlyWithCabinet,
-    setOnlyWithCabinet,
+    setOnlyWithCabinet: (value) => setParam(CABINET_PARAM, value ? "1" : null),
     teacherHref,
     isLoading: query.isLoading,
     /** Запрос приостановлен: нет сети либо вкладка в фоне, показать нечего. */

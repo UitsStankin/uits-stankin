@@ -8,6 +8,7 @@ import { server } from '@shared/api/mocks/server';
 import { useToastStore } from '@shared/store';
 import type { HelperRequest } from '@shared/types';
 import ToastViewport from '@shared/ui/Toast';
+import { clickMenuItem } from '@/test/popup';
 import { renderWithProviders } from '@/test/render';
 
 import AdminHelpersPage from './index';
@@ -349,11 +350,7 @@ describe('AdminHelpersPage, форма', () => {
     renderHelpers();
 
     await screen.findByRole('cell', { name: 'Агафонов Виктор Николаевич' });
-    fireEvent.click(
-      rowOf('Агафонов Виктор Николаевич').getByRole('button', {
-        name: 'Удалить карточку «Агафонов Виктор Николаевич»',
-      }),
-    );
+    await clickMenuItem('Удалить карточку «Агафонов Виктор Николаевич»');
     fireEvent.click(
       within(screen.getByRole('dialog', { name: 'Удалить карточку сотрудника?' })).getByRole(
         'button',
@@ -369,11 +366,7 @@ describe('AdminHelpersPage, форма', () => {
     renderHelpers();
 
     await screen.findByRole('cell', { name: 'Агафонов Виктор Николаевич' });
-    fireEvent.click(
-      rowOf('Агафонов Виктор Николаевич').getByRole('button', {
-        name: 'Удалить карточку «Агафонов Виктор Николаевич»',
-      }),
-    );
+    await clickMenuItem('Удалить карточку «Агафонов Виктор Николаевич»');
     fireEvent.click(
       within(screen.getByRole('dialog', { name: 'Удалить карточку сотрудника?' })).getByRole(
         'button',

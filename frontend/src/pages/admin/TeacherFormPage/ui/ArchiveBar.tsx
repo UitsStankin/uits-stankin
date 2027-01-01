@@ -1,5 +1,7 @@
 import { Archive, ArchiveRestore } from 'lucide-react';
 
+import { Button } from '@shared/ui/Button';
+
 interface ArchiveBarProps {
   archived: boolean;
   onArchive: () => void;
@@ -26,18 +28,16 @@ interface ArchiveBarProps {
  */
 export function ArchiveBar({ archived, onArchive, onUnarchive, isPending }: ArchiveBarProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded bg-white px-6 py-4 shadow-sm">
+    <div className="panel flex flex-wrap items-center justify-between gap-3 px-6 py-4">
       <p className="text-base text-text-default">
         {archived
           ? 'Карточка в архиве: в списках на сайте её нет, по прямой ссылке она открывается.'
           : 'Карточка действующая. Ушедшего преподавателя отправьте в архив — связи сохранятся, а привязанная учётная запись будет заблокирована.'}
       </p>
 
-      <button
-        type="button"
+      <Button
         onClick={archived ? onUnarchive : onArchive}
         disabled={isPending}
-        className="flex items-center gap-2 rounded border border-primary px-4 py-2 text-base font-bold text-primary transition-colors hover:bg-primary/10 disabled:opacity-50"
       >
         {archived ? (
           <ArchiveRestore aria-hidden="true" className="size-4" />
@@ -45,7 +45,7 @@ export function ArchiveBar({ archived, onArchive, onUnarchive, isPending }: Arch
           <Archive aria-hidden="true" className="size-4" />
         )}
         {archived ? 'Вернуть из архива' : 'В архив'}
-      </button>
+      </Button>
     </div>
   );
 }

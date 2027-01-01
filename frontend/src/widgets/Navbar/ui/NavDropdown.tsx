@@ -65,7 +65,7 @@ export function NavDropdown({
           isTopLevel
             ? // $nav-menu-height: 3rem, активный подчёркивается снизу
               ['h-12 border-b-2 px-3', isActive ? 'border-primary' : 'border-transparent']
-            : ['px-2.5 py-2 text-left', isActive && 'font-bold text-primary']
+            : ['min-h-10 rounded-md px-3 py-1.5 text-left hover:bg-gray-100', isOpen && 'bg-gray-100', isActive && 'font-bold text-primary']
         )}
       >
         {Icon && <Icon size={18} className="shrink-0" aria-hidden />}
@@ -77,9 +77,9 @@ export function NavDropdown({
           aria-hidden
           className={cn(
             'shrink-0 transition-transform',
-            // Вложенная стрелка поворачивается на -90°, потому что панель
-            // вылетает вбок, а не раскрывается вниз.
-            isOpen && (isTopLevel ? 'rotate-180' : '-rotate-90')
+            // Вложенная стрелка всегда смотрит вбок: панель вылетает туда,
+            // а раскрытую строку отличает заливка.
+            isTopLevel ? isOpen && 'rotate-180' : '-rotate-90'
           )}
         />
       </button>
@@ -92,11 +92,11 @@ export function NavDropdown({
           className={cn(
             // Панель из SCSS оригинала: белая, min-width 11rem, padding 5px 0,
             // тень 0 2px 12px rgba(0,0,0,.1), радиус $border-radius.
-            'absolute z-dropdown min-w-44 rounded bg-white py-1.25 shadow-[0_2px_12px_0_rgba(0,0,0,0.1)]',
+            'absolute z-dropdown min-w-44 rounded-lg border border-default bg-white p-1.5 shadow',
             // w-max — ширина по содержимому, как в оригинале. Потолок нужен
             // из-за «Профессорско-преподавательского состава».
             'w-max max-w-sm',
-            isTopLevel ? 'top-13 left-0' : 'top-0 left-full'
+            isTopLevel ? 'top-13 left-0' : '-top-1.5 left-full'
           )}
         >
           {children}
