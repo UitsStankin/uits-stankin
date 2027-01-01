@@ -103,7 +103,7 @@ export function TeacherCardForm({
   imageCategory,
 }: TeacherCardFormProps) {
   return (
-    <form onSubmit={onSubmit} noValidate className="mt-5 flex flex-col gap-5">
+    <form onSubmit={onSubmit} noValidate className="mt-5 flex flex-col gap-5 first:mt-0">
       {/* Фото: предпросмотр и выбор файла. Загрузка уходит сразу при
           выборе, до «Сохранить», — в кружке то, что вернул сервер.
           Кнопка удаления появляется, только если её дали: разбор

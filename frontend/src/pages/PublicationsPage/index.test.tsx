@@ -38,7 +38,7 @@ describe('Научные публикации', () => {
     change('Автор', 'чеканин');
     change('Год', '2024');
     change('Тег', '1');
-    fireEvent.click(screen.getByRole('button', { name: 'Применить' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Найти' }));
 
     expect(await screen.findByRole('link', { name: matching.name })).toHaveAttribute('href', publicationRoute(1));
     expect(screen.queryByText('Другая тема')).not.toBeInTheDocument();

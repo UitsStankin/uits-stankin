@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 
 import { conferenceDatesLabel } from '@entities/conference';
-import { formatDate } from '@shared/lib';
+import { cn, formatDate } from '@shared/lib';
 import type { Conference } from '@shared/types';
 import { ArticleCard } from '@shared/ui/ArticleCard';
 import { PageHeading } from '@shared/ui/PageHeading';
+import { RichText } from '@shared/ui/RichText';
+import { articleText } from '@shared/ui/richTextClass';
 
 interface ConferenceArticleProps {
   conference: Conference;
@@ -61,7 +63,7 @@ export function ConferenceArticle({ conference }: ConferenceArticleProps) {
         <PageHeading className="text-h3">{conference.title}</PageHeading>
 
         {conference.description && (
-          <p className="text-lg leading-normal text-text-default">{conference.description}</p>
+          <p className="text-xl leading-normal text-text-default">{conference.description}</p>
         )}
       </header>
 
@@ -111,10 +113,7 @@ export function ConferenceArticle({ conference }: ConferenceArticleProps) {
       {conference.content && (
         // prose из @tailwindcss/typography: у пришедшего HTML своих классов
         // нет, а сброс Tailwind снимает стили с h2, ul и blockquote.
-        <div
-          className="prose prose-sm mt-6 max-w-none prose-headings:text-text-heading prose-a:text-primary prose-img:rounded"
-          dangerouslySetInnerHTML={{ __html: conference.content }}
-        />
+        <RichText html={conference.content} className={cn(articleText, 'mt-6')} />
       )}
     </ArticleCard>
   );

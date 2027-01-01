@@ -9,16 +9,19 @@ import { server } from '@shared/api/mocks/server';
 import { renderWithProviders } from '@/test/render';
 import { signInAs } from '@/test/session';
 
-import EditableSection from './index';
+import EditableSection, { EditableSectionHeading } from './index';
 
 const PAGE_URL = '*/api/public/pages/fields-of-study';
 
 /** Раздел по слагу — так его ставят и страницы F-23, и контакты. */
 function renderSection(queryClient?: ReturnType<typeof signInAs>) {
-  return renderWithProviders(<EditableSection slug="fields-of-study" />, {
-    route: '/education/fields-of-study',
-    queryClient,
-  });
+  return renderWithProviders(
+    <>
+      <EditableSectionHeading slug="fields-of-study">Направления подготовки</EditableSectionHeading>
+      <EditableSection slug="fields-of-study" />
+    </>,
+    { route: '/education/fields-of-study', queryClient },
+  );
 }
 
 /** Раздел с заданным текстом — поверх умолчания моков, где все разделы пусты. */

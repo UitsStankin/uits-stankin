@@ -107,7 +107,7 @@ describe('AdminPostgraduatesPage, список', () => {
       target: { value: 'жданова' },
     });
 
-    expect(await screen.findByText('Найдено записей: 1')).toBeInTheDocument();
+    expect(await screen.findByText('Найдено: 1')).toBeInTheDocument();
     expect(screen.getByRole('cell', { name: 'Жданова Милана' })).toBeInTheDocument();
     expect(screen.queryByRole('cell', { name: 'Абдулов Тимур Русланович' })).not.toBeInTheDocument();
   });
@@ -116,7 +116,7 @@ describe('AdminPostgraduatesPage, список', () => {
     renderPage('/admin/postgraduates?q=2.3.1');
 
     expect(await screen.findByRole('searchbox')).toHaveValue('2.3.1');
-    expect(await screen.findByText(/Найдено записей:/)).toBeInTheDocument();
+    expect(await screen.findByText(/Найдено:/)).toBeInTheDocument();
   });
 
   it('говорит, что под поиск ничего не попало, и ведёт ко всему списку', async () => {

@@ -41,6 +41,7 @@ export function AchievementList({
           <AchievementCard
             achievement={achievement}
             href={hrefForAchievement(achievement.id)}
+            large
           />
         </li>
       ))}

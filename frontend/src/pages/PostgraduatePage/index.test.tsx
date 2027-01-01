@@ -253,7 +253,7 @@ describe('PostgraduatePage', () => {
     // на первой его бы не нашлось вовсе.
     expect(screen.queryByText('Абдулов Тимур Русланович')).not.toBeInTheDocument();
     expect(locationSearch()).toBe('');
-    expect(screen.getByText('Найдено аспирантов: 1')).toBeInTheDocument();
+    expect(screen.getByText('Найдено: 1')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Назад' }));
     expect(await screen.findByText('Абдулов Тимур Русланович')).toBeInTheDocument();
@@ -267,13 +267,13 @@ describe('PostgraduatePage', () => {
     expect(await screen.findByText('Абдулов Тимур Русланович')).toBeInTheDocument();
 
     typeSearch('соколов денис');
-    expect(await screen.findByText('Найдено аспирантов: 4', {}, AFTER_DEBOUNCE))
+    expect(await screen.findByText('Найдено: 4', {}, AFTER_DEBOUNCE))
       .toBeInTheDocument();
     expect(within(rowOf('Дорохова Алиса Игоревна')).getByText('Соколов Денис Игоревич'))
       .toBeInTheDocument();
 
     typeSearch('2026');
-    expect(await screen.findByText('Найдено аспирантов: 3', {}, AFTER_DEBOUNCE))
+    expect(await screen.findByText('Найдено: 3', {}, AFTER_DEBOUNCE))
       .toBeInTheDocument();
   });
 
@@ -298,7 +298,7 @@ describe('PostgraduatePage', () => {
     expect(screen.getByText(/По запросу «бузина» аспирантов нет/)).toBeInTheDocument();
     // Ноль тоже проговаривается: `role="status"` — единственное, что диктор
     // скажет о результате набора, а блок ниже сам себя не объявляет.
-    expect(screen.getByText('Найдено аспирантов: 0')).toBeInTheDocument();
+    expect(screen.getByText('Найдено: 0')).toBeInTheDocument();
     expect(screen.queryByText('Аспирантов пока нет')).not.toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
 
@@ -320,7 +320,7 @@ describe('PostgraduatePage', () => {
     renderPage(`${ROUTE}?q=202`);
 
     expect(await screen.findByText('Абдулов Тимур Русланович')).toBeInTheDocument();
-    expect(screen.getByText('Найдено аспирантов: 23')).toBeInTheDocument();
+    expect(screen.getByText('Найдено: 23')).toBeInTheDocument();
 
     const pagination = screen.getByRole('navigation', { name: 'Постраничная навигация' });
     const second = within(pagination).getByRole('link', { name: 'Страница 2' });
@@ -329,7 +329,7 @@ describe('PostgraduatePage', () => {
     fireEvent.click(second);
     expect(await screen.findByText('Хайруллин Ильдар Маратович')).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Поиск по таблице аспирантов' })).toHaveValue('202');
-    expect(screen.getByText('Найдено аспирантов: 23')).toBeInTheDocument();
+    expect(screen.getByText('Найдено: 23')).toBeInTheDocument();
   });
 
   /**
@@ -360,7 +360,7 @@ describe('PostgraduatePage', () => {
 
     expect(await screen.findByText('Абдулов Тимур Русланович')).toBeInTheDocument();
     expect(locationSearch()).toBe('');
-    expect(screen.queryByText(/Найдено аспирантов/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Найдено/)).not.toBeInTheDocument();
   });
 
   /**
@@ -372,7 +372,7 @@ describe('PostgraduatePage', () => {
     renderPage(`${ROUTE}?q=%20%20`);
 
     expect(await screen.findByText('Абдулов Тимур Русланович')).toBeInTheDocument();
-    expect(screen.queryByText(/Найдено аспирантов/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Найдено/)).not.toBeInTheDocument();
   });
 
   /** Искать не в чем — поля нет: раздел пуст целиком, а не по запросу. */

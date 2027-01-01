@@ -1,5 +1,6 @@
 import { DEFAULT_AVATAR_URL } from '@shared/config/avatar';
 import { cn } from '@shared/lib';
+import { personCard } from '@shared/ui/personCard';
 import type { Helper } from '@shared/types';
 
 import { helperFullName } from '../lib/helperPresenters';
@@ -23,7 +24,7 @@ export function HelperCard({ helper, className }: HelperCardProps) {
   return (
     <article
       className={cn(
-        'panel flex h-full flex-col items-center gap-3 p-5 text-center',
+        personCard,
         className,
       )}
     >

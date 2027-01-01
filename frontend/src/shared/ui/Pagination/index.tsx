@@ -44,7 +44,7 @@ export default function Pagination({ page, totalPages, buildHref, linkState, cla
   return (
     <nav
       aria-label="Постраничная навигация"
-      className={cn('flex justify-center sm:justify-start', className)}
+      className={cn('flex justify-center', className)}
     >
       <ul className="flex divide-x divide-default overflow-hidden rounded-lg border border-default bg-white">
         <li>

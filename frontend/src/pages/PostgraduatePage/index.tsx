@@ -1,10 +1,9 @@
-import EditableSection from '@widgets/EditableSection';
+import EditableSection, { EditableSectionHeading } from '@widgets/EditableSection';
 import Pagination from '@shared/ui/Pagination';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { useHiddenSearch } from '@shared/lib';
 import { SearchField } from '@shared/ui/SearchField';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
-import { PageHeading } from '@shared/ui/PageHeading';
 
 import { usePostgraduateList } from './model/usePostgraduateList';
 import { PostgraduateTable } from './ui/PostgraduateTable';
@@ -48,7 +47,7 @@ export default function PostgraduatePage() {
 
   return (
     <div className="flex w-full flex-col gap-gutter">
-      <PageHeading>Аспирантура</PageHeading>
+      <EditableSectionHeading slug="scientific-activity-postgraduate">Аспирантура</EditableSectionHeading>
 
       <EditableSection slug="scientific-activity-postgraduate" />
 
@@ -72,7 +71,7 @@ export default function PostgraduatePage() {
             value={text}
             onChange={setText}
             onClear={clear}
-            foundText={foundCount === null ? null : `Найдено аспирантов: ${foundCount}`}
+            foundCount={foundCount}
           />
         )}
 

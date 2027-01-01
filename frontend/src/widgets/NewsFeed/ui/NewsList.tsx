@@ -32,7 +32,7 @@ export function NewsList({ items, hrefForItem, isSwitching = false }: NewsListPr
     >
       {items.map((news) => (
         <li key={news.id}>
-          <NewsCard news={news} href={hrefForItem(news.id)} />
+          <NewsCard news={news} href={hrefForItem(news.id)} large />
         </li>
       ))}
     </ul>
