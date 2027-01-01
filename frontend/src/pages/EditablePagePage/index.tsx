@@ -1,6 +1,5 @@
-import EditableSection from '@widgets/EditableSection';
+import EditableSection, { EditableSectionHeading } from '@widgets/EditableSection';
 import type { EditablePageSlug } from '@shared/types';
-import { PageHeading } from '@shared/ui/PageHeading';
 
 interface EditablePagePageProps {
   slug: EditablePageSlug;
@@ -34,7 +33,7 @@ interface EditablePagePageProps {
 export default function EditablePagePage({ slug, heading }: EditablePagePageProps) {
   return (
     <div className="flex w-full flex-col gap-gutter">
-      <PageHeading>{heading}</PageHeading>
+      <EditableSectionHeading slug={slug}>{heading}</EditableSectionHeading>
 
       <EditableSection slug={slug} />
     </div>

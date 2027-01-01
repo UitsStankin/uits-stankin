@@ -10,7 +10,7 @@ import { PageHeading } from '@shared/ui/PageHeading';
 
 import { mutationMessage } from '../lib/mutationMessage';
 import type { useTags } from '../model/useTags';
-import { CatalogLink, MutationError, panelClass, PublicationsLayout, QueryStatus } from './common';
+import { MutationError, panelClass, PublicationsLayout, QueryStatus } from './common';
 
 export function Tags({ state }: { state: ReturnType<typeof useTags> }) {
   const { tags, editing, name, nameError, setName, confirmDelete, save, remove, submit, edit, confirm } = state;
@@ -18,7 +18,6 @@ export function Tags({ state }: { state: ReturnType<typeof useTags> }) {
   const id = 'publication-tag-name';
   return (
     <PublicationsLayout>
-      <CatalogLink />
       <PageHeading>Управление тегами</PageHeading>
       <form key={editing?.id ?? 'new'} noValidate className={`${panelClass} flex flex-col gap-4`} onSubmit={submit}>
         <FieldShell id={id} label={editing ? 'Новое название тега' : 'Название нового тега'} error={nameError ?? undefined}>

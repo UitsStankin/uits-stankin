@@ -1,6 +1,7 @@
 import { HelperCard } from '@entities/helper';
 import { cn } from '@shared/lib';
 import type { Helper } from '@shared/types';
+import { personCardItem } from '@shared/ui/personCard';
 
 interface HelperGridProps {
   helpers: readonly Helper[];
@@ -32,7 +33,7 @@ export function HelperGrid({ helpers, isSwitching = false }: HelperGridProps) {
       aria-busy={isSwitching}
     >
       {helpers.map((helper) => (
-        <li key={helper.id}>
+        <li key={helper.id} className={personCardItem}>
           <HelperCard helper={helper} />
         </li>
       ))}

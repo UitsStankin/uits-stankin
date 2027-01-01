@@ -18,11 +18,6 @@ export function PublicationDetail({ item, canEdit }: { item: Publication; canEdi
       <p className="text-sm text-text-muted">{[publicationSource(item.source), item.year, item.volN, item.pages && `с. ${item.pages}`, item.isbn && `ISBN ${item.isbn}`]
         .filter(Boolean).join(', ')}</p>
       <p className="whitespace-pre-wrap text-base">{item.description}</p>
-      <div className="flex flex-wrap gap-2 empty:hidden">
-        {url && <a className={secondaryButton} href={url}><ExternalLink aria-hidden className="size-4" />Открыть источник</a>}
-        {item.fileUrl && <a className={secondaryButton} href={item.fileUrl}><FileDown aria-hidden className="size-4" />Скачать PDF</a>}
-        {canEdit && <Link className={secondaryButton} to={publicationEditRoute(item.id)}><Pencil aria-hidden className="size-4" />Редактировать</Link>}
-      </div>
       {item.tags.length > 0 && (
         <ul className="flex flex-wrap gap-1">
           {item.tags.map((tag) => (
@@ -30,6 +25,11 @@ export function PublicationDetail({ item, canEdit }: { item: Publication; canEdi
           ))}
         </ul>
       )}
+      <div className="flex flex-wrap gap-2 empty:hidden">
+        {url && <a className={secondaryButton} href={url}><ExternalLink aria-hidden className="size-4" />Открыть источник</a>}
+        {item.fileUrl && <a className={secondaryButton} href={item.fileUrl}><FileDown aria-hidden className="size-4" />Скачать PDF</a>}
+        {canEdit && <Link className={secondaryButton} to={publicationEditRoute(item.id)}><Pencil aria-hidden className="size-4" />Редактировать</Link>}
+      </div>
     </article>
   );
 }

@@ -69,8 +69,13 @@ export function userColumns({
       meta: { width: 12 },
       header: 'Почта',
       enableSorting: false,
-      cell: ({ getValue }) =>
-        getValue() ?? <span className="text-text-muted">не заполнена</span>,
+      cell: ({ getValue }) => {
+        const email = getValue();
+        if (!email) return <span className="text-text-muted">не заполнена</span>;
+
+        const at = email.lastIndexOf('@');
+        return <>{email.slice(0, at)}<wbr />{email.slice(at)}</>;
+      },
     }),
 
     column.display({
@@ -100,10 +105,13 @@ export function userColumns({
       enableSorting: false,
       cell: ({ getValue }) => {
         const value = getValue();
+        if (value === null) return 'ни разу';
 
+        const [date, time] = (formatShortDateTime(value) ?? '—').split(', ');
         return (
-          <span>
-            {value === null ? 'ни разу' : (formatShortDateTime(value) ?? '—')}
+          <span className="flex flex-col cards:flex-row cards:gap-1.5">
+            <span>{date}</span>
+            {time && <span className="text-sm text-text-muted">{time}</span>}
           </span>
         );
       },

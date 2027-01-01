@@ -1,5 +1,4 @@
-import EditableSection from '@widgets/EditableSection';
-import { PageHeading } from '@shared/ui/PageHeading';
+import EditableSection, { EditableSectionHeading } from '@widgets/EditableSection';
 
 import { ContactsMap } from './ui/ContactsMap';
 import { DepartmentChat } from './ui/DepartmentChat';
@@ -27,7 +26,7 @@ import { DepartmentChat } from './ui/DepartmentChat';
 export default function ContactsPage() {
   return (
     <div className="flex w-full flex-col gap-gutter">
-      <PageHeading>Контакты</PageHeading>
+      <EditableSectionHeading slug="contacts">Контакты</EditableSectionHeading>
 
       {/* items-start обязателен: без него колонка растягивается по высоте
           карты, и карточка текста тянется пустым белым полем до её низа. */}

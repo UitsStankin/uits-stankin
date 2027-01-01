@@ -18,7 +18,7 @@ import { PageHeading } from '@shared/ui/PageHeading';
 import { Tag } from '@shared/ui/Tag';
 
 import type { useCatalog } from '../model/useCatalog';
-import { CatalogLink, linkClass, panelClass, PublicationsLayout, QueryStatus } from './common';
+import { linkClass, panelClass, PublicationsLayout, QueryStatus } from './common';
 
 export function Catalog({ state, canEdit, manage }: {
   state: ReturnType<typeof useCatalog>;
@@ -33,8 +33,7 @@ export function Catalog({ state, canEdit, manage }: {
   }
 
   return (
-    <PublicationsLayout>
-      {manage && <CatalogLink />}
+    <PublicationsLayout back={manage}>
       <PageHeading>{manage ? 'Управление публикациями' : 'Научные публикации'}</PageHeading>
       {canEdit && (
         <nav aria-label="Управление публикациями" className="flex flex-wrap gap-2">
@@ -61,9 +60,9 @@ export function Catalog({ state, canEdit, manage }: {
             {tags.data?.map((tag) => <option key={tag.id} value={tag.id}>{tag.name}</option>)}
           </Select>
         </FieldShell>
-        <div className="flex flex-wrap items-center gap-2 sm:col-span-3">
-          <Button type="submit" variant="primary">Применить</Button>
+        <div className="flex flex-wrap items-center justify-end gap-2 sm:col-span-3">
           <Button variant="ghost" onClick={resetFilters}>Сбросить</Button>
+          <Button type="submit" variant="primary">Найти</Button>
         </div>
       </form>
       <QueryStatus pending={catalog.isPending} error={failure.error} retry={failure.retry} />

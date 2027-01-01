@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useEditor, useEditorState, type Editor } from '@tiptap/react';
 
 import { cn, imageFileOf } from '@shared/lib';
-import { richTextClass } from '@shared/ui/richTextClass';
+import { cardText, richTextClass } from '@shared/ui/richTextClass';
 
 import { isEmptyHtml } from '../lib/html';
 import { richTextExtensions } from './extensions';
@@ -110,6 +110,7 @@ export function useRichTextEditor({
         // ровно то, что увидит посетитель.
         class: cn(
           richTextClass,
+          cardText,
           'min-h-40 px-3 py-2 focus:outline-none',
           // Плейсхолдер prose'а: пустой абзац схлопывается в ноль высоты,
           // и по пустому полю нечем попасть курсором.

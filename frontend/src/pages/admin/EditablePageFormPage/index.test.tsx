@@ -16,7 +16,7 @@ import { server } from '@shared/api/mocks/server';
 import { useToastStore } from '@shared/store';
 import type { EditablePage, EditablePageRequest } from '@shared/types';
 import ToastViewport from '@shared/ui/Toast';
-import EditableSection from '@widgets/EditableSection';
+import EditableSection, { EditableSectionHeading } from '@widgets/EditableSection';
 import { createTestQueryClient, renderWithProviders } from '@/test/render';
 import { signInAs } from '@/test/session';
 
@@ -353,7 +353,15 @@ describe('EditablePageFormPage, вход со страницы сайта', () =
     return renderWithProviders(
       <>
         <Routes>
-          <Route path="/contacts" element={<EditableSection slug="contacts" />} />
+          <Route
+            path="/contacts"
+            element={
+              <>
+                <EditableSectionHeading slug="contacts">Контакты</EditableSectionHeading>
+                <EditableSection slug="contacts" />
+              </>
+            }
+          />
           <Route path="/admin/pages" element={<p>Список разделов</p>} />
           <Route path="/admin/pages/:slug" element={<EditablePageFormPage />} />
         </Routes>

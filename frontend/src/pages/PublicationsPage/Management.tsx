@@ -7,7 +7,7 @@ import type { Publication } from '@entities/publication';
 import { usePublicationEditor, usePublicationToEdit } from './model/usePublication';
 import { useScholar } from './model/useScholar';
 import { useTags } from './model/useTags';
-import { CatalogLink, NotFound, PublicationsLayout, QueryStatus } from './ui/common';
+import { NotFound, PublicationsLayout, QueryStatus } from './ui/common';
 import { PublicationForm, type Draft } from './ui/PublicationForm';
 import { Scholar } from './ui/Scholar';
 import { Tags } from './ui/Tags';
@@ -34,7 +34,6 @@ function PublicationEditor({ item, draft }: { item?: Publication; draft: Draft }
   const navigate = useNavigate();
   return (
     <PublicationsLayout>
-      <CatalogLink />
       <PageHeading>{item ? 'Редактирование публикации' : 'Новая публикация'}</PageHeading>
       <PublicationForm item={item} draft={draft} state={state}
         onCancel={() => navigate(item ? publicationRoute(item.id) : PUBLICATION_MANAGE_ROUTE)} />

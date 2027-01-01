@@ -5,6 +5,7 @@ import { IMAGE_ACCEPT, cn, errorId } from '@shared/lib';
 import type { FileCategory } from '@shared/types';
 import { FieldShell } from '@shared/ui/FormFields';
 import Markdown from '@shared/ui/Markdown';
+import { articleText } from '@shared/ui/richTextClass';
 
 import { panelId, tabId } from './lib/tabIds';
 import { useEditorTabs } from './model/useEditorTabs';
@@ -142,7 +143,7 @@ export function MarkdownEditor({
             (value.trim() === '' ? (
               <p className="text-base text-text-muted">Текста пока нет.</p>
             ) : (
-              <Markdown text={value} />
+              <Markdown text={value} className={articleText} />
             ))}
         </div>
 

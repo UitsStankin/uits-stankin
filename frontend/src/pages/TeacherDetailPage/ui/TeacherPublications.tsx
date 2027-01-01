@@ -25,11 +25,6 @@ export function TeacherPublications({ state, standalone }: {
           description={query.error.message} action={<RetryButton onClick={query.refetch} />} />
       )}
       {total === 0 && <p>Публикации не найдены.</p>}
-      {standalone && totalPages > 0 && (
-        page > totalPages
-          ? <Link className="text-primary hover:underline" to={hrefForPage(1)}>На первую страницу</Link>
-          : <Pagination page={page} totalPages={totalPages} buildHref={hrefForPage} />
-      )}
       {publications.length > 0 && (
         <ul className="grid gap-3">
           {publications.map((item) => (
@@ -39,6 +34,11 @@ export function TeacherPublications({ state, standalone }: {
             </li>
           ))}
         </ul>
+      )}
+      {standalone && totalPages > 0 && (
+        page > totalPages
+          ? <Link className="text-primary hover:underline" to={hrefForPage(1)}>На первую страницу</Link>
+          : <Pagination page={page} totalPages={totalPages} buildHref={hrefForPage} />
       )}
       <Link className="text-primary hover:underline" to={`${PUBLICATIONS_ROUTE}?${new URLSearchParams({ author: surname })}`}>
         Искать «{surname}» в каталоге публикаций

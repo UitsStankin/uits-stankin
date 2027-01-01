@@ -1,3 +1,5 @@
+import { personCardItem } from '@shared/ui/personCard';
+
 import type { Contributor } from '../lib/contributors';
 import { ContributorCard } from './ContributorCard';
 
@@ -26,7 +28,7 @@ export function ContributorGrid({ contributors }: ContributorGridProps) {
   return (
     <ul className="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2 lg:grid-cols-4">
       {contributors.map((contributor) => (
-        <li key={contributor.name}>
+        <li key={contributor.name} className={personCardItem}>
           <ContributorCard contributor={contributor} />
         </li>
       ))}

@@ -5,6 +5,7 @@ import { accountName } from '@shared/lib';
 import type { DepartmentTask } from '@shared/types/departmentTask.types';
 import { Button } from '@shared/ui/Button';
 import Markdown from '@shared/ui/Markdown';
+import { cardText } from '@shared/ui/richTextClass';
 import { RowMenu } from '@shared/ui/RowMenu';
 import { Tag } from '@shared/ui/Tag';
 
@@ -64,7 +65,7 @@ export function TaskCard({
                 Подробнее
               </summary>
               <div className="flex flex-col gap-3 pt-2 pb-1">
-                {task.description && <Markdown text={task.description} />}
+                {task.description && <Markdown text={task.description} className={cardText} />}
                 {task.assignees.length > 0 && (
                   <ul aria-label="Исполнители" className="flex flex-col gap-1 text-sm">
                     {task.assignees.map((person) => (
