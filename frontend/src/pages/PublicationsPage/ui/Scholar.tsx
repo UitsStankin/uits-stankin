@@ -53,7 +53,7 @@ export function Scholar({ state }: { state: ReturnType<typeof useScholar> }) {
               );
             })}
           </ul>
-          <nav aria-label="Страницы Google Scholar" className="flex flex-wrap items-center gap-3">
+          <nav aria-label="Страницы Google Scholar" className="flex flex-wrap items-center justify-center gap-3">
             <Button disabled={page === 0 || results.isFetching}
               onClick={() => setPage(page - 1)}>Предыдущая</Button>
             <span>Страница {page + 1} из 3</span>

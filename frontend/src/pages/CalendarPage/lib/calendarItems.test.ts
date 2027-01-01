@@ -20,7 +20,6 @@ describe('calendarItems', () => {
         end: event.endedAt,
         allDay: false,
         color: '#3F51B5',
-        contrastColor: '#ffffff',
       },
     ]);
   });
@@ -55,12 +54,23 @@ describe('calendarItems', () => {
 });
 
 describe('dayHours', () => {
+  const week = { start: new Date(at(11, 2)), end: new Date(at(11, 9)) };
   const hours = (startedAt: string, endedAt: string) =>
-    dayHours(calendarItems([makeEvent({ startedAt, endedAt, allDay: false })]));
+    dayHours(calendarItems([makeEvent({ startedAt, endedAt, allDay: false })]), week);
 
-  it('показывает рабочий день, а сутки — только ради ночного события', () => {
-    expect(dayHours([])).toEqual({ from: '07:00', to: '22:00' });
-    expect(hours(at(11, 3, 6, 30), at(11, 3, 22, 15))).toEqual({ from: '06:00', to: '23:00' });
-    expect(hours(at(11, 3, 23), at(11, 4, 1))).toEqual({ from: '00:00', to: '24:00' });
+  it('показывает рабочий день и раздвигает его под событие', () => {
+    expect(dayHours([], week)).toEqual({ from: 7, to: 22 });
+    expect(hours(at(11, 3, 6, 30), at(11, 3, 22, 15))).toEqual({ from: 6, to: 23 });
+    expect(hours(at(11, 3, 20), at(11, 4))).toEqual({ from: 7, to: 24 });
+    expect(hours(at(11, 3, 23), at(11, 4, 1))).toEqual({ from: 0, to: 24 });
+  });
+
+  it('ночь на границе недель растягивает сетку только в свою сторону', () => {
+    expect(hours(at(11, 8, 22), at(11, 9, 2))).toEqual({ from: 7, to: 24 });
+    expect(hours(at(11, 1, 22), at(11, 2, 2))).toEqual({ from: 0, to: 22 });
+  });
+
+  it('событие вне недели сетку не меняет', () => {
+    expect(hours(at(11, 20, 1), at(11, 20, 3))).toEqual({ from: 7, to: 22 });
   });
 });

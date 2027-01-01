@@ -1,8 +1,6 @@
 import { portalDateTime } from '@shared/lib/calendarTime';
 import type { UserEvent } from '@shared/types';
 
-import { readableOn } from './readableOn';
-
 /**
  * Событие в том виде, в каком его ест календарь: подмножество `EventInput`
  * FullCalendar, но без импорта оттуда — библиотека приезжает ленивым
@@ -15,8 +13,6 @@ export type CalendarItem = {
   end: string;
   allDay: boolean;
   color: string;
-  /** Цвет подписи поверх `color`. */
-  contrastColor: string;
 };
 
 /**
@@ -40,7 +36,6 @@ export function calendarItems(events: readonly UserEvent[]): CalendarItem[] {
       id: String(event.id),
       title: event.name,
       color: event.color,
-      contrastColor: readableOn(event.color),
     };
 
     if (!event.allDay) {
@@ -54,24 +49,34 @@ export function calendarItems(events: readonly UserEvent[]): CalendarItem[] {
   });
 }
 
+type Period = { start: Date; end: Date };
+
 /**
  * Часы сетки в «Неделе» и «Дне»: с 7 до 22, шире — только если событие
- * не помещается. С полуночи рабочий день оказывался бы за нижним краем.
+ * не помещается. Учитывается лишь та часть события, что попала в `period`:
+ * ночь с воскресенья на понедельник не растягивает обе недели на сутки.
  */
-export function dayHours(items: readonly CalendarItem[]): { from: string; to: string } {
+export function dayHours(items: readonly CalendarItem[], period: Period): { from: number; to: number } {
   let from = 7;
   let to = 22;
 
   for (const item of items) {
     if (item.allDay) continue;
 
-    const start = portalDateTime(item.start);
-    const end = portalDateTime(item.end);
-    if (!start.toPlainDate().equals(end.toPlainDate())) return { from: '00:00', to: '24:00' };
+    const startsAt = new Date(Math.max(Date.parse(item.start), period.start.getTime()));
+    const endsAt = new Date(Math.min(Date.parse(item.end), period.end.getTime()));
+    if (startsAt > endsAt) continue;
 
+    const start = portalDateTime(startsAt);
+    const end = portalDateTime(endsAt);
+    const nights = start.toPlainDate().until(end.toPlainDate()).days;
+    const isTillMidnight = end.hour === 0 && end.minute === 0;
+
+    if (nights > 0) to = 24;
+    if (nights > 1 || (nights === 1 && !isTillMidnight)) from = 0;
     from = Math.min(from, start.hour);
-    to = Math.max(to, end.minute > 0 ? end.hour + 1 : end.hour);
+    if (nights === 0) to = Math.max(to, end.minute > 0 ? end.hour + 1 : end.hour);
   }
 
-  return { from: `${String(from).padStart(2, '0')}:00`, to: `${String(to).padStart(2, '0')}:00` };
+  return { from, to };
 }

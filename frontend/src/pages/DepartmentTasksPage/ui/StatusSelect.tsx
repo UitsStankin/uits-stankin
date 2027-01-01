@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from 'react';
 import { Select } from '@shared/ui/Controls';
 import type { TaskStatus } from '@shared/types/departmentTask.types';
 
-import { statusLabels } from '../lib/tasks';
 
 const KEYBOARD_DELAY = 800;
 
@@ -11,6 +10,7 @@ interface StatusSelectProps<T extends TaskStatus> {
   label: string;
   value: T;
   options: readonly T[];
+  names: Record<T, string>;
   isBusy: boolean;
   /** Завершается вместе с запросом, чем бы тот ни кончился. */
   onCommit: (status: T) => Promise<void>;
@@ -24,7 +24,7 @@ interface StatusSelectProps<T extends TaskStatus> {
  * остановились: по Enter, при уходе с поля или через паузу. Поле не
  * блокируется на время запроса — заблокированное теряет фокус.
  */
-export function StatusSelect<T extends TaskStatus>({ label, value, options, isBusy, onCommit }: StatusSelectProps<T>) {
+export function StatusSelect<T extends TaskStatus>({ label, value, options, names, isBusy, onCommit }: StatusSelectProps<T>) {
   const [draft, setDraft] = useState<T | null>(null);
   const isByKeyboard = useRef(false);
   const timer = useRef<number>(undefined);
@@ -59,7 +59,7 @@ export function StatusSelect<T extends TaskStatus>({ label, value, options, isBu
           else commit(next);
         }}
       >
-        {options.map((status) => <option key={status} value={status}>{statusLabels[status]}</option>)}
+        {options.map((status) => <option key={status} value={status}>{names[status]}</option>)}
       </Select>
     </label>
   );

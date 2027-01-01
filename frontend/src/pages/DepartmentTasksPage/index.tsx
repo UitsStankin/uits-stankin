@@ -91,7 +91,7 @@ export default function DepartmentTasksPage() {
         </div>
       ))}
       {totalPages > 1 && (
-        <nav aria-label="Страницы задач" className="flex flex-wrap items-center gap-3">
+        <nav aria-label="Страницы задач" className="flex flex-wrap items-center justify-center gap-3">
           <Button disabled={state.page === 1} onClick={() => state.setPage(state.page - 1)}>Назад</Button>
           <span>Страница {state.page} из {totalPages}</span>
           <Button disabled={state.page >= totalPages} onClick={() => state.setPage(state.page + 1)}>Дальше</Button>
