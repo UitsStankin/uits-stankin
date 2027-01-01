@@ -8,6 +8,7 @@ import { departmentTaskHandlers, makeDepartmentTask } from '@shared/api/mocks/de
 import { server } from '@shared/api/mocks/server';
 import { useToastStore } from '@shared/store';
 import ToastViewport from '@shared/ui/Toast';
+import { openPopup } from '@/test/popup';
 import { renderWithProviders } from '@/test/render';
 import { signInAs } from '@/test/session';
 
@@ -34,7 +35,7 @@ describe('Задачи кафедры', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Взять в работу' }));
     const personal = await screen.findByLabelText('Мой статус');
     expect(personal).toHaveValue('IN_PROGRESS');
-    expect(screen.queryByRole('button', { name: 'Удалить' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Действия с задачей/ })).not.toBeInTheDocument();
     expect(within(screen.getByLabelText('Общий статус')).queryByRole('option', { name: 'В архиве' }))
       .not.toBeInTheDocument();
 
@@ -66,13 +67,15 @@ describe('Задачи кафедры', () => {
   it('владелец изменяет название и удаляет задачу с подтверждением', async () => {
     server.use(...departmentTaskHandlers([makeDepartmentTask()]));
     renderTasks(makeProfile({ id: 1, teacher: true }));
-    fireEvent.click(await screen.findByRole('button', { name: 'Изменить' }));
+    openPopup(await screen.findByRole('button', { name: /^Действия с задачей/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Изменить', hidden: true }));
     const editor = await screen.findByRole('dialog', { name: 'Редактирование задачи' });
     fireEvent.change(within(editor).getByLabelText('Название'), { target: { value: 'Уточнить список групп' } });
     fireEvent.click(within(editor).getByRole('button', { name: 'Сохранить задачу' }));
 
     expect(await screen.findByRole('heading', { name: 'Уточнить список групп' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
+    openPopup(screen.getByRole('button', { name: /^Действия с задачей/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Удалить', hidden: true }));
     const confirmation = await screen.findByRole('dialog', { name: 'Удалить задачу?' });
     fireEvent.click(within(confirmation).getByRole('button', { name: 'Удалить' }));
     expect(await screen.findByText('Задачи не найдены')).toBeInTheDocument();

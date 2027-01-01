@@ -5,10 +5,10 @@
  */
 export function AchievementArticleSkeleton() {
   return (
-    <div role="status" className="animate-pulse rounded bg-white p-6 shadow-sm md:p-8">
+    <div role="status" className="panel animate-pulse p-6 md:p-8">
       <span className="sr-only">Загрузка достижения</span>
 
-      <div aria-hidden className="flex flex-col gap-4">
+      <div aria-hidden className="mx-auto flex max-w-4xl flex-col gap-4">
         <div className="h-3 w-52 rounded bg-gray-200" />
         <div className="h-7 w-4/5 rounded bg-gray-200" />
         <div className="h-4 w-2/3 rounded bg-gray-200" />

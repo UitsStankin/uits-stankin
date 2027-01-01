@@ -4,6 +4,8 @@ import { formatShortDate, formatShortDateTime } from '@shared/lib';
 import type { AdminUser } from '@shared/types';
 import { adminColumns } from '@shared/ui/DataTable/model/adminTable';
 import { RowAction } from '@shared/ui/RowAction';
+import { RowMenu } from '@shared/ui/RowMenu';
+import { Tag } from '@shared/ui/Tag';
 
 const column = adminColumns<AdminUser>();
 
@@ -64,6 +66,7 @@ export function userColumns({
     }),
 
     column.accessor('email', {
+      meta: { width: 12 },
       header: 'Почта',
       enableSorting: false,
       cell: ({ getValue }) =>
@@ -72,37 +75,34 @@ export function userColumns({
 
     column.display({
       id: 'roles',
+      meta: { width: 9.5 },
       header: 'Роли',
-      cell: ({ row }) => (
-        <span className="whitespace-nowrap">{roleLabels(row.original).join(', ')}</span>
-      ),
+      cell: ({ row }) => roleLabels(row.original).join(', '),
     }),
 
     column.accessor('active', {
+      meta: { width: 9 },
       header: 'Состояние',
       enableSorting: false,
       // Словами, а не цветом: заблокирована учётка или нет — то, ради чего
       // в этот раздел приходят.
       cell: ({ getValue }) =>
         getValue() ? (
-          <span className="whitespace-nowrap rounded bg-success/10 px-2 py-1 text-sm text-success">
-            Действует
-          </span>
+          <Tag tone="success">Действует</Tag>
         ) : (
-          <span className="whitespace-nowrap rounded bg-danger/10 px-2 py-1 text-sm text-danger">
-            Заблокирована
-          </span>
+          <Tag tone="danger">Заблокирована</Tag>
         ),
     }),
 
     column.accessor('lastLogin', {
+      meta: { width: 8 },
       header: 'Последний вход',
       enableSorting: false,
       cell: ({ getValue }) => {
         const value = getValue();
 
         return (
-          <span className="whitespace-nowrap">
+          <span>
             {value === null ? 'ни разу' : (formatShortDateTime(value) ?? '—')}
           </span>
         );
@@ -110,6 +110,7 @@ export function userColumns({
     }),
 
     column.accessor('dateJoined', {
+      meta: { width: 7 },
       header: 'Заведена',
       cell: ({ getValue }) => (
         <span className="whitespace-nowrap">{formatShortDate(getValue()) ?? '—'}</span>
@@ -118,6 +119,7 @@ export function userColumns({
 
     column.display({
       id: 'actions',
+      meta: { width: 6.5 },
       header: 'Действия',
       cell: ({ row }) => {
         const { username } = row.original;
@@ -130,17 +132,23 @@ export function userColumns({
               icon={<Pencil aria-hidden="true" className="size-4" />}
             />
 
-            <RowAction
-              label={`Сменить пароль учётной записи «${username}»`}
-              onClick={() => onResetPassword(row.original)}
-              icon={<KeyRound aria-hidden="true" className="size-4" />}
-            />
-
-            <RowAction
-              label={`Завершить сессии учётной записи «${username}»`}
-              onClick={() => onTerminate(row.original)}
-              tone="danger"
-              icon={<LogOut aria-hidden="true" className="size-4" />}
+            <RowMenu
+              label={`Ещё действия: «${username}»`}
+              items={[
+                {
+                  text: 'Сменить пароль',
+                  label: `Сменить пароль учётной записи «${username}»`,
+                  icon: <KeyRound aria-hidden="true" className="size-4" />,
+                  onClick: () => onResetPassword(row.original),
+                },
+                {
+                  text: 'Завершить сессии',
+                  label: `Завершить сессии учётной записи «${username}»`,
+                  icon: <LogOut aria-hidden="true" className="size-4" />,
+                  onClick: () => onTerminate(row.original),
+                  tone: 'danger',
+                },
+              ]}
             />
           </div>
         );

@@ -6,6 +6,7 @@ import type { UserEvent } from '@shared/types';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { RetryButton } from '@shared/ui/StatusAction';
+import { Button } from '@shared/ui/Button';
 import { PageHeading } from '@shared/ui/PageHeading';
 
 import { useCalendarPage } from './model/useCalendarPage';
@@ -35,14 +36,10 @@ export default function CalendarPage() {
         </div>
 
         {/* Создать можно и без выдачи: форме она не нужна. */}
-        <button
-          type="button"
-          onClick={state.startCreate}
-          className="flex items-center gap-2 rounded bg-primary px-4 py-2 text-base font-bold text-white transition-colors hover:bg-primary/90"
-        >
+        <Button variant="primary" onClick={state.startCreate}>
           <Plus aria-hidden="true" className="size-4" />
           Создать событие
-        </button>
+        </Button>
       </div>
 
       <CalendarToolbar
@@ -56,7 +53,7 @@ export default function CalendarPage() {
       />
 
       {/* Одна строка постоянной высоты: сетка под ней не прыгает. */}
-      <p role="status" className="-my-1 min-h-5 text-sm text-text-muted">
+      <p role="status" className="-my-4 min-h-5 text-sm text-text-muted">
         {state.isLoading && 'Загружаем события…'}
         {state.isEmpty && state.view !== 'list' && 'За этот период событий нет'}
       </p>

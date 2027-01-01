@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 
+import { Button } from './Button';
+import { primaryButton } from './buttonClass';
+
 /**
  * Кнопка и ссылка под текстом `StatusBlock` — «Повторить», «К первой
  * странице», «Ко всем преподавателям».
@@ -14,22 +17,19 @@ import { Link } from 'react-router';
  * действие в этой же странице (`refetch`), у второй — переход, и подменять
  * одно другим нельзя ни в какую сторону.
  */
-const actionClass =
-  'rounded bg-primary px-4 py-2 text-base font-bold text-white transition-colors hover:bg-primary/90';
-
 /** Повтор запроса после сбоя или обрыва связи. */
 export function RetryButton({ onClick }: { onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className={actionClass}>
+    <Button variant="primary" onClick={onClick}>
       Повторить
-    </button>
+    </Button>
   );
 }
 
 /** Выход из тупика: ссылка туда, где содержимое точно есть. */
 export function ActionLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className={actionClass}>
+    <Link to={to} className={primaryButton}>
       {children}
     </Link>
   );

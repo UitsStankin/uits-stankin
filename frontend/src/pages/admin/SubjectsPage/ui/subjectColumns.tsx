@@ -3,6 +3,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import type { Subject } from '@shared/types';
 import { adminColumns } from '@shared/ui/DataTable/model/adminTable';
 import { RowAction } from '@shared/ui/RowAction';
+import { RowMenu } from '@shared/ui/RowMenu';
 
 const column = adminColumns<Subject>();
 
@@ -26,6 +27,7 @@ export function subjectColumns({
 }) {
   return column.columns([
     column.accessor('name', {
+      meta: { width: 20 },
       header: 'Название',
       cell: ({ getValue }) => <span className="font-medium text-text-heading">{getValue()}</span>,
     }),
@@ -50,6 +52,7 @@ export function subjectColumns({
 
     column.display({
       id: 'actions',
+      meta: { width: 7 },
       header: 'Действия',
       cell: ({ row }) => (
         <div className="flex justify-end gap-1">
@@ -59,11 +62,17 @@ export function subjectColumns({
             icon={<Pencil aria-hidden="true" className="size-4" />}
           />
 
-          <RowAction
-            label={`Удалить дисциплину «${row.original.name}»`}
-            onClick={() => onDelete(row.original)}
-            tone="danger"
-            icon={<Trash2 aria-hidden="true" className="size-4" />}
+          <RowMenu
+            label={`Ещё действия: «${row.original.name}»`}
+            items={[
+              {
+                text: 'Удалить',
+                label: `Удалить дисциплину «${row.original.name}»`,
+                icon: <Trash2 aria-hidden="true" className="size-4" />,
+                onClick: () => onDelete(row.original),
+                tone: 'danger',
+              },
+            ]}
           />
         </div>
       ),

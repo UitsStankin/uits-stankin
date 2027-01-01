@@ -17,7 +17,7 @@ export function taskPermissions(task: DepartmentTask, userId: number | undefined
   return {
     canEdit,
     canChangeStatus: canEdit || (active && Boolean(assignee) && task.assignees.length === 1),
-    canClaim: active && assignee?.status !== 'IN_PROGRESS',
+    canClaim: active && !assignee,
     personalStatus: active ? assignee?.status : undefined,
   };
 }
@@ -36,12 +36,12 @@ export function taskInput(task: DepartmentTask | null, today: string): TaskInput
 }
 
 export const taskTones = {
-  OPEN: { label: statusLabels.OPEN, bar: 'bg-slate-500', badge: 'bg-slate-100 text-slate-800' },
-  IN_PROGRESS: { label: statusLabels.IN_PROGRESS, bar: 'bg-blue-600', badge: 'bg-blue-50 text-blue-800' },
-  DONE: { label: statusLabels.DONE, bar: 'bg-green-700', badge: 'bg-green-50 text-green-800' },
-  ARCHIVED: { label: statusLabels.ARCHIVED, bar: 'bg-gray-600', badge: 'bg-gray-100 text-gray-700' },
-  overdue: { label: 'Просрочена', bar: 'bg-danger', badge: 'bg-danger/10 text-danger' },
-};
+  OPEN: { label: statusLabels.OPEN, bar: 'bg-gray-500', tag: 'neutral' },
+  IN_PROGRESS: { label: statusLabels.IN_PROGRESS, bar: 'bg-primary', tag: 'accent' },
+  DONE: { label: statusLabels.DONE, bar: 'bg-success', tag: 'success' },
+  ARCHIVED: { label: statusLabels.ARCHIVED, bar: 'bg-gray-400', tag: 'neutral' },
+  overdue: { label: 'Просрочена', bar: 'bg-danger', tag: 'danger' },
+} as const;
 
 export function isOverdue(task: DepartmentTask, today: string) {
   return task.status !== 'DONE' && task.status !== 'ARCHIVED' && task.dueDate < today;

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { conferenceDatesLabel } from '@entities/conference';
 import { formatDate } from '@shared/lib';
 import type { Conference } from '@shared/types';
+import { ArticleCard } from '@shared/ui/ArticleCard';
 import { PageHeading } from '@shared/ui/PageHeading';
 
 interface ConferenceArticleProps {
@@ -45,7 +46,7 @@ export function ConferenceArticle({ conference }: ConferenceArticleProps) {
     conference.contactPhone !== null;
 
   return (
-    <article className="rounded bg-white p-6 shadow-sm md:p-8">
+    <ArticleCard>
       <header className="flex flex-col gap-3 border-b border-default pb-5">
         {posted && (
           <p className="text-sm text-text-muted">
@@ -115,7 +116,7 @@ export function ConferenceArticle({ conference }: ConferenceArticleProps) {
           dangerouslySetInnerHTML={{ __html: conference.content }}
         />
       )}
-    </article>
+    </ArticleCard>
   );
 }
 

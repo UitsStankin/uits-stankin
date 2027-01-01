@@ -2,7 +2,7 @@ import type { FormEventHandler } from 'react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
 import { FormButtons } from '@shared/ui/FormButtons';
-import { TextField } from '@shared/ui/FormFields';
+import { fieldLabel, TextField } from '@shared/ui/FormFields';
 import { ImagePicker } from '@shared/ui/ImagePicker';
 
 import type { HelperFormValues } from '../model/helperSchema';
@@ -55,7 +55,7 @@ export function HelperForm({
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <span className="text-base font-bold text-text-heading">Фото</span>
+        <span className={fieldLabel}>Фото</span>
 
         {/* Загрузка уходит сразу при выборе, до «Сохранить», — в кружке
             то, что вернул сервер. Кнопка удаления есть, в отличие

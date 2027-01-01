@@ -10,7 +10,7 @@ export function SummarySkeleton() {
       {[0, 1].map((index) => (
         <div
           key={index}
-          className="flex flex-col gap-4 rounded border border-gray-300 bg-white p-4 md:p-6"
+          className="panel flex flex-col gap-4 p-4 md:p-6"
         >
           <div className="h-6 w-1/3 rounded bg-gray-300" />
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">

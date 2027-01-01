@@ -35,8 +35,8 @@ export function TeacherCard({ teacher, href, className }: TeacherCardProps) {
     // и должность, и степень — диктор читал бы абзац вместо имени.
     <article
       className={cn(
-        'relative flex h-full flex-col items-center gap-3 rounded-xl border border-default bg-white p-5 text-center',
-        'shadow-sm transition-shadow hover:shadow focus-within:shadow',
+        'panel relative flex h-full flex-col items-center gap-3 p-5 text-center',
+        'transition-colors hover:border-field focus-within:border-field',
         className,
       )}
     >

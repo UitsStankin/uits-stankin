@@ -4,7 +4,6 @@ import { Link } from 'react-router';
 
 import { isApiError } from '@shared/api';
 import { PUBLICATIONS_ROUTE } from '@shared/config/routes';
-import { cn } from '@shared/lib';
 import { FormError } from '@shared/ui/FormButtons';
 import Loader from '@shared/ui/Loader';
 import StatusBlock from '@shared/ui/StatusBlock';
@@ -13,10 +12,10 @@ import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
 import { mutationMessage } from '../lib/mutationMessage';
 
 export const linkClass = 'text-primary hover:underline';
-export const panelClass = 'rounded bg-white p-gutter-sm shadow-sm sm:p-gutter';
+export const panelClass = 'panel p-gutter-sm sm:p-gutter';
 
-export function PublicationsLayout({ isWide = false, children }: { isWide?: boolean; children: ReactNode }) {
-  return <div className={cn('flex w-full flex-col gap-gutter', !isWide && 'max-w-4xl')}>{children}</div>;
+export function PublicationsLayout({ children }: { children: ReactNode }) {
+  return <div className="flex w-full flex-col gap-gutter">{children}</div>;
 }
 
 export function CatalogLink() {

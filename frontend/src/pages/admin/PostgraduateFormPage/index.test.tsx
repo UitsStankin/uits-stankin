@@ -16,6 +16,7 @@ import { portalYear } from '@shared/lib/portalDate';
 import { useToastStore } from '@shared/store';
 import type { PostgraduateRequest } from '@shared/types';
 import ToastViewport from '@shared/ui/Toast';
+import { openPopup, pickOption } from '@/test/popup';
 import { createTestQueryClient, renderWithProviders } from '@/test/render';
 
 import PostgraduateFormPage from './index';
@@ -104,7 +105,7 @@ describe('PostgraduateFormPage, правка', () => {
 
     // Руководитель встаёт, когда доезжает список преподавателей.
     await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: 'Научный руководитель' })).toHaveValue('3'),
+      expect(screen.getByRole('combobox', { name: 'Научный руководитель' })).toHaveTextContent('Баранов Илья Матвеевич'),
     );
   });
 
@@ -119,11 +120,9 @@ describe('PostgraduateFormPage, правка', () => {
       target: { value: 'АДМ-24-02' },
     });
     await waitFor(() =>
-      expect(screen.getByRole('combobox', { name: 'Научный руководитель' })).toHaveValue('3'),
+      expect(screen.getByRole('combobox', { name: 'Научный руководитель' })).toHaveTextContent('Баранов Илья Матвеевич'),
     );
-    fireEvent.change(screen.getByRole('combobox', { name: 'Научный руководитель' }), {
-      target: { value: '' },
-    });
+    pickOption(screen.getByRole('combobox', { name: 'Научный руководитель' }), /^(Не|Без)/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить' }));
 
@@ -277,11 +276,12 @@ describe('PostgraduateFormPage, правка', () => {
 
     renderForm('/admin/postgraduates/12');
 
-    expect(
-      await screen.findByRole('option', { name: 'Баранов Илья Матвеевич (в архиве)' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('combobox', { name: 'Научный руководитель' })).toHaveValue('3');
-    expect(screen.queryByRole('option', { name: /Карточка №/ })).not.toBeInTheDocument();
+    const supervisor = await screen.findByRole('combobox', { name: 'Научный руководитель' });
+    await waitFor(() =>
+      expect(supervisor).toHaveTextContent('Баранов Илья Матвеевич (в архиве)'),
+    );
+    openPopup(supervisor);
+    expect(screen.queryByRole('option', { name: /Карточка №/, hidden: true })).not.toBeInTheDocument();
   });
 });
 
@@ -336,9 +336,7 @@ describe('PostgraduateFormPage, новая запись', () => {
     await waitFor(() =>
       expect(screen.getByRole('combobox', { name: 'Научный руководитель' })).toBeEnabled(),
     );
-    fireEvent.change(screen.getByRole('combobox', { name: 'Научный руководитель' }), {
-      target: { value: '5' },
-    });
+    pickOption(screen.getByRole('combobox', { name: 'Научный руководитель' }), /^Волков/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Создать' }));
 

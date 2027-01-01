@@ -91,10 +91,10 @@ describe('ScheduleImport', () => {
     );
 
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Загружено из «весна.pdf»: 12 занятий.',
+      'Загружено из «весна.pdf»: 6 занятий.',
     );
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(await screen.findByText('Сейчас загружено: 12 занятий.')).toBeInTheDocument();
+    expect(await screen.findByText('Сейчас загружено: 6 занятий.')).toBeInTheDocument();
     // Экзамены — независимые данные, импорт пар их не трогает.
     expect(screen.getByText('Сейчас загружено: 2 экзамена.')).toBeInTheDocument();
   });

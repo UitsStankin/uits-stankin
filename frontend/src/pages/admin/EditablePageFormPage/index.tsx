@@ -105,9 +105,7 @@ function SectionEditor({ section, onDone }: { section: EditablePage; onDone: () 
         </p>
       </div>
 
-      {/* Ширина — как у страницы раздела на сайте (`max-w-4xl`): предпросмотр
-          обязан переносить строки и таблицы там же, где их перенесёт сайт. */}
-      <section className="w-full max-w-4xl rounded bg-white p-6 shadow-sm">
+      <section className="panel w-full p-6">
         <EditablePageForm
           register={form.register}
           control={form.control}

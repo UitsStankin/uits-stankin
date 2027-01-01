@@ -1,11 +1,12 @@
 import type { Publication } from '@entities/publication';
-import { errorId } from '@shared/lib';
-import { dangerButton } from '@shared/ui/buttonClass';
+import { cn, errorId } from '@shared/lib';
+import { Button } from '@shared/ui/Button';
+import { Checkbox } from '@shared/ui/Checkbox';
 import ConfirmDialog from '@shared/ui/ConfirmDialog';
 import { Input, Textarea } from '@shared/ui/Controls';
 import { FilePicker } from '@shared/ui/FilePicker';
 import { FormButtons } from '@shared/ui/FormButtons';
-import { FieldShell } from '@shared/ui/FormFields';
+import { FieldShell, fieldLabel } from '@shared/ui/FormFields';
 
 import { mutationMessage } from '../lib/mutationMessage';
 import type { PublicationField } from '../lib/readPublication';
@@ -19,8 +20,6 @@ const optionalFields = [
   { name: 'volN', label: 'Том и номер', max: 100 },
   { name: 'isbn', label: 'ISBN', max: 20 },
 ] as const;
-
-const checkbox = 'size-4 rounded border-gray-300 text-primary focus:ring-primary';
 
 export function PublicationForm({ item, draft, state, onCancel }: {
   item?: Publication;
@@ -88,27 +87,26 @@ export function PublicationForm({ item, draft, state, onCancel }: {
           {item?.file && (
             <div className="flex flex-col items-start gap-2 text-base">
               {item.fileUrl && <a className={linkClass} href={item.fileUrl}>Текущий PDF</a>}
-              <label className="flex items-center gap-2"><input type="checkbox" className={checkbox} name="removeFile" /> Убрать текущий PDF</label>
+              <Checkbox name="removeFile">Убрать текущий PDF</Checkbox>
             </div>
           )}
-          <fieldset className="flex min-w-0 flex-col gap-2 text-base">
-            <legend className="mb-1.5 font-bold text-text-heading">Теги</legend>
+          <fieldset className="flex min-w-0 flex-col gap-1 text-base">
+            <legend className={cn(fieldLabel, 'mb-1.5')}>Теги</legend>
             <QueryStatus pending={tags.isPending} error={tags.error} retry={tags.refetch} />
             {tags.data?.length === 0 && <p>Тегов пока нет.</p>}
             {tags.data?.map((tag) => (
-              <label key={tag.id} className="flex items-center gap-2">
-                <input type="checkbox" className={checkbox} name="tagIds" value={tag.id}
-                  defaultChecked={item?.tags.some(({ id }) => id === tag.id)} />
+              <Checkbox key={tag.id} name="tagIds" value={tag.id}
+                  defaultChecked={item?.tags.some(({ id }) => id === tag.id)}>
                 {tag.name}
-              </label>
+              </Checkbox>
             ))}
           </fieldset>
         </fieldset>
         <FormButtons error={mutationMessage(save.error)} isPending={busy} onCancel={onCancel} />
       </form>
       {item && (
-        <button type="button" className={`${dangerButton} w-fit`} disabled={busy}
-          onClick={() => setConfirmDelete(true)}>Удалить публикацию</button>
+        <Button variant="danger" className="w-fit" disabled={busy}
+          onClick={() => setConfirmDelete(true)}>Удалить публикацию</Button>
       )}
       {item && confirmDelete && (
         <ConfirmDialog

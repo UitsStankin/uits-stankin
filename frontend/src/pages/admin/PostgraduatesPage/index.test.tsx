@@ -7,6 +7,7 @@ import { makePostgraduate, postgraduateHandlers, problemResponse } from '@shared
 import { server } from '@shared/api/mocks/server';
 import { useToastStore } from '@shared/store';
 import ToastViewport from '@shared/ui/Toast';
+import { clickMenuItem } from '@/test/popup';
 import { renderWithProviders } from '@/test/render';
 
 import AdminPostgraduatesPage from './index';
@@ -179,9 +180,7 @@ describe('AdminPostgraduatesPage, удаление', () => {
 
     renderPage();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Удалить запись «Абрамов Пётр Сергеевич»' }),
-    );
+    await clickMenuItem('Удалить запись «Абрамов Пётр Сергеевич»');
 
     const dialog = await screen.findByRole('dialog', { name: 'Удалить запись аспирантуры?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Удалить' }));
@@ -201,9 +200,7 @@ describe('AdminPostgraduatesPage, удаление', () => {
 
     renderPage();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Удалить запись «Абдулов Тимур Русланович»' }),
-    );
+    await clickMenuItem('Удалить запись «Абдулов Тимур Русланович»');
     const dialog = await screen.findByRole('dialog', { name: 'Удалить запись аспирантуры?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Отмена' }));
 
@@ -224,9 +221,7 @@ describe('AdminPostgraduatesPage, удаление', () => {
 
     renderPage();
 
-    fireEvent.click(
-      await screen.findByRole('button', { name: 'Удалить запись «Абдулов Тимур Русланович»' }),
-    );
+    await clickMenuItem('Удалить запись «Абдулов Тимур Русланович»');
     const dialog = await screen.findByRole('dialog', { name: 'Удалить запись аспирантуры?' });
     fireEvent.click(within(dialog).getByRole('button', { name: 'Удалить' }));
 

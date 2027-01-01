@@ -13,7 +13,7 @@ export function useScrollLock(isLocked: boolean): void {
   useEffect(() => {
     if (!isLocked) return;
 
-    const { style } = document.body;
+    const { style } = document.documentElement;
     if (locks === 0) {
       previous = { overflow: style.overflow, paddingRight: style.paddingRight };
       const scrollbar = window.innerWidth - document.documentElement.clientWidth;

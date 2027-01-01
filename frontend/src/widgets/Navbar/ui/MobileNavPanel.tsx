@@ -64,7 +64,7 @@ export function MobileNavPanel({ isOpen, onClose, panelRef, children }: MobileNa
           aria-label="Основная навигация"
           className="h-[calc(100%-4.375rem)] overflow-y-auto px-2 pb-4"
         >
-          <ul className="space-y-0.5">{children}</ul>
+          <ul className="space-y-1">{children}</ul>
         </nav>
       </div>
     </>

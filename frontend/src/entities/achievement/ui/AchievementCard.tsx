@@ -51,8 +51,8 @@ export function AchievementCard({
     // и дату, и описание.
     <article
       className={cn(
-        'relative flex flex-col overflow-hidden rounded bg-white shadow-sm transition-shadow',
-        'hover:shadow focus-within:shadow sm:flex-row',
+        'panel relative flex flex-col overflow-hidden transition-colors',
+        'hover:border-field focus-within:border-field sm:flex-row',
         className,
       )}
     >

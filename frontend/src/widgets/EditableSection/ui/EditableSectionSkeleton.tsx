@@ -9,7 +9,7 @@
  */
 export function EditableSectionSkeleton() {
   return (
-    <div role="status" className="animate-pulse rounded bg-white p-6 shadow-sm md:p-8">
+    <div role="status" className="panel animate-pulse p-6 md:p-8">
       {/* Серые прямоугольники диктору ничего не говорят — для него
           загрузка проговаривается словами. */}
       <span className="sr-only">Загрузка раздела</span>

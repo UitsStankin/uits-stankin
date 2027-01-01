@@ -58,54 +58,56 @@ export function PostgraduateForm({
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
-      <TextField
-        id="postgraduate-last-name"
-        isRequired
-        label="Фамилия"
-        error={student?.lastName?.message}
-        registration={register('student.lastName')}
-      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <TextField
+          id="postgraduate-last-name"
+          isRequired
+          label="Фамилия"
+          error={student?.lastName?.message}
+          registration={register('student.lastName')}
+        />
 
-      <TextField
-        id="postgraduate-first-name"
-        isRequired
-        label="Имя"
-        error={student?.firstName?.message}
-        registration={register('student.firstName')}
-      />
+        <TextField
+          id="postgraduate-first-name"
+          isRequired
+          label="Имя"
+          error={student?.firstName?.message}
+          registration={register('student.firstName')}
+        />
 
-      <TextField
-        id="postgraduate-patronymic"
-        label="Отчество"
-        error={student?.patronymic?.message}
-        registration={register('student.patronymic')}
-      />
+        <TextField
+          id="postgraduate-patronymic"
+          label="Отчество"
+          error={student?.patronymic?.message}
+          registration={register('student.patronymic')}
+        />
 
-      <TextField
-        id="postgraduate-group"
-        isRequired
-        label="Группа"
-        error={student?.group?.message}
-        registration={register('student.group')}
-      />
+        <TextField
+          id="postgraduate-group"
+          isRequired
+          label="Группа"
+          error={student?.group?.message}
+          registration={register('student.group')}
+        />
 
-      <TextField
-        id="postgraduate-admission-year"
-        isRequired
-        label="Год поступления"
-        inputMode="numeric"
-        placeholder={String(portalYear())}
-        error={student?.admissionYear?.message}
-        registration={register('student.admissionYear')}
-      />
+        <TextField
+          id="postgraduate-admission-year"
+          isRequired
+          label="Год поступления"
+          inputMode="numeric"
+          placeholder={String(portalYear())}
+          error={student?.admissionYear?.message}
+          registration={register('student.admissionYear')}
+        />
 
-      <TextField
-        id="postgraduate-speciality"
-        label="Научная специальность"
-        placeholder="2.3.1"
-        error={student?.speciality?.message}
-        registration={register('student.speciality')}
-      />
+        <TextField
+          id="postgraduate-speciality"
+          label="Научная специальность"
+          placeholder="2.3.1"
+          error={student?.speciality?.message}
+          registration={register('student.speciality')}
+        />
+      </div>
 
       <TextAreaField
         id="postgraduate-diploma-theme"

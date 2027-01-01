@@ -1,32 +1,57 @@
 import { PageHeading } from '@shared/ui/PageHeading';
-import { NearestWeekNotice, WeekNavigation } from "@entities/schedule";
+import { Link } from "react-router";
+
+import {
+  NearestWeekNotice,
+  shortTeacherName,
+  useWeekTable,
+  WeekNavigation,
+  WeekTable,
+} from "@entities/schedule";
+import { useMediaQuery } from "@shared/lib/useMediaQuery";
+import { Button } from "@shared/ui/Button";
 import StatusBlock from "@shared/ui/StatusBlock";
 import { RetryButton } from "@shared/ui/StatusAction";
+import { Segmented } from "@shared/ui/Segmented";
 
 import { useScheduleSummary } from "./model/useScheduleSummary";
+import { DayTable } from "./ui/DayTable";
+import { DayTabs } from "./ui/DayTabs";
 import { SummaryDay } from "./ui/SummaryDay";
 import { SummarySkeleton } from "./ui/SummarySkeleton";
 import { TeacherFilter } from "./ui/TeacherFilter";
+
+const DAY_TABLE_QUERY = "(min-width: 1024px)";
+
+const VIEWS = [
+  { value: "day", label: "По дням" },
+  { value: "week", label: "Вся неделя" },
+] as const;
 
 /**
  * Сводное расписание преподавателей (F-57). Сборка: состояние из модели,
  * разметка из чистых компонентов.
  *
  * В оригинале это была недельная сетка `angular-calendar` по часам с
- * цветом на преподавателя и переключателем «неделя / день». Здесь — та же
- * неделя, но днями во всю ширину и парами по номерам (`ui/SummaryDay.tsx`):
- * сетка по часам с сотней событий в шести узких колонках нечитаема
- * на компьютере и не помещается в телефон, а пара в расписании и так
- * привязана к номеру, а не к минуте.
+ * цветом на преподавателя и переключателем «неделя / день». Переключатель
+ * остался, но пары собраны по номерам: в расписании пара привязана
+ * к номеру, а не к минуте. Расписание всех преподавателей открывается
+ * одним днём — за неделю набирается полторы сотни занятий, и в общей
+ * таблице не найти своё. Выбранные преподаватели открываются неделей.
  */
 export default function ScheduleSummaryPage() {
   const state = useScheduleSummary();
+  const isTable = useWeekTable();
+  const isDayTable = useMediaQuery(DAY_TABLE_QUERY);
   const {
     week,
+    view,
+    setView,
+    day,
+    setDay,
     teachers,
     selected,
-    addTeacher,
-    removeTeacher,
+    setTeachers,
     clearTeachers,
     onlyWithCabinet,
     setOnlyWithCabinet,
@@ -46,15 +71,21 @@ export default function ScheduleSummaryPage() {
       <PageHeading>Сводное расписание преподавателей</PageHeading>
 
       {teachers.length > 0 && (
-        <TeacherFilter
-          teachers={teachers}
-          selected={selected}
-          onAdd={addTeacher}
-          onRemove={removeTeacher}
-          onClear={clearTeachers}
-          onlyWithCabinet={onlyWithCabinet}
-          onOnlyWithCabinetChange={setOnlyWithCabinet}
-        />
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+          <TeacherFilter
+            teachers={teachers}
+            selected={selected}
+            onChange={setTeachers}
+            onlyWithCabinet={onlyWithCabinet}
+            onOnlyWithCabinetChange={setOnlyWithCabinet}
+          />
+          <Segmented
+            label="Показать расписание"
+            options={VIEWS}
+            current={view}
+            onChange={setView}
+          />
+        </div>
       )}
 
       {isLoading && <SummarySkeleton />}
@@ -90,13 +121,7 @@ export default function ScheduleSummaryPage() {
           title="Расписание выбранных преподавателей не найдено"
           description="Возможно, оно ещё не загружено. Можно посмотреть расписание всех."
           action={
-            <button
-              type="button"
-              onClick={clearTeachers}
-              className="text-base font-bold text-primary hover:underline"
-            >
-              Показать всех
-            </button>
+            <Button onClick={clearTeachers}>Показать всех</Button>
           }
         />
       )}
@@ -127,6 +152,43 @@ export default function ScheduleSummaryPage() {
               hint={week.nearestWeek}
               onShow={week.showNearestWeek}
             />
+          ) : view === "day" ? (
+            <div className="flex flex-col gap-gutter-sm">
+              <DayTabs
+                days={week.days}
+                current={day.day}
+                today={week.today}
+                onChange={setDay}
+              />
+              {isDayTable && day.lessons.length > 0 ? (
+                <div className="panel overflow-clip">
+                  <DayTable day={day} teacherHref={teacherHref} />
+                </div>
+              ) : (
+                <SummaryDay
+                  day={day}
+                  isToday={day.day === week.today}
+                  teacherHref={teacherHref}
+                />
+              )}
+            </div>
+          ) : isTable ? (
+            <div className="panel overflow-clip">
+              <WeekTable
+                label="Расписание на неделю"
+                days={week.days}
+                today={week.today}
+                renderTeacher={(lesson) => (
+                  <Link
+                    to={teacherHref(lesson.teacherId)}
+                    title={lesson.teacherName}
+                    className="w-fit text-primary hover:underline"
+                  >
+                    {shortTeacherName(lesson.teacherName)}
+                  </Link>
+                )}
+              />
+            </div>
           ) : (
             <div className="flex flex-col gap-gutter-sm">
               {week.days.map((day) => (

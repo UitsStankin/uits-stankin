@@ -1,4 +1,9 @@
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+
+import { cn } from '@shared/lib';
+
+import { iconButton } from './buttonClass';
 
 interface RowActionProps {
   /**
@@ -32,13 +37,17 @@ export function RowAction({ label, onClick, icon, tone = 'default' }: RowActionP
       onClick={onClick}
       aria-label={label}
       title={label}
-      className={
-        tone === 'danger'
-          ? 'rounded-lg bg-danger/5 p-2 text-danger transition-colors hover:bg-danger/15 hover:text-danger'
-          : 'rounded-lg bg-primary/5 p-2 text-primary transition-colors hover:bg-primary/15 hover:text-primary'
-      }
+      className={cn(iconButton, tone === 'danger' && 'hover:bg-danger/10 hover:text-danger')}
     >
       {icon}
     </button>
+  );
+}
+
+export function RowLink({ label, to, icon }: { label: string; to: string; icon: ReactNode }) {
+  return (
+    <Link to={to} aria-label={label} title={label} className={iconButton}>
+      {icon}
+    </Link>
   );
 }

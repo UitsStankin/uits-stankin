@@ -21,7 +21,14 @@ import {
  * это сортировкой списка — то же враньё, что и поиск по загруженной
  * странице (заявка B-3).
  */
-export const adminTableFeatures = tableFeatures({ rowSortingFeature });
+interface AdminColumnMeta {
+  width?: number;
+}
+
+export const adminTableFeatures = tableFeatures({
+  rowSortingFeature,
+  columnMeta: {} as AdminColumnMeta,
+});
 
 export type AdminTableFeatures = typeof adminTableFeatures;
 

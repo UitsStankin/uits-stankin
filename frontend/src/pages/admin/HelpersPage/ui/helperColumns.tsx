@@ -5,6 +5,7 @@ import { DEFAULT_AVATAR_URL } from '@shared/config/avatar';
 import type { Helper } from '@shared/types';
 import { adminColumns } from '@shared/ui/DataTable/model/adminTable';
 import { RowAction } from '@shared/ui/RowAction';
+import { RowMenu } from '@shared/ui/RowMenu';
 
 const column = adminColumns<Helper>();
 
@@ -50,6 +51,7 @@ export function helperColumns({
 
     column.display({
       id: 'actions',
+      meta: { width: 7 },
       header: 'Действия',
       cell: ({ row }) => (
         <div className="flex justify-end gap-1">
@@ -59,11 +61,17 @@ export function helperColumns({
             icon={<Pencil aria-hidden="true" className="size-4" />}
           />
 
-          <RowAction
-            label={`Удалить карточку «${helperFullName(row.original)}»`}
-            onClick={() => onDelete(row.original)}
-            tone="danger"
-            icon={<Trash2 aria-hidden="true" className="size-4" />}
+          <RowMenu
+            label={`Ещё действия: «${helperFullName(row.original)}»`}
+            items={[
+              {
+                text: 'Удалить',
+                label: `Удалить карточку «${helperFullName(row.original)}»`,
+                icon: <Trash2 aria-hidden="true" className="size-4" />,
+                onClick: () => onDelete(row.original),
+                tone: 'danger',
+              },
+            ]}
           />
         </div>
       ),

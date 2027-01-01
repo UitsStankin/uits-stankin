@@ -37,8 +37,8 @@ export function SummaryDay({ day, isToday, teacherHref }: SummaryDayProps) {
       aria-label={title}
       aria-current={isToday ? "date" : undefined}
       className={cn(
-        "flex flex-col gap-4 rounded border bg-white p-4 md:p-6",
-        isToday ? "border-primary" : "border-gray-300",
+        "panel flex flex-col gap-4 p-4 md:p-6",
+        isToday && "border-primary",
       )}
     >
       <h2 className="text-h5 text-text-heading">
@@ -104,14 +104,14 @@ function LessonCard({
     : lesson.group;
 
   return (
-    <article className="flex h-full flex-col gap-0.5 rounded bg-gray-100 px-3 py-2">
+    <article className="flex h-full flex-col gap-0.5 rounded bg-gray-100 px-3.5 py-3">
+      <p className="text-base leading-snug font-medium text-text-heading">{lesson.name}</p>
       <Link
         to={teacherHref(lesson.teacherId)}
-        className="text-sm font-bold text-primary hover:underline"
+        className="w-fit text-sm text-primary hover:underline"
       >
         {lesson.teacherName}
       </Link>
-      <p className="text-sm leading-snug text-text-heading">{lesson.name}</p>
       {showTime && <p className="text-sm text-text-muted">{lessonTimeRange(lesson)}</p>}
       <p className="text-sm text-text-muted">
         {lesson.type} · {group}

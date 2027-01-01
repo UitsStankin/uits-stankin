@@ -17,8 +17,10 @@ const FullCalendarView = lazy(() => import('./FullCalendarView'));
 
 export function EventCalendar(props: EventCalendarProps) {
   return (
-    <Suspense fallback={<Loader />}>
-      <FullCalendarView {...props} />
-    </Suspense>
+    <div className="panel overflow-hidden">
+      <Suspense fallback={<Loader />}>
+        <FullCalendarView {...props} />
+      </Suspense>
+    </div>
   );
 }

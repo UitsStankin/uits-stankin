@@ -28,21 +28,24 @@ export {
   weekStart,
 } from './lib/calendarDay';
 export { type ExamDay, type ScheduledExam, examDays, examGroups } from './lib/exams';
-export { lessonTimeRange } from './lib/classTimes';
+export { classTimeRange, lessonTimeRange } from './lib/classTimes';
 export {
   type LessonSlot,
   type SummaryLesson,
   type SummaryTeacher,
   lessonSlots,
+  shortTeacherName,
   summaryLessons,
   summaryTeachers,
 } from './lib/summary';
 export {
   type ScheduleDay,
   formatScheduleDay,
+  formatScheduleDayShort,
   lessonsOfWeek,
   lessonWeeks,
   nearestLessonWeek,
+  weekRows,
 } from './lib/scheduleWeek';
 export {
   type NearestWeekHint,
@@ -53,3 +56,5 @@ export {
 export { useToday } from './model/useToday';
 export { ExamDayCard } from './ui/ExamDayCard';
 export { NearestWeekNotice, WeekNavigation } from './ui/WeekNavigation';
+export { WeekTable } from './ui/WeekTable';
+export { useWeekTable } from './model/useWeekTable';

@@ -33,17 +33,11 @@ export default function AdminHomePage() {
           <li key={key}>
             <Link
               to={path}
-              className="flex h-full items-start gap-3 rounded bg-white p-gutter-sm shadow-sm transition-shadow hover:shadow"
+              className="panel flex h-full min-h-14 items-center gap-3 px-5 py-3 transition-colors hover:border-field"
             >
-              <Icon aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
+              <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
 
-              <span className="flex flex-col gap-1">
-                <span className="text-base font-bold text-text-heading">{title}</span>
-
-                {/* У готового раздела подписи нет вовсе: «работает»
-                    писать под каждым — шум, а вот «появится с F-43»
-                    отвечает на вопрос, который иначе задают в чате. */}
-              </span>
+              <span className="text-base leading-tight font-medium text-text-heading">{title}</span>
             </Link>
           </li>
         ))}

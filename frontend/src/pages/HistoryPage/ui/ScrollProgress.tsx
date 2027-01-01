@@ -19,7 +19,7 @@ export function ScrollProgress({ percent }: ScrollProgressProps) {
   return (
     <div
       aria-hidden
-      className="fixed left-0 top-header z-fixed h-1 bg-gradient-to-r from-primary to-cyan transition-[width] duration-150 ease-out"
+      className="fixed left-0 top-header z-fixed h-1 bg-primary transition-[width] duration-150 ease-out"
       style={{ width: `${percent}%` }}
     />
   );

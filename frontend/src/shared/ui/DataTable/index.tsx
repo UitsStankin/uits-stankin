@@ -29,10 +29,11 @@ interface DataTableProps<TData extends RowData> {
 
 /**
  * Колонка действий прибита к правому краю: широкая таблица прокручивается
- * под ней, и кнопки видны всегда. Линия слева — тенью, а не рамкой:
- * рамка у прибитой ячейки не едет вместе с ней.
+ * под ней, и кнопки видны всегда.
  */
-const PINNED = 'sticky right-0 w-px bg-white shadow-[inset_1px_0_0_var(--color-default)]';
+const PINNED = 'sticky right-0 bg-white group-hover/row:bg-gray-100';
+
+const FLEXIBLE_WIDTH = 10;
 
 /**
  * Таблица админки: заголовки, строки, сортировка по клику.
@@ -89,10 +90,13 @@ export default function DataTable<TData extends RowData>({
     },
   });
 
+  const widths = columns.map((column) => column.meta?.width);
+  const minWidth = widths.reduce<number>((sum, width) => sum + (width ?? FLEXIBLE_WIDTH), 0);
+
   if (isLoading) return <DataTableSkeleton columnCount={columns.length} label={`Загрузка: ${label}`} />;
 
   return (
-    <div className="rounded bg-white p-4 shadow-sm md:p-6">
+    <div className="panel overflow-hidden">
       {/*
         Прокрутка внутри карточки, а не сжатие колонок, — как в таблице
         аспирантов: колонки на телефоне либо едут вбок внутри себя, либо
@@ -102,27 +106,33 @@ export default function DataTable<TData extends RowData>({
         не попадающей в обход табом, доберётся только тот, у кого есть
         мышь или тачскрин.
       */}
-      <p className="mb-2 text-sm text-text-muted sm:hidden">Прокрутите таблицу вправо, чтобы увидеть все столбцы →</p>
+      <p className="px-4 pt-3 text-sm text-text-muted sm:hidden">Прокрутите таблицу вправо, чтобы увидеть все столбцы →</p>
       <div
         ref={regionRef}
         role="region"
         aria-label={label}
         tabIndex={0}
-        className="overflow-x-auto"
+        className="overflow-x-auto focus-visible:-outline-offset-2"
       >
         <table
           className={cn(
-            'w-full min-w-[36rem] text-base transition-opacity',
+            'w-full table-fixed border-separate border-spacing-0 text-base transition-opacity',
             isSwitching && 'opacity-50',
           )}
           // Иначе диктор прочитает строки прошлой страницы как актуальные.
           aria-busy={isSwitching}
+          style={{ minWidth: `${String(minWidth)}rem` }}
         >
+          <colgroup>
+            {widths.map((width, index) => (
+              <col key={index} style={width === undefined ? undefined : { width: `${String(width)}rem` }} />
+            ))}
+          </colgroup>
           <thead>
             {table.getHeaderGroups().map((headerGroup) => (
               <tr
                 key={headerGroup.id}
-                className="border-b border-default text-left align-bottom text-text-heading"
+                className="h-11 text-left text-sm whitespace-nowrap text-text-muted"
               >
                 {headerGroup.headers.map((header) => {
                   const sortDirection = header.column.getIsSorted();
@@ -131,7 +141,10 @@ export default function DataTable<TData extends RowData>({
                     <th
                       key={header.id}
                       scope="col"
-                      className={cn('px-3 py-2.5 font-bold', header.column.id === 'actions' && PINNED)}
+                      className={cn(
+                        'border-b border-default px-3.5 font-medium first:pl-5 last:pr-5',
+                        header.column.id === 'actions' && [PINNED, 'text-right'],
+                      )}
                       // Диктор объявляет направление сортировки колонки
                       // только по этому атрибуту — стрелка ему не видна.
                       aria-sort={
@@ -146,7 +159,10 @@ export default function DataTable<TData extends RowData>({
                         <button
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
-                          className="flex items-center gap-1 font-bold transition-colors hover:text-primary"
+                          className={cn(
+                            'flex h-8 items-center gap-1 font-medium transition-colors hover:text-text-heading',
+                            sortDirection && 'text-text-heading',
+                          )}
                         >
                           <table.FlexRender header={header} />
 
@@ -164,12 +180,13 @@ export default function DataTable<TData extends RowData>({
 
           <tbody>
             {table.getRowModel().rows.map((row) => (
-              <tr key={row.id} className="border-b border-default align-top last:border-b-0">
+              <tr key={row.id} className="group/row h-14 transition-colors hover:bg-gray-100">
                 {row.getAllCells().map((cell) => (
-                  <td key={cell.id} className={cn('px-3 py-3', cell.column.id === 'actions' && PINNED)}>
-                    {/* Потолок ширины — на содержимом: у самой ячейки браузер его
-                        не учитывает, и длинная ссылка растянула бы таблицу. */}
-                    <div className="max-w-md break-words">
+                  <td key={cell.id} className={cn(
+                      'border-b border-default px-3.5 py-2 leading-snug group-last/row:border-b-0 first:pl-5 last:pr-5',
+                      cell.column.id === 'actions' && PINNED,
+                    )}>
+                    <div className="break-words">
                       <table.FlexRender cell={cell} />
                     </div>
                   </td>

@@ -2,6 +2,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 
 import { EVENT_STATUS_LABELS, formatEventPeriod } from '@entities/event';
 import { accountName } from '@shared/lib';
+import { Button } from '@shared/ui/Button';
 import Modal from '@shared/ui/Modal';
 import type { UserEvent } from '@shared/types';
 
@@ -66,23 +67,15 @@ export function EventDetails({ event, canModify, onClose, onEdit, onDelete }: Ev
 
       {canModify && (
         <div className="mt-gutter flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={onEdit}
-            className="flex items-center gap-2 rounded bg-primary px-4 py-2.5 text-base font-bold text-white transition hover:brightness-95"
-          >
+          <Button onClick={onEdit}>
             <Pencil aria-hidden="true" className="size-4" />
             Изменить
-          </button>
+          </Button>
 
-          <button
-            type="button"
-            onClick={onDelete}
-            className="flex items-center gap-2 rounded border border-danger px-4 py-2.5 text-base font-bold text-danger transition-colors hover:bg-danger/10"
-          >
+          <Button variant="danger" onClick={onDelete}>
             <Trash2 aria-hidden="true" className="size-4" />
             Удалить
-          </button>
+          </Button>
         </div>
       )}
     </Modal>

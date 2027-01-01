@@ -1,20 +1,10 @@
-import { useSyncExternalStore } from 'react';
+import { useMediaQuery } from '@shared/lib/useMediaQuery';
 
 /**
  * Брейкпоинт из оригинала: ниже 992px вместо навбара показывается бургер.
  * Совпадает с `lg` в index.css — оба перенесены из Bootstrap.
  */
 const DESKTOP_QUERY = '(min-width: 992px)';
-
-function subscribe(onChange: () => void): () => void {
-  const mql = window.matchMedia(DESKTOP_QUERY);
-  mql.addEventListener('change', onChange);
-  return () => mql.removeEventListener('change', onChange);
-}
-
-function getSnapshot(): boolean {
-  return window.matchMedia(DESKTOP_QUERY).matches;
-}
 
 /**
  * Десктопная ли сейчас ширина.
@@ -28,5 +18,5 @@ function getSnapshot(): boolean {
  * дважды.
  */
 export function useIsDesktop(): boolean {
-  return useSyncExternalStore(subscribe, getSnapshot);
+  return useMediaQuery(DESKTOP_QUERY);
 }

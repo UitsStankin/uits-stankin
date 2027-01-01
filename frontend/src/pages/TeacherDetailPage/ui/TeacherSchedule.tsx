@@ -1,4 +1,9 @@
-import { NearestWeekNotice, WeekNavigation } from '@entities/schedule';
+import {
+  NearestWeekNotice,
+  useWeekTable,
+  WeekNavigation,
+  WeekTable,
+} from '@entities/schedule';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { RetryButton } from '@shared/ui/StatusAction';
 
@@ -27,13 +32,14 @@ interface TeacherScheduleProps {
  * на широком экране — сеткой по три.
  */
 export function TeacherSchedule({ state }: TeacherScheduleProps) {
+  const isTable = useWeekTable();
   const { week, isOffline, isError, errorMessage, refetch } = state;
   const { hasLessons: hasSchedule, days, today, nearestWeek } = week;
 
   if (!hasSchedule && !isOffline && !isError) return null;
 
   return (
-    <section className="flex flex-col gap-4 rounded bg-white p-6 shadow-sm md:p-8">
+    <section className="panel flex flex-col gap-4 p-6 md:p-8">
       <h2 className="text-h5 text-text-heading">Расписание занятий</h2>
 
       {isOffline && (
@@ -65,7 +71,12 @@ export function TeacherSchedule({ state }: TeacherScheduleProps) {
 
           {nearestWeek && <NearestWeekNotice hint={nearestWeek} onShow={week.showNearestWeek} />}
 
-          {!nearestWeek && (
+          {!nearestWeek && isTable && (
+            <div className="-mx-6 -mb-6 overflow-clip rounded-b-xl border-t border-default md:-mx-8 md:-mb-8">
+              <WeekTable label="Расписание занятий на неделю" days={days} today={today} />
+            </div>
+          )}
+          {!nearestWeek && !isTable && (
             <div className="grid grid-cols-1 gap-gutter-sm sm:grid-cols-2 lg:grid-cols-3">
               {days.map((day) => (
                 <ScheduleDayCard key={day.day} day={day} isToday={day.day === today} />

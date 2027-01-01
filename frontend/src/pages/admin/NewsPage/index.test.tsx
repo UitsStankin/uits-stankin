@@ -8,6 +8,7 @@ import { server } from '@shared/api/mocks/server';
 import { useToastStore } from '@shared/store';
 import type { NewsRequest } from '@shared/types';
 import ToastViewport from '@shared/ui/Toast';
+import { clickMenuItem } from '@/test/popup';
 import { renderWithProviders } from '@/test/render';
 
 import AdminNewsPage from './index';
@@ -617,15 +618,15 @@ describe('AdminNewsPage, правка', () => {
 });
 
 describe('AdminNewsPage, удаление', () => {
-  function askDelete(title: string) {
-    fireEvent.click(screen.getByRole('button', { name: `Удалить запись «${title}»` }));
+  async function askDelete(title: string) {
+    await clickMenuItem(`Удалить запись «${title}»`);
   }
 
   it('спрашивает подтверждение и удаляет', async () => {
     renderNews();
     await screen.findByRole('table');
 
-    askDelete('Новость 1');
+    await askDelete('Новость 1');
 
     const dialog = within(screen.getByRole('dialog', { name: 'Удалить запись?' }));
     fireEvent.click(dialog.getByRole('button', { name: 'Удалить' }));
@@ -640,7 +641,7 @@ describe('AdminNewsPage, удаление', () => {
     renderNews();
     await screen.findByRole('table');
 
-    askDelete('Новость 1');
+    await askDelete('Новость 1');
     fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -662,7 +663,7 @@ describe('AdminNewsPage, удаление', () => {
     renderNews();
     await screen.findByRole('table');
 
-    askDelete('Новость 1');
+    await askDelete('Новость 1');
     fireEvent.click(screen.getByRole('button', { name: 'Удалить' }));
 
     expect(await screen.findByText('Новость не найдена')).toBeInTheDocument();

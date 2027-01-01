@@ -103,7 +103,7 @@ function PostgraduateEditor({
   const form = usePostgraduateForm(postgraduate, onDone);
 
   return (
-    <section className="max-w-2xl rounded bg-white p-6 shadow-sm">
+    <section className="panel p-6">
       <PostgraduateForm
         register={form.register}
         control={form.control}

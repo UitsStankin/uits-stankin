@@ -1,10 +1,11 @@
 import { Pencil } from 'lucide-react';
-import { Link } from 'react-router';
 
 import { adminEditablePageRoute } from '@shared/config/routes';
 import { formatDateTime } from '@shared/lib';
 import type { EditablePage } from '@shared/types';
 import { adminColumns } from '@shared/ui/DataTable/model/adminTable';
+import { RowLink } from '@shared/ui/RowAction';
+import { Tag } from '@shared/ui/Tag';
 
 const column = adminColumns<EditablePage>();
 
@@ -44,21 +45,19 @@ export function editablePageColumns() {
     }),
 
     column.accessor('text', {
+      meta: { width: 8.5 },
       header: 'Текст',
       enableSorting: false,
       cell: ({ getValue }) =>
         getValue().trim() === '' ? (
-          <span className="whitespace-nowrap rounded bg-gray-300 px-2 py-1 text-sm text-text-heading">
-            Пуст
-          </span>
+          <Tag>Пуст</Tag>
         ) : (
-          <span className="whitespace-nowrap rounded bg-success/10 px-2 py-1 text-sm text-success">
-            Заполнен
-          </span>
+          <Tag tone="success">Заполнен</Tag>
         ),
     }),
 
     column.accessor('updatedAt', {
+      meta: { width: 13 },
       header: 'Изменён',
       enableSorting: false,
       cell: ({ getValue }) => (
@@ -68,19 +67,17 @@ export function editablePageColumns() {
 
     column.display({
       id: 'actions',
+      meta: { width: 7 },
       header: 'Действия',
       cell: ({ row }) => (
         <div className="flex justify-end gap-1">
           {/* Ссылка, а не кнопка, — как у карточек ППС: форма живёт своим
               адресом, и открыть её в новой вкладке должно быть можно. */}
-          <Link
+          <RowLink
             to={adminEditablePageRoute(row.original.slug)}
-            aria-label={`Править раздел «${sectionName(row.original)}»`}
-            title={`Править раздел «${sectionName(row.original)}»`}
-            className="rounded p-2 text-text-muted transition-colors hover:bg-background-default hover:text-primary"
-          >
-            <Pencil aria-hidden="true" className="size-4" />
-          </Link>
+            label={`Править раздел «${sectionName(row.original)}»`}
+            icon={<Pencil aria-hidden="true" className="size-4" />}
+          />
         </div>
       ),
     }),

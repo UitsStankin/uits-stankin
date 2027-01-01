@@ -2,7 +2,9 @@ import { authorLabel, postTypeLabel } from '@entities/news';
 import { formatDateTime } from '@shared/lib';
 import { RichText } from '@shared/ui/RichText';
 import type { News } from '@shared/types';
+import { ArticleCard } from '@shared/ui/ArticleCard';
 import { PageHeading } from '@shared/ui/PageHeading';
+import { Tag } from '@shared/ui/Tag';
 
 interface NewsArticleProps {
   news: News;
@@ -20,12 +22,10 @@ export function NewsArticle({ news }: NewsArticleProps) {
   const author = authorLabel(news.authorName);
 
   return (
-    <article className="rounded bg-white p-6 shadow-sm md:p-8">
+    <ArticleCard>
       <header className="flex flex-col gap-3 border-b border-default pb-5">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
-          <span className="rounded-pill bg-secondary px-2.5 py-0.5 font-bold text-text-heading">
-            {postTypeLabel(news.postType)}
-          </span>
+          <Tag>{postTypeLabel(news.postType)}</Tag>
 
           {date && <time dateTime={news.createdAt}>{date}</time>}
 
@@ -51,6 +51,6 @@ export function NewsArticle({ news }: NewsArticleProps) {
       )}
 
       <RichText html={news.content} className="mt-6" />
-    </article>
+    </ArticleCard>
   );
 }

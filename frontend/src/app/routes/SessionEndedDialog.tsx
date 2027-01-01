@@ -1,6 +1,8 @@
 import { LOGIN_ROUTE } from '@shared/config/routes';
 import { discardUnsavedChanges } from '@shared/lib';
 import { clearSession } from '@shared/api';
+import { Button } from '@shared/ui/Button';
+import { primaryButton } from '@shared/ui/buttonClass';
 import Modal from '@shared/ui/Modal';
 
 interface SessionEndedDialogProps {
@@ -34,28 +36,20 @@ export function SessionEndedDialog({ isUnavailable, onRetry }: SessionEndedDialo
       )}
 
       <div className="mt-gutter flex flex-wrap justify-end gap-2">
-        <button
-          type="button"
-          onClick={leave}
-          className="rounded border border-default px-4 py-2 text-base font-bold text-text-default transition-colors hover:bg-background-default"
-        >
+        <Button onClick={leave}>
           Выйти без сохранения
-        </button>
+        </Button>
 
         {isUnavailable ? (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="rounded bg-primary px-4 py-2 text-base font-bold text-white transition-colors hover:bg-primary/90"
-          >
+          <Button variant="primary" onClick={onRetry}>
             Повторить
-          </button>
+          </Button>
         ) : (
           <a
             href={LOGIN_ROUTE}
             target="_blank"
             rel="noopener"
-            className="rounded bg-primary px-4 py-2 text-base font-bold text-white transition-colors hover:bg-primary/90"
+            className={primaryButton}
           >
             Войти в новой вкладке
           </a>

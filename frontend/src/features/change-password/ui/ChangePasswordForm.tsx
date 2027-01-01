@@ -1,8 +1,7 @@
 import type { FormEventHandler } from 'react';
-import { LoaderCircle } from 'lucide-react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 
-import { cn } from '@shared/lib';
+import { Button } from '@shared/ui/Button';
 import { FormError } from '@shared/ui/FormButtons';
 
 import type { ChangePasswordFormValues } from '../model/changePasswordSchema';
@@ -36,7 +35,7 @@ export function ChangePasswordForm({
   onToggleVisibility,
 }: ChangePasswordFormProps) {
   return (
-    <section className="rounded bg-white p-6 shadow-sm">
+    <section className="panel p-6">
       <header className="border-b border-default pb-4">
         <h2 className="text-h5 text-text-heading">Смена пароля</h2>
         <p className="mt-1 text-sm text-text-muted">
@@ -79,18 +78,15 @@ export function ChangePasswordForm({
 
         <FormError message={formError} />
 
-        <button
+        <Button
           type="submit"
-          disabled={isPending}
-          className={cn(
-            'flex items-center justify-center gap-2 self-start rounded bg-primary px-4 py-2.5',
-            'text-base font-bold text-white transition',
-            'hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60',
-          )}
+          variant="primary"
+          isPending={isPending}
+          pendingLabel="Сохраняем…"
+          className="self-start"
         >
-          {isPending && <LoaderCircle size={18} className="animate-spin" aria-hidden />}
-          {isPending ? 'Сохраняем…' : 'Сменить пароль'}
-        </button>
+          Сменить пароль
+        </Button>
       </form>
     </section>
   );

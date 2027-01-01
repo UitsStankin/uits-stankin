@@ -8,6 +8,7 @@ import Pagination from '@shared/ui/Pagination';
 import { SearchField } from '@shared/ui/SearchField';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { ActionLink, RetryButton } from '@shared/ui/StatusAction';
+import { primaryButton } from '@shared/ui/buttonClass';
 import { PageHeading } from '@shared/ui/PageHeading';
 
 import { usePostgraduatesAdmin } from './model/usePostgraduatesAdmin';
@@ -33,7 +34,7 @@ export default function PostgraduatesPage() {
             на свой адрес, и открыть его в новой вкладке должно быть можно. */}
         <Link
           to={adminPostgraduateRoute('new')}
-          className="flex items-center gap-2 rounded bg-primary px-4 py-2 text-base font-bold text-white transition-colors hover:bg-primary/90"
+          className={primaryButton}
         >
           <Plus aria-hidden="true" className="size-4" />
           Добавить

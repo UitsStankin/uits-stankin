@@ -1,3 +1,4 @@
+import { Button } from '@shared/ui/Button';
 import Modal from '@shared/ui/Modal';
 import { useCookieBanner } from './model/useCookieBanner';
 
@@ -8,15 +9,15 @@ export default function CookieBanner() {
   return (
     <section
       aria-label="Согласие на использование cookie-файлов"
-      className="pointer-events-none sticky bottom-0 z-dropdown ml-auto w-full max-w-[26.75rem] p-3 sm:p-6"
+      className="pointer-events-none fixed right-0 bottom-0 z-dropdown w-full max-w-[26.75rem] p-3 sm:p-6"
     >
-      <div className="pointer-events-auto max-h-[50dvh] overflow-y-auto rounded-xl border border-[#e5e5e5] bg-white p-4 text-base leading-[1.2] text-[#1a1a1a] shadow-[0_8px_24px_rgba(0,0,0,0.18)] sm:px-6 sm:py-5">
+      <div className="pointer-events-auto max-h-[50dvh] overflow-y-auto rounded-xl border border-default bg-white p-4 text-base text-text-heading shadow sm:p-5">
         <p>
           На нашем сайте используются файлы Cookie. Оставаясь на сайте, вы даёте своё{' '}
           <a
             href="#cookie-consent"
             aria-haspopup="dialog"
-            className="underline underline-offset-2 hover:text-blue-800"
+            className="underline underline-offset-2 hover:text-primary"
             onClick={(event) => {
               event.preventDefault();
               setDetailsOpen(true);
@@ -25,13 +26,9 @@ export default function CookieBanner() {
             согласие на использование cookie-файлов
           </a>.
         </p>
-        <button
-          type="button"
-          className="mt-4 rounded-lg border border-[#d9d9d9] bg-[#f3f3f3] px-5 py-2 hover:bg-gray-200"
-          onClick={accept}
-        >
+        <Button className="mt-4" onClick={accept}>
           Соглашаюсь
-        </button>
+        </Button>
       </div>
       {detailsOpen && (
         <Modal

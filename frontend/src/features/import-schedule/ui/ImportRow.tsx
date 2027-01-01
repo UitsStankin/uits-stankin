@@ -2,6 +2,7 @@ import type { ChangeEvent } from 'react';
 import { FileUp, LoaderCircle } from 'lucide-react';
 
 import { cn } from '@shared/lib';
+import { buttonClass } from '@shared/ui/buttonClass';
 
 import type { ImportOutcome } from '../model/useScheduleImport';
 
@@ -49,15 +50,14 @@ export function ImportRow({
     <div className="flex flex-col gap-2 border-t border-default py-4 first:border-t-0 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col">
-          <h3 className="text-base font-bold text-text-heading">{title}</h3>
+          <h3 className="text-base font-medium text-text-heading">{title}</h3>
           <p className="text-sm text-text-muted">{currentText}</p>
         </div>
 
         <label
           className={cn(
-            'flex cursor-pointer items-center gap-2 rounded border border-primary px-4 py-2',
-            'text-base font-bold text-primary transition-colors hover:bg-primary/10',
-            'focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary',
+            buttonClass(),
+            'min-w-44 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-primary',
             isDisabled && 'pointer-events-none opacity-50',
           )}
         >

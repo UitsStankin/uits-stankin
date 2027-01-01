@@ -5,6 +5,7 @@ import type { Achievement } from '@shared/types';
 import { adminColumns } from '@shared/ui/DataTable/model/adminTable';
 import { PublicationStatus } from '@shared/ui/PublicationStatus';
 import { RowAction } from '@shared/ui/RowAction';
+import { RowMenu } from '@shared/ui/RowMenu';
 
 const column = adminColumns<Achievement>();
 
@@ -38,6 +39,7 @@ export function achievementColumns({
      * «не заполнено», хотя это решение.
      */
     column.accessor('teacherName', {
+      meta: { width: 14 },
       header: 'Преподаватель',
       enableSorting: false,
       cell: ({ getValue }) =>
@@ -45,12 +47,14 @@ export function achievementColumns({
     }),
 
     column.accessor('display', {
+      meta: { width: 9.5 },
       header: 'Состояние',
       enableSorting: false,
       cell: ({ getValue }) => <PublicationStatus display={getValue()} publishedLabel="Опубликовано" />,
     }),
 
     column.accessor('createdAt', {
+      meta: { width: 11 },
       header: 'Добавлено',
       cell: ({ getValue }) => (
         <span className="whitespace-nowrap">{formatDate(getValue()) ?? '—'}</span>
@@ -59,6 +63,7 @@ export function achievementColumns({
 
     column.display({
       id: 'actions',
+      meta: { width: 7 },
       header: 'Действия',
       cell: ({ row }) => (
         <div className="flex justify-end gap-1">
@@ -68,11 +73,17 @@ export function achievementColumns({
             icon={<Pencil aria-hidden="true" className="size-4" />}
           />
 
-          <RowAction
-            label={`Удалить достижение «${row.original.title}»`}
-            onClick={() => onDelete(row.original)}
-            tone="danger"
-            icon={<Trash2 aria-hidden="true" className="size-4" />}
+          <RowMenu
+            label={`Ещё действия: «${row.original.title}»`}
+            items={[
+              {
+                text: 'Удалить',
+                label: `Удалить достижение «${row.original.title}»`,
+                icon: <Trash2 aria-hidden="true" className="size-4" />,
+                onClick: () => onDelete(row.original),
+                tone: 'danger',
+              },
+            ]}
           />
         </div>
       ),

@@ -50,6 +50,21 @@ configure({ asyncUtilTimeout: 3000 });
 // в вывод теста. Прокрутку окна портал делает при смене адреса, то есть
 // в тестах роутера это сообщение шло бы пачками и топило собой настоящие.
 window.scrollTo = () => {};
+Element.prototype.scrollIntoView ??= () => {};
+
+function togglePopover(popup: HTMLElement, newState: 'open' | 'closed') {
+  for (const type of ['beforetoggle', 'toggle']) {
+    popup.dispatchEvent(
+      Object.assign(new Event(type), { oldState: newState === 'open' ? 'closed' : 'open', newState }),
+    );
+  }
+}
+HTMLElement.prototype.showPopover ??= function (this: HTMLElement) {
+  togglePopover(this, 'open');
+};
+HTMLElement.prototype.hidePopover ??= function (this: HTMLElement) {
+  togglePopover(this, 'closed');
+};
 
 window.matchMedia ??= (query: string): MediaQueryList => {
   const minWidth = Number(query.match(/min-width:\s*(\d+)px/)?.[1] ?? 0);

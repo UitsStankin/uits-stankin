@@ -9,6 +9,7 @@ import {
   scheduleHandlers,
 } from "@shared/api/mocks";
 import { server } from "@shared/api/mocks/server";
+import { openPopup } from "@/test/popup";
 import { renderWithProviders } from "@/test/render";
 
 import ScheduleSummaryPage from "./index";
@@ -42,6 +43,14 @@ function locationSearch(): string {
 function setToday(year: number, month: number, day: number) {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(year, month - 1, day, 12, 0));
+}
+
+/** Таблица одного дня: строки без шапки, ячейка «Пара» — только у первой строки пары. */
+function dayRows(table: HTMLElement): string[][] {
+  return within(table)
+    .getAllByRole("row")
+    .slice(1)
+    .map((row) => [...row.children].map((cell) => cell.textContent));
 }
 
 /** Названия пар в контейнере — в порядке показа. */
@@ -127,9 +136,87 @@ describe("ScheduleSummaryPage (F-57)", () => {
     server.use(...scheduleHandlers(LESSONS));
   });
 
+  it("всех преподавателей открывает одним днём: сегодня, строка на занятие", async () => {
+    setToday(2026, 3, 16);
+    renderPage();
+
+    const table = await screen.findByRole("table", { name: "Понедельник, 16 марта" });
+    expect(dayRows(table)).toEqual([
+      ["1 пара08:30–10:05", "Абрамов\u00a0Н.\u00a0С.", "Базы данных", "Лабораторная", "ИДБ-23-01", "216"],
+      ["Андреева\u00a0О.\u00a0В.", "Операционные системы", "Лабораторная", "ИДБ-23-01", "не указана"],
+      ["Баранов\u00a0И.\u00a0М.", "Методы оптимизации", "Лабораторная08:50–10:25", "ИДБ-23-01", "216"],
+      ["2 пара10:15–11:50", "Абрамов\u00a0Н.\u00a0С.", "Архитектура ЭВМ", "Лабораторная", "ИДБ-23-01", "216"],
+    ]);
+    expect(within(table).getByRole("link", { name: /Баранов/ })).toHaveAttribute(
+      "href",
+      "/about/employee/teachers/3",
+    );
+    expect(screen.queryByText("Компьютерные сети")).toBeNull();
+    expect(screen.getByRole("button", { name: "По дням" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("переключает день вкладкой, считает занятия и хранит день в адресе", async () => {
+    setToday(2026, 3, 16);
+    renderPage();
+
+    const days = await screen.findByRole("group", { name: "День недели" });
+    expect(
+      within(days)
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label")),
+    ).toEqual([
+      "Понедельник, 16 марта, 4 занятия",
+      "Вторник, 17 марта, нет пар",
+      "Среда, 18 марта, 1 занятие",
+      "Четверг, 19 марта, нет пар",
+      "Пятница, 20 марта, нет пар",
+      "Суббота, 21 марта, нет пар",
+    ]);
+    const monday = within(days).getByRole("button", { name: /Понедельник/ });
+    expect(monday).toHaveAttribute("aria-pressed", "true");
+    expect(monday).toHaveAttribute("aria-current", "date");
+
+    fireEvent.click(within(days).getByRole("button", { name: /Среда/ }));
+    expect(locationSearch()).toBe("?day=3");
+    expect(dayRows(screen.getByRole("table", { name: "Среда, 18 марта" }))).toEqual([
+      ["3 пара12:20–13:55", "Андреева\u00a0О.\u00a0В.", "Компьютерные сети", "Лабораторная", "ИДБ-23-01, подгруппа\u00a0А", "302"],
+    ]);
+
+    fireEvent.click(within(days).getByRole("button", { name: /Вторник/ }));
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(
+      within(screen.getByRole("region", { name: "Вторник, 17 марта" })).getByText("Пар нет"),
+    ).toBeInTheDocument();
+  });
+
+  it("на другой неделе открывает первый день с занятиями", async () => {
+    setToday(2026, 3, 18);
+    renderPage(`${ROUTE}?week=2026-03-23`);
+
+    expect(
+      await screen.findByRole("table", { name: "Понедельник, 23 марта" }),
+    ).toBeInTheDocument();
+  });
+
+  it("выбранного преподавателя открывает неделей, но вид можно сменить", async () => {
+    setToday(2026, 3, 18);
+    renderPage(`${ROUTE}?teacherId=2`);
+
+    const week = await screen.findByRole("button", { name: "Вся неделя" });
+    expect(week).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("group", { name: "День недели" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "По дням" }));
+    expect(locationSearch()).toBe("?teacherId=2&view=day");
+    expect(screen.getByRole("table", { name: "Среда, 18 марта" })).toBeInTheDocument();
+
+    fireEvent.click(week);
+    expect(locationSearch()).toBe("?teacherId=2");
+  });
+
   it("показывает неделю по дням, внутри дня — по номерам пар, с преподавателем ссылкой", async () => {
     setToday(2026, 3, 18);
-    renderPage();
+    renderPage(`${ROUTE}?view=week`);
 
     expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
       "Сводное расписание преподавателей",
@@ -177,34 +264,31 @@ describe("ScheduleSummaryPage (F-57)", () => {
 
     renderPage();
 
-    const select = await screen.findByRole("combobox", {
+    const picker = await screen.findByRole("combobox", {
       name: "Преподаватели",
     });
+    expect(picker).toHaveTextContent("Все преподаватели");
+    openPopup(picker);
+
+    const list = screen.getByRole("listbox", { name: "Преподаватели", hidden: true });
     expect(
-      within(select)
-        .getAllByRole("option")
+      within(list)
+        .getAllByRole("option", { hidden: true })
         .map((option) => option.textContent),
     ).toEqual([
-      "Все — выберите, чтобы отобрать",
       "Абрамов Никита Сергеевич",
       "Андреева Ольга Викторовна",
       "Баранов Илья Матвеевич",
     ]);
 
-    fireEvent.change(select, { target: { value: "3" } });
-    fireEvent.change(select, { target: { value: "1" } });
+    const option = (name: string) =>
+      within(list).getByRole("option", { name, hidden: true });
+    fireEvent.click(option("Баранов Илья Матвеевич"));
+    fireEvent.click(option("Абрамов Никита Сергеевич"));
 
     expect(locationSearch()).toBe("?teacherId=3&teacherId=1");
-    const chosen = screen.getByRole("list", {
-      name: "Выбранные преподаватели",
-    });
-    expect(
-      within(chosen).getByText("Баранов Илья Матвеевич"),
-    ).toBeInTheDocument();
-    // Выбранный из списка «добавить» уходит.
-    expect(
-      within(select).queryByRole("option", { name: "Баранов Илья Матвеевич" }),
-    ).toBeNull();
+    expect(picker).toHaveTextContent("Абрамов, Баранов");
+    expect(option("Баранов Илья Матвеевич")).toHaveAttribute("aria-selected", "true");
 
     const monday = screen.getByRole("region", {
       name: "Понедельник, 16 марта",
@@ -215,9 +299,7 @@ describe("ScheduleSummaryPage (F-57)", () => {
       "Архитектура ЭВМ",
     ]);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Убрать: Абрамов Никита Сергеевич" }),
-    );
+    fireEvent.click(option("Абрамов Никита Сергеевич"));
     expect(locationSearch()).toBe("?teacherId=3");
     expect(
       lessonNames(
@@ -225,29 +307,91 @@ describe("ScheduleSummaryPage (F-57)", () => {
       ),
     ).toEqual(["Методы оптимизации"]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Показать всех" }));
+    fireEvent.click(screen.getByRole("button", { name: "Сбросить", hidden: true }));
     expect(locationSearch()).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: /^Понедельник/ }));
     expect(
-      lessonNames(
-        screen.getByRole("region", { name: "Понедельник, 16 марта" }),
-      ),
+      dayRows(screen.getByRole("table", { name: "Понедельник, 16 марта" })),
     ).toHaveLength(4);
 
     expect(requests).toBe(1);
+  });
+
+  it("ищет преподавателя по фамилии и выбирает его клавишей Enter", async () => {
+    setToday(2026, 3, 18);
+    renderPage();
+
+    openPopup(await screen.findByRole("combobox", { name: "Преподаватели" }));
+    const search = screen.getByRole("searchbox", { hidden: true });
+    fireEvent.change(search, { target: { value: "андр" } });
+
+    expect(screen.getAllByRole("option", { hidden: true })).toHaveLength(1);
+    fireEvent.keyDown(search, { key: "Enter" });
+    expect(locationSearch()).toBe("?teacherId=2");
+
+    fireEvent.change(search, { target: { value: "яяя" } });
+    expect(screen.getByText("Ничего не нашлось")).toBeInTheDocument();
+  });
+
+  describe("на широком экране", () => {
+    beforeEach(() => {
+      vi.stubGlobal("innerWidth", 1440);
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+
+    it("показывает неделю таблицей: дни — колонки, номера пар — строки", async () => {
+      setToday(2026, 3, 18);
+      renderPage(`${ROUTE}?view=week`);
+
+      const table = await screen.findByRole("table", { name: "Расписание на неделю" });
+      expect(
+        within(table)
+          .getAllByRole("columnheader")
+          .map((cell) => cell.textContent),
+      ).toEqual([
+        "Пара",
+        "Пн, 16 марта",
+        "Вт, 17 марта",
+        "Ср, 18 марта",
+        "Чт, 19 марта",
+        "Пт, 20 марта",
+        "Сб, 21 марта",
+      ]);
+      expect(
+        within(table).getByRole("columnheader", { name: "Среда, 18 марта" }),
+      ).toHaveAttribute("aria-current", "date");
+
+      const first = within(table).getByRole("row", { name: /^1 пара/ });
+      expect(within(first).getByRole("rowheader")).toHaveTextContent("08:30–10:05");
+      const monday = within(first).getAllByRole("cell")[0];
+      expect(lessonNames(monday)).toEqual([
+        "Базы данных",
+        "Операционные системы",
+        "Методы оптимизации",
+      ]);
+      expect(within(monday).getByText("08:50–10:25")).toBeInTheDocument();
+      expect(within(monday).getByRole("link", { name: /Баранов/ })).toHaveAttribute(
+        "href",
+        "/about/employee/teachers/3",
+      );
+
+      const third = within(table).getByRole("row", { name: /^3 пара/ });
+      expect(lessonNames(within(third).getAllByRole("cell")[2])).toEqual([
+        "Компьютерные сети",
+      ]);
+      expect(screen.queryByRole("region", { name: /Понедельник/ })).toBeNull();
+    });
   });
 
   it("берёт выбор из адреса; неизвестный id молча пропускает", async () => {
     setToday(2026, 3, 18);
     renderPage(`${ROUTE}?teacherId=2&teacherId=999&teacherId=abc`);
 
-    const chosen = await screen.findByRole("list", {
-      name: "Выбранные преподаватели",
-    });
     expect(
-      within(chosen)
-        .getAllByRole("listitem")
-        .map((item) => item.textContent),
-    ).toEqual(["Андреева Ольга Викторовна", "Показать всех"]);
+      await screen.findByRole("combobox", { name: "Преподаватели" }),
+    ).toHaveTextContent("Андреева");
     expect(
       lessonNames(
         screen.getByRole("region", { name: "Понедельник, 16 марта" }),
@@ -325,7 +469,7 @@ describe("ScheduleSummaryPage (F-57)", () => {
 
     expect(screen.getByText("27 апреля – 2 мая 2026 г.")).toBeInTheDocument();
     expect(
-      screen.getByRole("region", { name: "Понедельник, 27 апреля" }),
+      screen.getByRole("table", { name: "Понедельник, 27 апреля" }),
     ).toBeInTheDocument();
   });
 

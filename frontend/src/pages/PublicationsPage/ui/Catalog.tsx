@@ -7,6 +7,7 @@ import {
   PUBLICATION_MANAGE_ROUTE, PUBLICATION_NEW_ROUTE,
   PUBLICATION_SCHOLAR_ROUTE, PUBLICATION_TAGS_ROUTE, publicationEditRoute, publicationRoute,
 } from '@shared/config/routes';
+import { Button } from '@shared/ui/Button';
 import { primaryButton, secondaryButton } from '@shared/ui/buttonClass';
 import { Input, Select } from '@shared/ui/Controls';
 import { FieldShell } from '@shared/ui/FormFields';
@@ -14,6 +15,7 @@ import Pagination from '@shared/ui/Pagination';
 import { ActionLink } from '@shared/ui/StatusAction';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { PageHeading } from '@shared/ui/PageHeading';
+import { Tag } from '@shared/ui/Tag';
 
 import type { useCatalog } from '../model/useCatalog';
 import { CatalogLink, linkClass, panelClass, PublicationsLayout, QueryStatus } from './common';
@@ -31,7 +33,7 @@ export function Catalog({ state, canEdit, manage }: {
   }
 
   return (
-    <PublicationsLayout isWide>
+    <PublicationsLayout>
       {manage && <CatalogLink />}
       <PageHeading>{manage ? 'Управление публикациями' : 'Научные публикации'}</PageHeading>
       {canEdit && (
@@ -60,8 +62,8 @@ export function Catalog({ state, canEdit, manage }: {
           </Select>
         </FieldShell>
         <div className="flex flex-wrap items-center gap-2 sm:col-span-3">
-          <button className={primaryButton}>Применить</button>
-          <button type="button" className={secondaryButton} onClick={resetFilters}>Сбросить</button>
+          <Button type="submit" variant="primary">Применить</Button>
+          <Button variant="ghost" onClick={resetFilters}>Сбросить</Button>
         </div>
       </form>
       <QueryStatus pending={catalog.isPending} error={failure.error} retry={failure.retry} />
@@ -81,7 +83,7 @@ export function Catalog({ state, canEdit, manage }: {
                 <p className="text-sm text-text-muted">{[publicationSource(item.source), item.year].filter(Boolean).join(' · ')}</p>
                 {item.tags.length > 0 && (
                   <p className="flex flex-wrap gap-1">
-                    {item.tags.map((tag) => <span key={tag.id} className="rounded bg-secondary px-2 py-0.5 text-sm text-text-heading">{tag.name}</span>)}
+                    {item.tags.map((tag) => <Tag key={tag.id}>{tag.name}</Tag>)}
                   </p>
                 )}
                 {manage && <Link className={`${linkClass} w-fit text-base`} to={publicationEditRoute(item.id)}>Редактировать</Link>}
