@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 
 import { DEFAULT_AVATAR_URL } from '@shared/config/avatar';
 import { cn } from '@shared/lib';
+import { personCard } from '@shared/ui/personCard';
 import type { TeacherListItem } from '@shared/types';
 
 import { teacherFullName } from '../lib/teacherPresenters';
@@ -35,7 +36,8 @@ export function TeacherCard({ teacher, href, className }: TeacherCardProps) {
     // и должность, и степень — диктор читал бы абзац вместо имени.
     <article
       className={cn(
-        'panel relative flex h-full flex-col items-center gap-3 p-5 text-center',
+        personCard,
+        'relative',
         'transition-colors hover:border-field focus-within:border-field',
         className,
       )}

@@ -1,6 +1,7 @@
 import { TeacherCard } from '@entities/teacher';
 import { cn } from '@shared/lib';
 import type { TeacherListItem } from '@shared/types';
+import { personCardItem } from '@shared/ui/personCard';
 
 interface TeacherGridProps {
   teachers: readonly TeacherListItem[];
@@ -33,7 +34,7 @@ export function TeacherGrid({ teachers, hrefForTeacher, isSwitching = false }: T
       aria-busy={isSwitching}
     >
       {teachers.map((teacher) => (
-        <li key={teacher.id}>
+        <li key={teacher.id} className={personCardItem}>
           <TeacherCard teacher={teacher} href={hrefForTeacher(teacher.id)} />
         </li>
       ))}

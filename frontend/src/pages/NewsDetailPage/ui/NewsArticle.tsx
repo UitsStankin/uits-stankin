@@ -1,6 +1,7 @@
 import { authorLabel, postTypeLabel } from '@entities/news';
-import { formatDateTime } from '@shared/lib';
+import { cn, formatDateTime } from '@shared/lib';
 import { RichText } from '@shared/ui/RichText';
+import { articleText } from '@shared/ui/richTextClass';
 import type { News } from '@shared/types';
 import { ArticleCard } from '@shared/ui/ArticleCard';
 import { PageHeading } from '@shared/ui/PageHeading';
@@ -35,7 +36,7 @@ export function NewsArticle({ news }: NewsArticleProps) {
         <PageHeading className="text-h3">{news.title}</PageHeading>
 
         {news.shortDescription && (
-          <p className="text-lg leading-normal text-text-default">{news.shortDescription}</p>
+          <p className="text-xl leading-normal text-text-default">{news.shortDescription}</p>
         )}
       </header>
 
@@ -50,7 +51,7 @@ export function NewsArticle({ news }: NewsArticleProps) {
         />
       )}
 
-      <RichText html={news.content} className="mt-6" />
+      <RichText html={news.content} className={cn(articleText, 'mt-6')} />
     </ArticleCard>
   );
 }

@@ -59,9 +59,7 @@ export default function UsersPage() {
           value={model.searchText}
           onChange={model.onSearchChange}
           onClear={model.onSearchClear}
-          foundText={
-            model.foundCount === null ? null : `Найдено учётных записей: ${model.foundCount}`
-          }
+          foundCount={model.foundCount}
         />
 
         <LinkFilter

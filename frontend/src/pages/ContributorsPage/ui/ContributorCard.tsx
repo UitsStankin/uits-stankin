@@ -1,4 +1,5 @@
 import { DEFAULT_AVATAR_URL } from '@shared/config/avatar';
+import { personCard } from '@shared/ui/personCard';
 
 import type { Contributor } from '../lib/contributors';
 
@@ -10,7 +11,7 @@ export function ContributorCard({ contributor }: ContributorCardProps) {
   const { name, role, photo } = contributor;
 
   return (
-    <article className="panel flex h-full flex-col items-center gap-3 p-5 text-center">
+    <article className={personCard}>
       <img
         src={photo?.src ?? DEFAULT_AVATAR_URL}
         alt=""

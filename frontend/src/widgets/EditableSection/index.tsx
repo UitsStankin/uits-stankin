@@ -1,11 +1,13 @@
-import EditLink from '@shared/ui/EditLink';
 import Markdown from '@shared/ui/Markdown';
 import StatusBlock from '@shared/ui/StatusBlock';
 import { RetryButton } from '@shared/ui/StatusAction';
+import { articleText } from '@shared/ui/richTextClass';
 import type { EditablePageSlug } from '@shared/types';
 
 import { useEditableSection } from './model/useEditableSection';
 import { EditableSectionSkeleton } from './ui/EditableSectionSkeleton';
+
+export { EditableSectionHeading } from './ui/EditableSectionHeading';
 
 interface EditableSectionProps {
   slug: EditablePageSlug;
@@ -35,7 +37,8 @@ interface EditableSectionProps {
  *
  * Заголовок. У страниц F-23 он свой на каждый адрес, у контактов —
  * заголовок всей страницы, а не колонки. Виджет рисует содержимое,
- * называет раздел вызывающий.
+ * называет раздел вызывающий — через `EditableSectionHeading`, где рядом
+ * с заголовком стоит и ссылка на форму.
  *
  * Фрагмент, а не обёртка: состояния встают прямыми детьми в колонку
  * вызывающего и получают её `gap`. Лишний `div` между ними ломал бы
@@ -57,22 +60,10 @@ export default function EditableSection({ slug }: EditableSectionProps) {
     errorMessage,
     isEmpty,
     refetch,
-    editHref,
-    returnTo,
   } = useEditableSection(slug);
 
   return (
     <>
-      {/* Строкой над содержимым, а не поверх карточки, как в оригинале:
-          у четырёх состояний из пяти карточки нет, а ссылка нужна во всех. */}
-      {editHref && (
-        <div className="flex justify-end">
-          <EditLink to={editHref} returnTo={returnTo}>
-            Править раздел
-          </EditLink>
-        </div>
-      )}
-
       {isLoading && <EditableSectionSkeleton />}
 
       {isOffline && (
@@ -101,7 +92,7 @@ export default function EditableSection({ slug }: EditableSectionProps) {
 
       {text !== null && (
         <section className="panel p-6 md:p-8">
-          <Markdown text={text} />
+          <Markdown text={text} className={articleText} />
         </section>
       )}
     </>

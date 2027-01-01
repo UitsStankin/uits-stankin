@@ -24,3 +24,10 @@ export const richTextClass = cn(
   'prose prose-sm max-w-none',
   'prose-headings:text-text-heading prose-a:text-primary prose-img:rounded',
 );
+
+/** Размер для страниц чтения: статьи, разделы сайта, история кафедры. */
+export const articleText =
+  'text-[1.0625rem] leading-[1.7] marker:text-text-muted [&_li>p]:my-0';
+
+/** Размер внутри карточек с данными: как у соседнего текста. */
+export const cardText = 'text-[0.9375rem]';

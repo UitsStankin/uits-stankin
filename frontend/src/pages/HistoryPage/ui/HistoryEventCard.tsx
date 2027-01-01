@@ -1,4 +1,6 @@
+import { cn } from '@shared/lib';
 import Markdown from '@shared/ui/Markdown';
+import { articleText } from '@shared/ui/richTextClass';
 
 import type { HistoryEvent } from '../lib/historyTimeline';
 
@@ -41,7 +43,7 @@ export function HistoryEventCard({ event }: HistoryEventCardProps) {
         </div>
       </header>
 
-      {text && <Markdown text={text} className="mt-5" />}
+      {text && <Markdown text={text} className={cn(articleText, 'mt-5')} />}
 
       {photo && (
         // Размеры проставлены, чтобы место под снимок было занято до его

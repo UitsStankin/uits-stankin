@@ -3,6 +3,7 @@ import { UserRound } from 'lucide-react';
 
 import { cn, formatDate } from '@shared/lib';
 import type { Achievement } from '@shared/types';
+import { feedText, feedTitle } from '@shared/ui/feedCard';
 
 interface AchievementCardProps {
   achievement: Achievement;
@@ -14,6 +15,8 @@ interface AchievementCardProps {
    * под каждым достижением, ничего не добавляя.
    */
   showTeacher?: boolean;
+  /** Крупный текст — для страницы со списком. */
+  large?: boolean;
   className?: string;
 }
 
@@ -40,6 +43,7 @@ export function AchievementCard({
   achievement,
   href,
   showTeacher = true,
+  large = false,
   className,
 }: AchievementCardProps) {
   const date = formatDate(achievement.createdAt);
@@ -89,7 +93,7 @@ export function AchievementCard({
           </div>
         )}
 
-        <h3 className="text-h5 text-text-heading">
+        <h3 className={cn('text-h5 text-text-heading', large && feedTitle)}>
           <Link
             to={href}
             className="after:absolute after:inset-0 hover:text-primary focus-visible:text-primary"
@@ -100,7 +104,7 @@ export function AchievementCard({
 
         {/* Описание обрезается тремя строками, чтобы достижение с длинным
             текстом не растягивало карточку вдвое против соседних. */}
-        <p className="line-clamp-3 text-base">{achievement.description}</p>
+        <p className={cn('line-clamp-3 text-base', large && feedText)}>{achievement.description}</p>
       </div>
     </article>
   );

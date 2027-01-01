@@ -5,6 +5,7 @@ import { Mail, MessageCircle, Phone } from 'lucide-react';
 import { formatYears, teacherFullName } from '@entities/teacher';
 import { DEFAULT_AVATAR_URL } from '@shared/config/avatar';
 import { RichText } from '@shared/ui/RichText';
+import { cardText } from '@shared/ui/richTextClass';
 import type { Subject, Teacher } from '@shared/types';
 import { PageHeading } from '@shared/ui/PageHeading';
 
@@ -124,13 +125,13 @@ export function TeacherProfile({ teacher }: TeacherProfileProps) {
 
       {teacher.education && (
         <Section title="Образование">
-          <RichText html={teacher.education} />
+          <RichText html={teacher.education} className={cardText} />
         </Section>
       )}
 
       {teacher.qualification && (
         <Section title="Повышение квалификации">
-          <RichText html={teacher.qualification} />
+          <RichText html={teacher.qualification} className={cardText} />
         </Section>
       )}
 

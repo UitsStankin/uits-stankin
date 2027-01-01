@@ -3,6 +3,7 @@ import { CalendarDays } from 'lucide-react';
 
 import { cn, formatDate } from '@shared/lib';
 import type { Conference } from '@shared/types';
+import { feedText, feedTitle } from '@shared/ui/feedCard';
 
 import { conferenceDatesLabel } from '../lib/conferencePresenters';
 
@@ -61,7 +62,7 @@ export function ConferenceCard({ conference, href, className }: ConferenceCardPr
           </p>
         )}
 
-        <h3 className="text-h5 text-text-heading">
+        <h3 className={cn('text-text-heading', feedTitle)}>
           <Link
             to={href}
             className="after:absolute after:inset-0 hover:text-primary focus-visible:text-primary"
@@ -82,7 +83,7 @@ export function ConferenceCard({ conference, href, className }: ConferenceCardPr
         {conference.description && (
           // Анонс обрезается тремя строками, чтобы объявление с длинным
           // описанием не растягивало карточку вдвое против соседних.
-          <p className="line-clamp-3 text-base">{conference.description}</p>
+          <p className={cn('line-clamp-3', feedText)}>{conference.description}</p>
         )}
       </div>
     </article>

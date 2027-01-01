@@ -48,7 +48,7 @@ export default function PostgraduatesPage() {
         value={model.searchText}
         onChange={model.onSearchChange}
         onClear={model.onSearchClear}
-        foundText={model.foundCount === null ? null : `Найдено записей: ${model.foundCount}`}
+        foundCount={model.foundCount}
       />
 
       {model.isOffline && (

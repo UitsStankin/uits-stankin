@@ -7,7 +7,7 @@ import { Input } from '@shared/ui/Controls';
 import { FieldShell } from '@shared/ui/FormFields';
 import { PageHeading } from '@shared/ui/PageHeading';
 import type { useScholar } from '../model/useScholar';
-import { CatalogLink, linkClass, panelClass, PublicationsLayout, QueryStatus } from './common';
+import { linkClass, panelClass, PublicationsLayout, QueryStatus } from './common';
 
 function externalLink(url: string | null) {
   return url && /^https?:\/\//i.test(url) ? url : undefined;
@@ -18,7 +18,6 @@ export function Scholar({ state }: { state: ReturnType<typeof useScholar> }) {
   const retryAfter = isApiError(results.error) && results.error.status === 429 ? results.error.retryAfter : null;
   return (
     <PublicationsLayout>
-      <CatalogLink />
       <PageHeading>Поиск в Google Scholar</PageHeading>
       <form noValidate className={`${panelClass} flex flex-col gap-4`} onSubmit={submit}>
         <FieldShell id="scholar-author" label="Имя автора" error={inputError || undefined}>

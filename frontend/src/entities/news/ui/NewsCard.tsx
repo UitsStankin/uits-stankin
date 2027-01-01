@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { cn, formatDate } from '@shared/lib';
 import { Tag } from '@shared/ui/Tag';
 import type { News } from '@shared/types';
+import { feedText, feedTitle } from '@shared/ui/feedCard';
 
 import { coverSources } from '../lib/coverSources';
 import { authorLabel, postTypeLabel } from '../lib/newsPresenters';
@@ -11,6 +12,8 @@ interface NewsCardProps {
   news: News;
   /** Адрес детальной страницы. Собирает вызывающий: карточка не знает роутов. */
   href: string;
+  /** Крупный текст — для страницы со списком. */
+  large?: boolean;
   className?: string;
 }
 
@@ -23,7 +26,7 @@ interface NewsCardProps {
  * от пропсов, а не состояние и не поход в сеть. Вынести их в модель значило бы
  * протаскивать через пропсы три готовые строки вместо одной сущности.
  */
-export function NewsCard({ news, href, className }: NewsCardProps) {
+export function NewsCard({ news, href, large = false, className }: NewsCardProps) {
   const date = formatDate(news.createdAt);
   const author = authorLabel(news.authorName);
   const cover = coverSources(news);
@@ -68,7 +71,7 @@ export function NewsCard({ news, href, className }: NewsCardProps) {
           {author && <span className="truncate">{author}</span>}
         </div>
 
-        <h3 className="text-h5 text-text-heading">
+        <h3 className={cn('text-h5 text-text-heading', large && feedTitle)}>
           <Link
             to={href}
             className="after:absolute after:inset-0 hover:text-primary focus-visible:text-primary"
@@ -81,7 +84,7 @@ export function NewsCard({ news, href, className }: NewsCardProps) {
           // Анонс обрезается тремя строками: в базе поле до 255 символов,
           // и запись, где его заполнили целиком, растянула бы карточку
           // вдвое против соседних.
-          <p className="line-clamp-3 text-base">{news.shortDescription}</p>
+          <p className={cn('line-clamp-3 text-base', large && feedText)}>{news.shortDescription}</p>
         )}
       </div>
     </article>

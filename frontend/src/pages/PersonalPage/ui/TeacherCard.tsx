@@ -2,6 +2,7 @@ import { degreeLabel, rankLabel } from '@shared/config/teacherDictionaries';
 import { DEFAULT_AVATAR_URL } from '@shared/config/avatar';
 import type { Teacher } from '@shared/types';
 import { RichText } from '@shared/ui/RichText';
+import { cardText } from '@shared/ui/richTextClass';
 import { formatYears, teacherFullName } from '@entities/teacher';
 import { Button } from '@shared/ui/Button';
 import { Tag } from '@shared/ui/Tag';
@@ -97,7 +98,7 @@ function RichTextField({ label, html }: { label: string; html: string | null }) 
       <dt className={definitionLabelClass}>{label}</dt>
       {html ? (
         <dd className="min-w-0 break-words text-base text-text-heading">
-          <RichText html={html} />
+          <RichText html={html} className={cardText} />
         </dd>
       ) : (
         <dd className="text-base text-text-muted">—</dd>

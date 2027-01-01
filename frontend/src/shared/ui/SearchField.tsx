@@ -16,11 +16,10 @@ interface SearchFieldProps {
   onChange: (value: string) => void;
   onClear: () => void;
   /**
-   * Строка под полем: «Найдено аспирантов: 3». `null` — поиска нет либо
-   * ответа ещё не было, и сообщать нечего. Готовой строкой, а не числом:
-   * существительное у каждого списка своё.
+   * Число найденного, справа в поле: «Найдено: 3». `null` — поиска нет
+   * либо ответа ещё не было, и сообщать нечего.
    */
-  foundText: string | null;
+  foundCount: number | null;
 }
 
 /**
@@ -55,15 +54,15 @@ export function SearchField({
   value,
   onChange,
   onClear,
-  foundText,
+  foundCount,
 }: SearchFieldProps) {
   return (
-    <div role="search" className="flex flex-col gap-1.5">
+    <div role="search">
       <label htmlFor={id} className="sr-only">
         {label}
       </label>
 
-      <div className="relative">
+      <div className="@container relative">
         <Search
           size={16}
           aria-hidden
@@ -78,13 +77,21 @@ export function SearchField({
           placeholder={placeholder}
           className={cn(
             // pr-10 держит место под свою кнопку очистки, pl-9 — под лупу.
-            'pr-10 pl-9',
+            'pl-9',
+            foundCount === null ? 'pr-10' : 'pr-36 @max-xs:pr-10',
             // Родные украшения поля поиска в WebKit: крестик очистки
             // и «лупа» слева. Оба дублируют то, что уже нарисовано рядом.
             '[&::-webkit-search-cancel-button]:appearance-none',
             '[&::-webkit-search-decoration]:appearance-none',
           )}
         />
+
+        <p
+          role="status"
+          className="pointer-events-none absolute top-1/2 right-10 -translate-y-1/2 text-sm text-text-muted @max-xs:sr-only"
+        >
+          {foundCount !== null && `Найдено: ${foundCount}`}
+        </p>
 
         {value !== '' && (
           <button
@@ -97,19 +104,6 @@ export function SearchField({
           </button>
         )}
       </div>
-
-      {/*
-        Число найденного — вслух тоже. Таблица под полем меняется молча,
-        и без этой строки читающий с экрана узнаёт об изменении, только
-        добравшись до таблицы и пересчитав строки. `role="status"`
-        объявляет её вежливо, не перебивая набор.
-
-        Место под строку держится всегда — иначе появление числа
-        подталкивает таблицу вниз под руками у набирающего.
-      */}
-      <p role="status" className="min-h-5 text-sm text-text-muted">
-        {foundText}
-      </p>
     </div>
   );
 }

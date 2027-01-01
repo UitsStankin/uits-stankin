@@ -176,6 +176,18 @@ describe('адреса админки', () => {
     expect(await screen.findByRole('link', { name: article.name })).toHaveAttribute('href', publicationRoute(1));
   });
 
+  it('переключатель страниц у публикаций преподавателя стоит под списком', async () => {
+    const articles = Array.from({ length: 21 }, (_, index) =>
+      makePublication({ id: index + 1, name: `Статья ${index + 1}`, authors: ['Абрамов Никита Сергеевич'] }));
+    server.use(...publicationHandlers(articles));
+    renderAt('/about/employee/teachers/1/publications');
+
+    const pages = await screen.findByRole('navigation', { name: 'Постраничная навигация' });
+    const first = screen.getAllByRole('link', { name: /^Статья/ })[0];
+
+    expect(first.compareDocumentPosition(pages)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('у несуществующего раздела говорит, что раздела нет', async () => {
     renderAt('/admin/nope');
 

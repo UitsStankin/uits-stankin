@@ -2,10 +2,12 @@ import { Link } from 'react-router';
 import { UserRound } from 'lucide-react';
 
 import { teacherRoute } from '@shared/config/routes';
-import { formatDate } from '@shared/lib';
+import { cn, formatDate } from '@shared/lib';
 import type { Achievement } from '@shared/types';
 import { ArticleCard } from '@shared/ui/ArticleCard';
 import { PageHeading } from '@shared/ui/PageHeading';
+import { RichText } from '@shared/ui/RichText';
+import { articleText } from '@shared/ui/richTextClass';
 
 interface AchievementArticleProps {
   achievement: Achievement;
@@ -67,7 +69,7 @@ export function AchievementArticle({ achievement }: AchievementArticleProps) {
 
         <PageHeading className="text-h3">{achievement.title}</PageHeading>
 
-        <p className="text-lg leading-normal text-text-default">{achievement.description}</p>
+        <p className="text-xl leading-normal text-text-default">{achievement.description}</p>
       </header>
 
       <img
@@ -83,10 +85,7 @@ export function AchievementArticle({ achievement }: AchievementArticleProps) {
 
       {/* prose из @tailwindcss/typography: у пришедшего HTML своих классов
           нет, а сброс Tailwind снимает стили с h2, ul и blockquote. */}
-      <div
-        className="prose prose-sm mt-6 max-w-none prose-headings:text-text-heading prose-a:text-primary prose-img:rounded"
-        dangerouslySetInnerHTML={{ __html: achievement.content }}
-      />
+      <RichText html={achievement.content} className={cn(articleText, 'mt-6')} />
     </ArticleCard>
   );
 }

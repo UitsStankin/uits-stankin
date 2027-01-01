@@ -90,6 +90,16 @@ describe('UsersPage, список', () => {
     expect(within(row).getByText('Пользователь')).toBeInTheDocument();
   });
 
+  it('дату и время последнего входа показывает отдельно, почту — целиком', async () => {
+    renderUsers();
+
+    const row = (await screen.findByText('abramov')).closest('tr')!;
+
+    expect(within(row).getByText('01.09.2026')).toBeInTheDocument();
+    expect(within(row).getByText('10:15')).toBeInTheDocument();
+    expect(within(row).getByText('abramov@stankin.ru')).toBeInTheDocument();
+  });
+
   it('удаления нет: в строке три действия, и ни одно не удаляет', async () => {
     renderUsers();
 
@@ -151,7 +161,7 @@ describe('UsersPage, список', () => {
       target: { value: 'Соколов' },
     });
 
-    expect(await screen.findByText('Найдено учётных записей: 1')).toBeInTheDocument();
+    expect(await screen.findByText('Найдено: 1')).toBeInTheDocument();
     expect(screen.getByText('sokolov')).toBeInTheDocument();
     expect(screen.queryByText('abramov')).not.toBeInTheDocument();
   });
