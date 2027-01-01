@@ -11,14 +11,14 @@ describe('Благодарности', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Благодарности' })).toBeVisible();
     expect(screen.getByText('Спасибо всем, кто помог создать портал кафедры.')).toBeVisible();
     expect(screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent)).toEqual([
-      'Девятов В.Ф.', 'Терещенко Т.А.', 'Малова Я.И.', 'Чеканин В.А.',
+      'Чеканин В.А.', 'Малова Я.И.', 'Терещенко Т.А.', 'Девятов В.Ф.',
     ]);
     const cards = screen.getAllByRole('listitem');
     expect(cards).toHaveLength(4);
-    expect(within(cards[0]).getByText('Разработчик клиентской части, дизайн и интерфейс')).toBeVisible();
-    expect(within(cards[1]).getByText('Ведущий разработчик, серверная часть и инфраструктура')).toBeVisible();
-    expect(within(cards[2]).getByText('Руководитель команды и разработчик первой версии портала')).toBeVisible();
-    expect(within(cards[3]).getByText('Руководитель проекта')).toBeVisible();
+    expect(within(cards[0]).getByText('Руководитель проекта')).toBeVisible();
+    expect(within(cards[1]).getByText('Руководитель команды и разработчик первой версии портала')).toBeVisible();
+    expect(within(cards[2]).getByText('Ведущий разработчик, серверная часть и инфраструктура')).toBeVisible();
+    expect(within(cards[3]).getByText('Разработчик клиентской части, дизайн и интерфейс')).toBeVisible();
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 
@@ -26,8 +26,8 @@ describe('Благодарности', () => {
     const { container } = renderWithProviders(<ContributorsPage />);
     const photos = Array.from(container.querySelectorAll('img'));
     expect(photos.map((img) => img.getAttribute('src'))).toEqual([
-      DEFAULT_AVATAR_URL, expect.stringContaining('tereshchenko-timofei'),
-      expect.stringContaining('malova-iana'), expect.stringContaining('chekanin-vladislav'),
+      expect.stringContaining('chekanin-vladislav'), expect.stringContaining('malova-iana'),
+      expect.stringContaining('tereshchenko-timofei'), DEFAULT_AVATAR_URL,
     ]);
     for (const photo of photos) {
       expect(photo).toHaveAttribute('alt', '');
