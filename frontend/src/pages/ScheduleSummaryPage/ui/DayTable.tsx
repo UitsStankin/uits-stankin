@@ -26,11 +26,11 @@ export function DayTable({ day, teacherHref }: DayTableProps) {
         <caption className="sr-only">{formatScheduleDay(day)}</caption>
         <colgroup>
           <col className="w-32" />
-          <col className="w-36 xl:w-40" />
+          <col className="w-36 xl:[html:not([data-font-size])_&]:w-40" />
           <col />
           <col className="w-32" />
-          <col className="w-44 xl:w-60" />
-          <col className="w-28 xl:w-34" />
+          <col className="w-44 xl:[html:not([data-font-size])_&]:w-60" />
+          <col className="w-28 xl:[html:not([data-font-size])_&]:w-34" />
         </colgroup>
 
         <thead>
