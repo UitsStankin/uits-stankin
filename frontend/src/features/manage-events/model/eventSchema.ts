@@ -4,8 +4,7 @@ import { portalDateTime, portalMoment } from '@shared/lib/calendarTime';
 import { isIsoDate, isTime } from '@shared/lib/typedDate';
 import type { NotificationFrequency, UserEvent, UserEventRequest } from '@shared/types';
 
-/** Цвет нового события — `primary` портала, он же умолчание оригинала. */
-export const DEFAULT_EVENT_COLOR = '#11a1fd';
+import { DEFAULT_EVENT_COLOR } from './eventColors';
 
 /** Время нового события и того, с которого сняли «весь день». */
 const DEFAULT_START_TIME = '09:00';
@@ -35,7 +34,7 @@ export const eventSchema = z
     startTime: z.string().regex(/^(?:([01]\d|2[0-3]):[0-5]\d)?$/, 'Введите время от 00:00 до 23:59'),
     endTime: z.string().regex(/^(?:([01]\d|2[0-3]):[0-5]\d)?$/, 'Введите время от 00:00 до 23:59'),
     allDay: z.boolean(),
-    color: z.string().regex(COLOR_PATTERN, 'Выберите цвет из палитры'),
+    color: z.string().regex(COLOR_PATTERN, 'Выберите цвет'),
     status: z.enum(['NOT_STARTED', 'IN_PROGRESS', 'COMPLETED']),
     assignedUserIds: z.array(z.number()),
   })
@@ -108,9 +107,8 @@ export const SERVER_FIELD_ALIASES: Readonly<Record<string, (typeof EVENT_FIELDS)
  * сняв флажок, человек увидит 09:00–10:00, а не 00:00–00:00.
  *
  * **Цвет не по контракту заменяется умолчанием.** Перенесённые
- * из старого портала данные могут хранить цвет иначе, а `<input
- * type="color">` такое значение не покажет (покажет чёрный), и сервер
- * его не примет — форма не сохранилась бы, пока цвет не тронут.
+ * из старого портала данные могут хранить цвет иначе, а сервер такое
+ * значение не примет — форма не сохранилась бы, пока цвет не тронут.
  * Замену форма называет вслух (`isColorReplaced`).
  */
 export function eventToFormValues(event: UserEvent | null, day: Date, time?: string): EventFormValues {
@@ -152,7 +150,7 @@ function hourLater(time: string): string {
   return hour === '23' ? '23:59' : `${String(Number(hour) + 1).padStart(2, '0')}:${minute}`;
 }
 
-/** Цвет события в том виде, который примет сервер и покажет `<input type="color">`. */
+/** Цвет события в том виде, который примет сервер. */
 export function isColorValid(color: string): boolean {
   return COLOR_PATTERN.test(color);
 }

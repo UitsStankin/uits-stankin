@@ -43,6 +43,7 @@ export function EventDialog({ event, day, time, onClose }: EventDialogProps) {
           isDirectoryLoading={form.isDirectoryLoading}
           hasDirectoryFailed={form.hasDirectoryFailed}
           replacedColor={form.replacedColor}
+          previousColor={form.previousColor}
           submitLabel={event ? 'Сохранить' : 'Создать'}
         />
       )}

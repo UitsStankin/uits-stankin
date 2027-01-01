@@ -4,12 +4,12 @@ import { DateInput, TimeInput } from '@shared/ui/DateInput';
 import { Controller, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 
 import { EVENT_STATUS_LABELS } from '@entities/event';
-import { errorId, hintId } from '@shared/lib';
 import { CheckboxField, FieldShell, SelectField, TextAreaField, TextField } from '@shared/ui/FormFields';
 import type { EventPerson, EventStatus, UserDirectoryEntry } from '@shared/types';
 
 import type { EventFormValues } from '../model/eventSchema';
 import { AssigneesField } from './AssigneesField';
+import { ColorField } from './ColorField';
 
 const STATUS_OPTIONS = (Object.keys(EVENT_STATUS_LABELS) as EventStatus[]).map((status) => ({
   value: status,
@@ -32,6 +32,8 @@ interface EventFormProps {
   hasDirectoryFailed: boolean;
   /** Цвет события не по контракту, заменённый умолчанием; `null` — замены нет. */
   replacedColor: string | null;
+  /** Цвет события не из набора; `null` — цвет из набора. */
+  previousColor: string | null;
   submitLabel: string;
 }
 
@@ -60,14 +62,9 @@ export function EventForm({
   isDirectoryLoading,
   hasDirectoryFailed,
   replacedColor,
+  previousColor,
   submitLabel,
 }: EventFormProps) {
-  const colorId = 'event-color';
-  const colorError = fieldErrors.color?.message;
-  const colorDescribedBy = [replacedColor && hintId(colorId), colorError && errorId(colorId)]
-    .filter(Boolean)
-    .join(' ');
-
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       <TextField
@@ -127,23 +124,18 @@ export function EventForm({
           error={fieldErrors.status?.message}
           registration={register('status')}
         />
-
-        <FieldShell id={colorId} label="Цвет" error={colorError}>
-          <input
-            id={colorId}
-            type="color"
-            className="h-10 w-20 cursor-pointer rounded border border-field bg-white p-1"
-            aria-invalid={colorError !== undefined}
-            aria-describedby={colorDescribedBy === '' ? undefined : colorDescribedBy}
-            {...register('color')}
-          />
-          {replacedColor && (
-            <p id={hintId(colorId)} className="text-sm text-text-muted">
-              {`Прежний цвет «${replacedColor}» не распознан. Если не выбрать другой, сохранится цвет по умолчанию.`}
-            </p>
-          )}
-        </FieldShell>
       </div>
+
+      <ColorField
+        registration={register('color')}
+        previousColor={previousColor}
+        hint={
+          replacedColor
+            ? `Прежний цвет «${replacedColor}» не распознан. Если не выбрать другой, сохранится голубой.`
+            : undefined
+        }
+        error={fieldErrors.color?.message}
+      />
 
       <TextAreaField
         id="event-description"

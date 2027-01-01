@@ -1,4 +1,6 @@
-import type { DepartmentTask, TaskInput, TaskStatus } from '@shared/types/departmentTask.types';
+import type {
+  DepartmentTask, PersonalTaskStatus, TaskInput, TaskStatus,
+} from '@shared/types/departmentTask.types';
 
 export const statusLabels: Record<TaskStatus, string> = {
   OPEN: 'Открыта',
@@ -6,6 +8,18 @@ export const statusLabels: Record<TaskStatus, string> = {
   DONE: 'Выполнена',
   ARCHIVED: 'В архиве',
 };
+
+export const personalLabels: Record<PersonalTaskStatus, string> = {
+  OPEN: 'Не начато',
+  IN_PROGRESS: 'В работе',
+  DONE: 'Выполнено',
+};
+
+const dateLabel = (iso: string) => iso.split('-').reverse().join('.');
+
+export function taskDates({ startDate, dueDate }: Pick<DepartmentTask, 'startDate' | 'dueDate'>): string {
+  return startDate === dueDate ? dateLabel(startDate) : `${dateLabel(startDate)} — ${dateLabel(dueDate)}`;
+}
 
 export const workStatuses = ['OPEN', 'IN_PROGRESS', 'DONE'] as const;
 export const allStatuses = [...workStatuses, 'ARCHIVED'] as const;
@@ -17,7 +31,7 @@ export function taskPermissions(task: DepartmentTask, userId: number | undefined
   return {
     canEdit,
     canChangeStatus: canEdit || (active && Boolean(assignee) && task.assignees.length === 1),
-    canClaim: active && !assignee,
+    canClaim: active && task.status !== 'DONE' && !assignee,
     personalStatus: active ? assignee?.status : undefined,
   };
 }

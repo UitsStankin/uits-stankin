@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 
+import { cn } from '@shared/lib';
 import { preloadable } from '@shared/lib/preloadable';
 import Loader from '@shared/ui/Loader';
 
@@ -18,7 +19,10 @@ const FullCalendarView = preloadable(() => import('./FullCalendarView'), 'staff'
 
 export function EventCalendar(props: EventCalendarProps) {
   return (
-    <div className="panel overflow-hidden">
+    <div
+      aria-busy={props.isBusy}
+      className={cn('panel overflow-hidden transition-opacity', props.isBusy && 'opacity-60 delay-200')}
+    >
       <Suspense fallback={<Loader />}>
         <FullCalendarView {...props} />
       </Suspense>

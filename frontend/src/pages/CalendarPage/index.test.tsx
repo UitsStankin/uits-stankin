@@ -37,8 +37,11 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-11-15T21:30:00Z'));
 });
 
+const fullWidth = window.innerWidth;
+
 afterEach(() => {
   vi.useRealTimers();
+  window.innerWidth = fullWidth;
 });
 
 function renderCalendar() {
@@ -87,14 +90,14 @@ describe('CalendarPage', () => {
 
     expect(text(screen.getByRole('heading', { level: 2 }))).toBe('16–22 ноября 2026 г.');
     expect(screen.getByRole('button', { name: 'Неделя' })).toHaveAttribute('aria-pressed', 'true');
-    expect(await screen.findAllByText('Ночная проверка сервера кафедры')).not.toHaveLength(0);
-    expect(screen.queryByText('Заседание кафедры')).not.toBeInTheDocument();
+    expect(await screen.findAllByTitle(/Ночная проверка сервера кафедры/)).not.toHaveLength(0);
+    expect(screen.queryByTitle(/Заседание кафедры/)).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Следующая неделя' }));
 
     expect(text(screen.getByRole('heading', { level: 2 }))).toBe('23–29 ноября 2026 г.');
-    expect(await screen.findByText('Сдача ведомостей')).toBeInTheDocument();
-    expect(screen.queryAllByText('Ночная проверка сервера кафедры')).toHaveLength(0);
+    expect(await screen.findByTitle(/Сдача ведомостей/)).toBeInTheDocument();
+    expect(screen.queryAllByTitle(/Ночная проверка сервера кафедры/)).toHaveLength(0);
     expect(periods).toEqual([
       { from: at(10, 26), to: at(12, 7) },
       { from: at(11, 16), to: at(11, 23) },
@@ -152,6 +155,59 @@ describe('CalendarPage', () => {
 
     expect(await screen.findByText('За этот период событий нет')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: 'Ноябрь 2026' })).toBeInTheDocument();
+  });
+
+  it('в неделе ставит рядом не больше двух событий, третье прячет под «ещё»', async () => {
+    server.use(...eventHandlers(['Первое', 'Второе', 'Третье'].map((name, index) => makeEvent({
+      id: index + 1, name, allDay: false, startedAt: at(11, 18, 10), endedAt: at(11, 18, 12),
+    }))));
+    renderCalendar();
+    fireEvent.click(screen.getByRole('button', { name: 'Неделя' }));
+
+    expect(await screen.findByTitle('+ ещё 1')).toBeInTheDocument();
+    expect(screen.getAllByTitle(/^10:00–12:00 (Первое|Второе|Третье)$/)).toHaveLength(2);
+  });
+
+  it('на телефоне открывается списком, а неделя — тоже списком с полными названиями', async () => {
+    window.innerWidth = 375;
+    renderCalendar();
+
+    expect(await screen.findByText('Заседание кафедры')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Список' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText('вторник, 3 ноября')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Неделя' }));
+
+    expect(text(screen.getByRole('heading', { level: 2 }))).toBe('16–22 ноября 2026 г.');
+    expect(await screen.findAllByText('Ночная проверка сервера кафедры')).not.toHaveLength(0);
+    expect(document.querySelector('[data-time]')).not.toBeInTheDocument();
+  });
+
+  it('месяц на телефоне показывает число событий дня и открывает этот день', async () => {
+    window.innerWidth = 375;
+    renderCalendar();
+    await screen.findByText('Заседание кафедры');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Месяц' }));
+    fireEvent.click(await screen.findByTitle('+ ещё 2'));
+
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('Вторник, 3 ноября');
+  });
+
+  it('день на телефоне показывает события на весь день названиями, а не числом', async () => {
+    window.innerWidth = 375;
+    server.use(...eventHandlers(['Методическая неделя', 'День открытых дверей'].map((name, index) => makeEvent({
+      id: index + 1, name, allDay: true, startedAt: at(11, 16), endedAt: at(11, 16),
+    }))));
+    renderCalendar();
+    await screen.findByText('Методическая неделя');
+
+    fireEvent.click(screen.getByRole('button', { name: 'День' }));
+
+    expect(await screen.findByText('Весь день')).toBeInTheDocument();
+    expect(screen.getByText('Методическая неделя')).toBeInTheDocument();
+    expect(screen.getByText('День открытых дверей')).toBeInTheDocument();
+    expect(screen.queryByTitle(/ещё/)).not.toBeInTheDocument();
   });
 
   it('сбой сервера — отказ и повтор', async () => {
@@ -269,7 +325,11 @@ describe('CalendarPage, правка', () => {
     expect(form.getByLabelText('Время начала')).toHaveValue('09:00');
     expect(form.getByLabelText('Статус')).toHaveValue('NOT_STARTED');
 
+    expect(form.getByRole('radio', { name: 'Голубой' })).toBeChecked();
+    expect(form.queryByRole('radio', { name: 'Прежний' })).not.toBeInTheDocument();
+
     fireEvent.change(form.getByLabelText('Название'), { target: { value: 'Защита практики' } });
+    fireEvent.click(form.getByRole('radio', { name: 'Зелёный' }));
     // Справочник едет своим запросом — до него в списке никого нет.
     fireEvent.click(await form.findByLabelText('Андреева Ольга'));
     fireEvent.click(form.getByRole('button', { name: 'Создать' }));
@@ -285,7 +345,7 @@ describe('CalendarPage, правка', () => {
         startedAt: at(11, 16, 9),
         endedAt: at(11, 16, 10),
         allDay: false,
-        color: '#11a1fd',
+        color: '#12b76a',
         status: 'NOT_STARTED',
         // Напоминаний нет — новое событие их не обещает.
         notificationFrequency: 'NONE',
@@ -382,6 +442,8 @@ describe('CalendarPage, правка', () => {
     expect(form.getByLabelText('Андреева Ольга')).toBeChecked();
     expect(form.getByLabelText('Учётная запись № 112')).toBeChecked();
     expect(await form.findByLabelText('Абрамов Никита')).not.toBeChecked();
+
+    expect(form.getByRole('radio', { name: 'Прежний' })).toBeChecked();
 
     fireEvent.change(form.getByLabelText('Название'), { target: { value: 'Методическая декада' } });
     fireEvent.change(form.getByLabelText('Статус'), { target: { value: 'IN_PROGRESS' } });

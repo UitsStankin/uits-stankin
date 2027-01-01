@@ -95,12 +95,13 @@ describe('Задачи кафедры', () => {
     expect(within(details).getByRole('heading', { name: 'Проверить список учебных групп' })).toBeVisible();
     expect(within(details).queryByText('Изменить')).not.toBeInTheDocument();
   });
-  it('показывает группу без счётчика 0/0 и отмечает просроченную веху', async () => {
+  it('показывает группу без счётчика 0/0 и отмечает просроченную задачу на один день', async () => {
     const task = makeDepartmentTask({ startDate: '2020-01-10', dueDate: '2020-01-10', audienceLabel: 'Оргкомитет' });
     server.use(...departmentTaskHandlers([task]));
     renderTasks();
     expect(await screen.findByText('Оргкомитет')).toBeVisible();
     expect(screen.getByText('Просрочена')).toBeVisible();
+    expect(screen.getByText('10.01.2020')).toBeVisible();
     expect(screen.queryByText(/0\/0 выполнено/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Диаграмма Ганта' }));
     const row = screen.getByRole('button', { name: /Проверить список учебных групп/ });
@@ -123,6 +124,41 @@ describe('Задачи кафедры', () => {
 
     fireEvent.click(dialog.getByRole('button', { name: 'Отмена' }));
     expect(screen.getByRole('dialog', { name: 'Уйти без сохранения?' })).toBeInTheDocument();
+  });
+
+  it('выполненную задачу в работу уже не берут', async () => {
+    server.use(...departmentTaskHandlers([makeDepartmentTask({ status: 'DONE' })]));
+    renderTasks();
+
+    await screen.findByRole('article');
+
+    expect(screen.queryByRole('button', { name: 'Взять в работу' })).not.toBeInTheDocument();
+  });
+
+  it('выделяет высокий приоритет, а обычный не подписывает', async () => {
+    server.use(...departmentTaskHandlers([
+      makeDepartmentTask({ id: 1, title: 'Срочная', priority: 'HIGH' }),
+      makeDepartmentTask({ id: 2, title: 'Обычная', priority: 'NORMAL' }),
+    ]));
+    renderTasks();
+
+    expect(await screen.findByText('Высокий приоритет')).toBeVisible();
+    expect(screen.queryByText('Обычный приоритет')).not.toBeInTheDocument();
+  });
+
+  it('состояние исполнителя называет отдельно от статуса задачи', async () => {
+    server.use(...departmentTaskHandlers([makeDepartmentTask({
+      description: null,
+      assignees: [{
+        userId: 7, firstName: 'Ольга', lastName: 'Андреева', status: 'OPEN',
+        assignedAt: '2026-11-25T09:00:00Z', completedAt: null,
+      }],
+    })]));
+    renderTasks();
+
+    const people = await screen.findByRole('list', { name: 'Исполнители', hidden: true });
+
+    expect(people).toHaveTextContent('Андреева Ольга, не начато');
   });
 
   it('у просроченной задачи виден и её статус', async () => {

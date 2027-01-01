@@ -9,7 +9,9 @@ import { cardText } from '@shared/ui/richTextClass';
 import { RowMenu } from '@shared/ui/RowMenu';
 import { Tag } from '@shared/ui/Tag';
 
-import { allStatuses, isOverdue, statusLabels, taskPermissions, taskTones, workStatuses } from '../lib/tasks';
+import {
+  allStatuses, isOverdue, personalLabels, statusLabels, taskDates, taskPermissions, taskTones, workStatuses,
+} from '../lib/tasks';
 import { StatusSelect } from './StatusSelect';
 import { taskGrid } from './taskGrid';
 
@@ -24,9 +26,6 @@ type Props = {
   onEdit: (task: DepartmentTask) => void;
   onDelete: (task: DepartmentTask) => void;
 };
-
-const priorityLabels = { LOW: 'Низкий', NORMAL: 'Обычный', HIGH: 'Высокий' } as const;
-const dateLabel = (iso: string) => iso.split('-').reverse().join('.');
 
 export function TaskCard({
   task,
@@ -48,15 +47,17 @@ export function TaskCard({
       <div className={`relative items-start ${taskGrid}`}>
         <div className="col-span-2 flex min-w-0 flex-col gap-1.5 @min-[56rem]:col-span-1">
           <h2 className="pr-10 text-h5 text-text-heading @min-[56rem]:pr-0">{task.title}</h2>
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted">
-            <span>{priorityLabels[task.priority]} приоритет</span>
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-text-muted empty:hidden">
+            {task.priority === 'HIGH' && <Tag tone="warning">Высокий приоритет</Tag>}
+            {task.priority === 'LOW' && <span>Низкий приоритет</span>}
             {task.assignees.length > 0 && (
               <span>{`Выполнили ${String(done)} из ${String(task.assignees.length)}`}</span>
             )}
             {task.audienceLabel && <Tag>{task.audienceLabel}</Tag>}
           </p>
-          {hasDetails && (
-            <details className="group" open={isExpanded}>
+          {hasDetails && isExpanded && <TaskDetails task={task} />}
+          {hasDetails && !isExpanded && (
+            <details className="group">
               <summary className="flex w-fit list-none items-center gap-1 rounded text-sm font-medium text-primary hover:underline [&::-webkit-details-marker]:hidden">
                 <ChevronRight
                   aria-hidden
@@ -64,29 +65,13 @@ export function TaskCard({
                 />
                 Подробнее
               </summary>
-              <div className="flex flex-col gap-3 pt-2 pb-1">
-                {task.description && <Markdown text={task.description} className={cardText} />}
-                {task.assignees.length > 0 && (
-                  <ul aria-label="Исполнители" className="flex flex-col gap-1 text-sm">
-                    {task.assignees.map((person) => (
-                      <li key={person.userId}>
-                        {accountName({ ...person, id: person.userId })}:{' '}
-                        {statusLabels[person.status].toLowerCase()}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              <TaskDetails task={task} />
             </details>
           )}
         </div>
 
         <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm @min-[56rem]:col-span-1 @min-[56rem]:flex-col @min-[56rem]:items-start">
-          <p>
-            <time dateTime={task.startDate}>{dateLabel(task.startDate)}</time>
-            {' — '}
-            <time dateTime={task.dueDate}>{dateLabel(task.dueDate)}</time>
-          </p>
+          <p>{taskDates(task)}</p>
           {isOverdue(task, today) && <Tag tone="danger">{taskTones.overdue.label}</Tag>}
         </div>
 
@@ -96,6 +81,7 @@ export function TaskCard({
               label="Мой статус"
               value={permissions.personalStatus}
               options={workStatuses}
+              names={personalLabels}
               isBusy={busy}
               onCommit={(status) => onChange({ type: 'my-status', id: task.id, status })}
             />
@@ -118,6 +104,7 @@ export function TaskCard({
               label="Общий статус"
               value={task.status}
               options={permissions.canEdit ? allStatuses : workStatuses}
+              names={statusLabels}
               isBusy={busy}
               onCommit={(status) => onChange({ type: 'status', id: task.id, status })}
             />
@@ -157,5 +144,23 @@ export function TaskCard({
         </div>
       </div>
     </article>
+  );
+}
+
+function TaskDetails({ task }: { task: DepartmentTask }) {
+  return (
+    <div className="flex flex-col gap-3 pt-2 pb-1">
+      {task.description && <Markdown text={task.description} className={cardText} />}
+      {task.assignees.length > 0 && (
+        <ul aria-label="Исполнители" className="flex flex-col gap-1 text-sm">
+          {task.assignees.map((person) => (
+            <li key={person.userId}>
+              {accountName({ ...person, id: person.userId })}
+              <span className="text-text-muted">, {personalLabels[person.status].toLowerCase()}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }

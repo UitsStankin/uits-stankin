@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { makeEvent } from '@shared/api/mocks';
 
+import { DEFAULT_EVENT_COLOR, EVENT_COLORS, isPoolColor } from './eventColors';
 import {
-  DEFAULT_EVENT_COLOR,
   eventSchema,
   eventToFormValues,
   formValuesToRequest,
@@ -87,6 +87,13 @@ describe('eventToFormValues', () => {
       startTime: '09:00',
       endTime: '10:00',
     });
+  });
+
+  it('набор цветов принимает сервер, и повторов в нём нет', () => {
+    for (const { value } of EVENT_COLORS) expect(issues(values({ color: value }))).toEqual({});
+    expect(new Set(EVENT_COLORS.map(({ value }) => value)).size).toBe(EVENT_COLORS.length);
+    expect(isPoolColor('#12B76A')).toBe(true);
+    expect(isPoolColor('#009688')).toBe(false);
   });
 
   it('цвет не по контракту заменяется умолчанием', () => {
@@ -180,7 +187,7 @@ describe('eventSchema', () => {
       name: 'Укажите название',
       startDate: 'Укажите дату начала',
       startTime: 'Укажите время начала',
-      color: 'Выберите цвет из палитры',
+      color: 'Выберите цвет',
     });
     expect(issues(values({ name: 'я'.repeat(201) }))).toEqual({ name: 'Не длиннее 200 символов' });
   });

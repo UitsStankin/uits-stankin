@@ -13,6 +13,7 @@ interface CalendarToolbarProps {
   onPrevious: () => void;
   onNext: () => void;
   onToday: () => void;
+  status: string | null;
 }
 
 /** Подписи стрелок для читалки экрана: у кнопок-стрелок нет текста. */
@@ -40,6 +41,7 @@ export function CalendarToolbar({
   onPrevious,
   onNext,
   onToday,
+  status,
 }: CalendarToolbarProps) {
   const labels = STEP_LABELS[view];
 
@@ -54,7 +56,7 @@ export function CalendarToolbar({
             <ChevronRight size={18} aria-hidden />
           </Button>
         </div>
-        <h2 aria-live="polite" className="min-w-0 flex-1 text-h5 text-text-heading lg:flex-none">
+        <h2 aria-live="polite" className="min-w-0 flex-1 text-h5 text-balance text-text-heading lg:flex-none">
           {title}
         </h2>
         {!isShowingToday && (
@@ -62,6 +64,9 @@ export function CalendarToolbar({
             Сегодня
           </Button>
         )}
+        <p role="status" className="text-sm text-text-muted max-lg:sr-only">
+          {status}
+        </p>
       </div>
 
       <Segmented
@@ -69,7 +74,7 @@ export function CalendarToolbar({
         options={CALENDAR_VIEWS.map(({ kind, title: label }) => ({ value: kind, label }))}
         current={view}
         onChange={onViewChange}
-        className="max-sm:w-full max-sm:*:flex-1"
+        className="max-sm:w-full max-sm:*:flex-1 max-sm:*:px-2.5"
       />
     </div>
   );
